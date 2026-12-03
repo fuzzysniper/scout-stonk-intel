@@ -1,11 +1,21 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-02T05:00:29+00:00",
+  "checkedAt": "2026-12-03T09:27:04+00:00",
   "state": "checked",
   "reason": null,
   "workflowState": "active",
-  "scheduledRunCount": 197,
+  "scheduledRunCount": 198,
   "runs": [
+    {
+      "id": 46923351904,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-02T16:12:40Z",
+      "updatedAt": "2026-12-02T16:12:57Z",
+      "collectionStep": "success",
+      "commitStep": "success"
+    },
     {
       "id": 46727714370,
       "event": "schedule",
@@ -13,8 +23,8 @@
       "conclusion": "failure",
       "createdAt": "2026-12-01T19:33:44Z",
       "updatedAt": "2026-12-01T19:34:04Z",
-      "collectionStep": "success",
-      "commitStep": "success"
+      "collectionStep": null,
+      "commitStep": null
     },
     {
       "id": 46559791561,
@@ -115,16 +125,6 @@
       "updatedAt": "2026-11-27T21:59:44Z",
       "collectionStep": null,
       "commitStep": null
-    },
-    {
-      "id": 45999206330,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-11-27T12:30:27Z",
-      "updatedAt": "2026-11-27T12:30:44Z",
-      "collectionStep": null,
-      "commitStep": null
     }
   ],
   "latestDatasetCommit": {
@@ -134,18 +134,18 @@
   },
   "cadence": {
     "state": "checked",
-    "windowStart": "2026-12-01T05:00:29+00:00",
-    "windowEnd": "2026-12-02T05:00:29+00:00",
+    "windowStart": "2026-12-02T09:27:04+00:00",
+    "windowEnd": "2026-12-03T09:27:04+00:00",
     "nominalSlots": 24,
-    "matureSlots": 24,
+    "matureSlots": 23,
     "graceSeconds": 900,
     "listedScheduledRuns": 1,
     "listedManualRuns": 0,
-    "matureSlotsWithoutRunCreation": 23,
+    "matureSlotsWithoutRunCreation": 22,
     "creationOffsets": [
       {
-        "id": 46727714370,
-        "secondsAfterPriorSlot": 1004
+        "id": 46923351904,
+        "secondsAfterPriorSlot": 3340
       }
     ],
     "intendedSlotsKnown": false
