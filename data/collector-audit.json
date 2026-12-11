@@ -1,11 +1,31 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-09T22:46:03+00:00",
+  "checkedAt": "2026-12-11T00:42:32+00:00",
   "state": "checked",
   "reason": null,
   "workflowState": "active",
-  "scheduledRunCount": 213,
+  "scheduledRunCount": 215,
   "runs": [
+    {
+      "id": 48631983153,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-10T19:45:51Z",
+      "updatedAt": "2026-12-10T19:46:23Z",
+      "collectionStep": "success",
+      "commitStep": "success"
+    },
+    {
+      "id": 48470189039,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-10T04:12:25Z",
+      "updatedAt": "2026-12-10T04:12:44Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
     {
       "id": 48305781728,
       "event": "schedule",
@@ -13,8 +33,8 @@
       "conclusion": "failure",
       "createdAt": "2026-12-09T12:50:25Z",
       "updatedAt": "2026-12-09T12:50:41Z",
-      "collectionStep": "success",
-      "commitStep": "success"
+      "collectionStep": null,
+      "commitStep": null
     },
     {
       "id": 48198959498,
@@ -105,26 +125,6 @@
       "updatedAt": "2026-12-05T19:18:47Z",
       "collectionStep": null,
       "commitStep": null
-    },
-    {
-      "id": 47511138531,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-05T10:47:12Z",
-      "updatedAt": "2026-12-05T10:47:31Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 47463931307,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-05T01:50:48Z",
-      "updatedAt": "2026-12-05T01:51:13Z",
-      "collectionStep": null,
-      "commitStep": null
     }
   ],
   "latestDatasetCommit": {
@@ -134,8 +134,8 @@
   },
   "cadence": {
     "state": "checked",
-    "windowStart": "2026-12-08T22:46:03+00:00",
-    "windowEnd": "2026-12-09T22:46:03+00:00",
+    "windowStart": "2026-12-10T00:42:32+00:00",
+    "windowEnd": "2026-12-11T00:42:32+00:00",
     "nominalSlots": 24,
     "matureSlots": 24,
     "graceSeconds": 900,
@@ -144,12 +144,12 @@
     "matureSlotsWithoutRunCreation": 22,
     "creationOffsets": [
       {
-        "id": 48305781728,
-        "secondsAfterPriorSlot": 2005
+        "id": 48631983153,
+        "secondsAfterPriorSlot": 1731
       },
       {
-        "id": 48198959498,
-        "secondsAfterPriorSlot": 1746
+        "id": 48470189039,
+        "secondsAfterPriorSlot": 3325
       }
     ],
     "intendedSlotsKnown": false
