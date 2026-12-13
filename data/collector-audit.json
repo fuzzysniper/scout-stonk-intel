@@ -1,11 +1,21 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-12T23:22:48+00:00",
+  "checkedAt": "2026-12-13T23:09:33+00:00",
   "state": "checked",
   "reason": null,
   "workflowState": "active",
-  "scheduledRunCount": 218,
+  "scheduledRunCount": 219,
   "runs": [
+    {
+      "id": 49088171759,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-13T08:38:39Z",
+      "updatedAt": "2026-12-13T08:38:55Z",
+      "collectionStep": "success",
+      "commitStep": "success"
+    },
     {
       "id": 49018342332,
       "event": "schedule",
@@ -13,8 +23,8 @@
       "conclusion": "failure",
       "createdAt": "2026-12-12T19:48:11Z",
       "updatedAt": "2026-12-12T19:48:29Z",
-      "collectionStep": "success",
-      "commitStep": "success"
+      "collectionStep": null,
+      "commitStep": null
     },
     {
       "id": 48929662087,
@@ -115,16 +125,6 @@
       "updatedAt": "2026-12-07T01:54:03Z",
       "collectionStep": null,
       "commitStep": null
-    },
-    {
-      "id": 47690660756,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-06T19:18:49Z",
-      "updatedAt": "2026-12-06T19:19:05Z",
-      "collectionStep": null,
-      "commitStep": null
     }
   ],
   "latestDatasetCommit": {
@@ -134,22 +134,18 @@
   },
   "cadence": {
     "state": "checked",
-    "windowStart": "2026-12-11T23:22:48+00:00",
-    "windowEnd": "2026-12-12T23:22:48+00:00",
+    "windowStart": "2026-12-12T23:09:33+00:00",
+    "windowEnd": "2026-12-13T23:09:33+00:00",
     "nominalSlots": 24,
-    "matureSlots": 23,
+    "matureSlots": 24,
     "graceSeconds": 900,
-    "listedScheduledRuns": 2,
+    "listedScheduledRuns": 1,
     "listedManualRuns": 0,
-    "matureSlotsWithoutRunCreation": 21,
+    "matureSlotsWithoutRunCreation": 23,
     "creationOffsets": [
       {
-        "id": 49018342332,
-        "secondsAfterPriorSlot": 1871
-      },
-      {
-        "id": 48929662087,
-        "secondsAfterPriorSlot": 3487
+        "id": 49088171759,
+        "secondsAfterPriorSlot": 1299
       }
     ],
     "intendedSlotsKnown": false
