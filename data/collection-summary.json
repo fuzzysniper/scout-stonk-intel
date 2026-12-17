@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "startedAt": "2026-12-16T17:59:26+00:00",
-  "finishedAt": "2026-12-16T17:59:27+00:00",
+  "startedAt": "2026-12-17T00:09:55+00:00",
+  "finishedAt": "2026-12-17T00:10:04+00:00",
   "event": "schedule",
-  "runId": 49865984974,
+  "runId": 49938623170,
   "overall": "failed",
   "expectedDatasetRevision": "sha256:ef75405b318d16b0a38bfe4f1c6e91d302bfd00bacb45475d6e0f6f74c42cef1",
   "results": [
@@ -46,7 +46,7 @@
     {
       "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
       "status": "failed",
-      "reason": "source_redirect",
+      "reason": "network_timeout",
       "observedAt": null
     }
   ]
