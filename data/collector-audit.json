@@ -1,11 +1,51 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-23T15:13:39+00:00",
+  "checkedAt": "2026-12-24T15:07:31+00:00",
   "state": "checked",
   "reason": null,
   "workflowState": "active",
-  "scheduledRunCount": 252,
+  "scheduledRunCount": 256,
   "runs": [
+    {
+      "id": 51576297265,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-24T11:33:37Z",
+      "updatedAt": "2026-12-24T11:34:02Z",
+      "collectionStep": "success",
+      "commitStep": "success"
+    },
+    {
+      "id": 51499407803,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-24T03:20:03Z",
+      "updatedAt": "2026-12-24T03:20:40Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
+    {
+      "id": 51459218738,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-23T23:02:04Z",
+      "updatedAt": "2026-12-23T23:02:28Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
+    {
+      "id": 51393538417,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2026-12-23T17:23:21Z",
+      "updatedAt": "2026-12-23T17:23:43Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
     {
       "id": 51306367073,
       "event": "schedule",
@@ -13,8 +53,8 @@
       "conclusion": "failure",
       "createdAt": "2026-12-23T10:11:56Z",
       "updatedAt": "2026-12-23T10:12:18Z",
-      "collectionStep": "success",
-      "commitStep": "success"
+      "collectionStep": null,
+      "commitStep": null
     },
     {
       "id": 51228067860,
@@ -85,46 +125,6 @@
       "updatedAt": "2026-12-21T08:59:57Z",
       "collectionStep": null,
       "commitStep": null
-    },
-    {
-      "id": 50712556618,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-21T02:11:50Z",
-      "updatedAt": "2026-12-21T02:12:10Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 50688557143,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-20T22:27:42Z",
-      "updatedAt": "2026-12-20T22:28:04Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 50663190499,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-20T18:27:53Z",
-      "updatedAt": "2026-12-20T18:28:31Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 50631009477,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-20T13:25:42Z",
-      "updatedAt": "2026-12-20T13:26:16Z",
-      "collectionStep": null,
-      "commitStep": null
     }
   ],
   "latestDatasetCommit": {
@@ -134,8 +134,8 @@
   },
   "cadence": {
     "state": "checked",
-    "windowStart": "2026-12-22T15:13:39+00:00",
-    "windowEnd": "2026-12-23T15:13:39+00:00",
+    "windowStart": "2026-12-23T15:07:31+00:00",
+    "windowEnd": "2026-12-24T15:07:31+00:00",
     "nominalSlots": 24,
     "matureSlots": 24,
     "graceSeconds": 900,
@@ -144,20 +144,20 @@
     "matureSlotsWithoutRunCreation": 20,
     "creationOffsets": [
       {
-        "id": 51306367073,
-        "secondsAfterPriorSlot": 3296
+        "id": 51576297265,
+        "secondsAfterPriorSlot": 997
       },
       {
-        "id": 51228067860,
-        "secondsAfterPriorSlot": 574
+        "id": 51499407803,
+        "secondsAfterPriorSlot": 183
       },
       {
-        "id": 51181110022,
-        "secondsAfterPriorSlot": 2659
+        "id": 51459218738,
+        "secondsAfterPriorSlot": 2704
       },
       {
-        "id": 51114871997,
-        "secondsAfterPriorSlot": 2048
+        "id": 51393538417,
+        "secondsAfterPriorSlot": 381
       }
     ],
     "intendedSlotsKnown": false
