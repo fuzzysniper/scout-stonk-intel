@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { hash } from '../../experiments/revival/evaluation/core.mjs';
+import { demo } from '../../experiments/revival/evaluation/synthetic.mjs';
+const bytes = readFileSync(process.argv[2]);
+assert.equal(hash(bytes), readFileSync('experiments/revival/evaluation/demo.sha256', 'utf8').split(' ')[0]);
+assert.deepEqual(JSON.parse(bytes), demo());
+assert.deepEqual(JSON.parse(readFileSync('experiments/revival/evaluation/SYNTHETIC_REPORT.json', 'utf8')), demo().report);
+assert.equal(demo().report.genuineSampleCount, 0);
+console.log('Synthetic demonstration and compact report match; genuine observations: 0.');

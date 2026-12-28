@@ -1,0 +1,50 @@
+name: REVIVAL B offline research
+on:
+  pull_request:
+    branches: [native-pilot/private-beta-rc]
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  PRODUCTION_RPC_ENABLED: 'false'
+jobs:
+  frozen-protocol-adversarial-evaluation:
+    if: github.head_ref == 'research/revival-b-v0-offline'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - name: Offline synthetic tests and scope
+        run: node --test --test-reporter=tap tests/revival-evaluation/*.test.mjs
+      - name: Reproduce explicitly synthetic demonstration
+        run: |
+          node experiments/revival/evaluation/demo.mjs > /tmp/revival-demo.json
+          sha256sum /tmp/revival-demo.json
+          node tests/revival-evaluation/demo-integrity.mjs /tmp/revival-demo.json
+  application-compatibility-source-off:
+    if: github.head_ref == 'research/revival-b-v0-offline'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run lint
+      - run: npx --no-install tsc --noEmit
+      - name: Unchanged source-disabled application build
+        run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
+      - name: Preserve archive
+        run: bash scripts/archive-tool.sh check 1d32ba95343698af739b9893310e481f1888cbf0
