@@ -1,3 +1,17 @@
+# Iteration 2 — current draft
+See [ITERATION-2.md](ITERATION-2.md) for changes, B's exact report input and execution limitations. Browser/Node acceptance for this iteration remains unrun. The previous ORACLE27/27 and3/3 results apply only to the parent.
+
+Agent execution commands with existing locked tools:
+```
+node --test experiments/revival/mobile/tests/*.test.mjs
+node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test -c experiments/revival/mobile/tests/browser.config.mjs
+```
+
+The branch publication blocker in the initial record below was resolved by the approved false deployment flag; it remains preserved. No hosted preview exists for this prototype.
+
+---
+## Initial implementation record (historical)
+
 # REVIVAL C · offline mobile prototype
 Refs #149 and #274. Baseline: 1d32ba95343698af739b9893310e481f1888cbf0.
 Prepared 2026-12-28. Code review artifact; NOT deployed, NOT integrated, NOT browser-accepted.
