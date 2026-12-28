@@ -12,7 +12,7 @@ test('empty genuine, touch demo, one-tap provenance, keyboard, stale, manual and
  const evidence=page.locator('summary').filter({hasText:'Evidence & original times'});
  await evidence.focus();await page.keyboard.press('Enter');
  await expect(page.getByText(/Original provider bytes/)).toBeVisible();
- await page.getByRole('button',{name:'Watch',exact:true}).click();
+ await page.locator('#content').getByRole('button',{name:'Watch',exact:true}).click();
  await page.locator('nav').getByRole('button',{name:'Watch',exact:true}).click();
  await expect(page.getByText('More activity. Less liquidity.',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Inspect evidence',exact:true}).click();
