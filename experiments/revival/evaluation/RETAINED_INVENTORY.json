@@ -1,0 +1,92 @@
+{
+  "schema": "revival-retained-inventory/1",
+  "inspectedCommit": "76077854c4bcfb0a9b5ca20e78f5928903400582",
+  "protocolDigest": "12dc6f9c346f52f06bd14ecf8fdaa4b4da93900cd7090ac2c69d0a45227b3747",
+  "method": "fixed local files; metadata and SHA-256 only; no independent provider authentication or legal clearance",
+  "files": {
+    "rewards": {
+      "path": "data/reward-snapshots.json",
+      "sha256": "233095b572b2463634df4953b2b8474d2b2523d484442ba08b339083be9807dc",
+      "bytes": 304757
+    },
+    "capture": {
+      "path": "docs/evidence/pair-reward-audit-2026-10-14.json",
+      "sha256": "4ff3c223122ca1479bade0e09889aa4837803cab137c26a9e714999a2ea0b50d",
+      "bytes": 500861
+    },
+    "candidates": {
+      "path": "research/reward-candidates.json",
+      "sha256": "7334efa7ccaaa8cf54d0eeb864cc407a0a4ca419dca92f94cab47467c957f7c6",
+      "bytes": 9195
+    },
+    "consumer": {
+      "path": "experiments/consumer-mvp/evidence/retained.ts",
+      "sha256": "83d4dbad1e54834ffb708c946ea48eb4cb0fe9ef5fac52915aeb5f9ff7c54478",
+      "bytes": 9785
+    },
+    "dexReview": {
+      "path": "docs/trader-pulse/SOURCES.md",
+      "sha256": "e448e4142c0f047c7c8351a40beb5e85fb4af1ac2067c170666c9369706c08ca",
+      "bytes": 5761
+    },
+    "jupiterReview": {
+      "path": "docs/v4/ca-intelligence-244.md",
+      "sha256": "3a2cb392908b4ba4fca7a40aab270692f5ae55ec81f25ccfbe0e6abe9a517c27",
+      "bytes": 15173
+    },
+    "jupiterReferences": {
+      "path": "docs/v4/ca-intelligence-244-sources.json",
+      "sha256": "ef829943af1c60a054ecd87ac0654ae63936752b59c34c5306ea6635163237af",
+      "bytes": 2487
+    },
+    "heliusReview": {
+      "path": "docs/v4/helius-session-266.md",
+      "sha256": "2db46fe3400e6cbdc45345833b99fd70f920d8f0882eb6f24bdfadcd472dfe93",
+      "bytes": 14860
+    }
+  },
+  "rewards": {
+    "exactMintKeys": 7,
+    "records": 603,
+    "fieldNames": [
+      "distributedTokens",
+      "holderCount",
+      "lastPayoutAt",
+      "mode",
+      "observedAt",
+      "payoutCount",
+      "providerGeneratedAt",
+      "quoteMint",
+      "quoteSymbol",
+      "source"
+    ],
+    "containsExecutableQuotes": false,
+    "containsCompletedHourlyBars": false
+  },
+  "capture": {
+    "packets": 28,
+    "originalBodyHashesMatching": 28,
+    "capturedFrom": "2026-10-14T22:33:17.185179+00:00",
+    "capturedThrough": "2026-10-14T22:34:34.768696+00:00",
+    "meaning": "byte integrity of retained responses; not current truth or rights"
+  },
+  "candidates": {
+    "rows": 16,
+    "canonicalWsolRows": 0,
+    "activation": "disabled",
+    "rights": {
+      "retention": "unverified",
+      "financialPublication": "withheld",
+      "rawRedistribution": "unverified",
+      "commercialUse": "unverified"
+    }
+  },
+  "consumer": {
+    "metadataOnly": true,
+    "permissionUnverified": true
+  },
+  "eligibleGenuineSamples": 0,
+  "sourceGo": false,
+  "activate": false,
+  "reuseDecision": "No complete rights-cleared REVIVAL observation established. Existing possession is not a license."
+}
