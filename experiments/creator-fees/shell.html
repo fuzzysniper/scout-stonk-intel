@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>UNFARMD · Creator fee intelligence · Offline</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<div id="mode" class="mode" role="status">OFFLINE EXPERIMENT · NO LIVE VERIFICATION</div>
+<main>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><div><p class="wordmark">UNFARMD</p><h1>Follow the fees.</h1></div></header>
+<details id="address-entry" open><summary>Inspect a mint</summary>
+<form id="mint-form" novalidate>
+<label for="mint">Token contract address</label>
+<input id="mint" name="mint" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste Solana mint" aria-describedby="input-note feedback">
+<p id="input-note" class="subtle">Offline only. Pasting never queries a source.</p>
+<div class="actions"><button type="submit">Inspect address</button><button type="button" class="secondary" id="clear">Clear</button></div>
+</form></details>
+<p id="feedback" role="status" aria-live="polite"></p>
+<details class="scenario-tools" id="examples"><summary>Review reference & synthetic examples</summary>
+<button id="reference" class="secondary">Load FREENET historical reference</button>
+<label for="scenarios">DEMO / SYNTHETIC scenarios</label>
+<select id="scenarios"><option value="">Choose a fictional example</option>/* OPTIONS */</select>
+<p class="subtle">Synthetic examples are separate from the supplied historical reference and manual mint inputs.</p>
+</details>
+<div id="content"><div class="empty"><h2>Where is the money going?</h2><p>Paste a mint to start. No live evidence is connected.</p></div></div>
+<p class="footer">Independent research prototype. No endorsement, safety verdict, wallet connection or fee claiming. Memory only; Clear removes the displayed session.</p>
+</main>
+<script>/* SCRIPT */</script>
+</body>
+</html>
