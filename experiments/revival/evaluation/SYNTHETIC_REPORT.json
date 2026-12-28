@@ -1,0 +1,90 @@
+{
+  "schema": "revival-research-report/1",
+  "protocolDigest": "12dc6f9c346f52f06bd14ecf8fdaa4b4da93900cd7090ac2c69d0a45227b3747",
+  "datasetId": "synthetic-demo",
+  "state": "INSUFFICIENT EVIDENCE",
+  "synthetic": true,
+  "genuineSampleCount": 0,
+  "suppliedAttempts": 7,
+  "sourceGo": false,
+  "activate": false,
+  "headline": "Mechanics demonstration only \u2014 zero genuine samples",
+  "economicFeasibility": "Not established; exact-size routes, all costs and failed exits must be independently evidenced",
+  "coverage": {
+    "suppliedEvaluations": 15,
+    "accepted": 14,
+    "invalid": 1,
+    "firstSignals": 7,
+    "universeCoverage": null,
+    "warning": "Dataset hashes and review references do not authenticate a provider or establish data rights"
+  },
+  "summary": {
+    "attempts": 7,
+    "resolved": 3,
+    "unknown": 4,
+    "counts": {
+      "CLOSED": 1,
+      "ENTRY_FAILED": 1,
+      "ENTRY_INVALID": 2,
+      "ENTRY_MISSING": 1,
+      "EXIT_FAILED": 1,
+      "EXIT_MISSING": 1
+    },
+    "meanNet": -0.03184528333333332,
+    "medianNet": -0.0020989,
+    "p05": -0.8994006999999999,
+    "cvar05": -0.9991009,
+    "winRate": 0.3333333333333333,
+    "denominator": "resolved intention-to-attempt only; missing/censored counts separate",
+    "expectancy": -0.03184528333333332,
+    "exitability": 0.3333333333333333,
+    "top1PositiveContribution": 1,
+    "top5PositiveContribution": 1,
+    "leaveTop1Mean": -0.5005999,
+    "leaveTop5Mean": null,
+    "fullLossSensitivityMean": -0.58507655,
+    "upperMeanBound": null,
+    "missingEntryCashSensitivityMean": -0.15650512142857145,
+    "intervalMeaning": "unknown upper bound; full-loss lower sensitivity, not estimated expected loss"
+  },
+  "inference": {
+    "pairs": 7,
+    "resolvedPairs": 3,
+    "unresolvedPairs": 4,
+    "meanDifference": 0.01487319666666668,
+    "medianDifference": 0.04461958,
+    "weeks": 1,
+    "ci95": null,
+    "leaveTop1Difference": -0.45388142,
+    "leaveTop5Difference": null,
+    "regimeMeans": {
+      "negative": {
+        "count": 2,
+        "mean": 0.498501005
+      },
+      "nonnegative": {
+        "count": 1,
+        "mean": -0.95238242
+      },
+      "unknown": {
+        "count": 0,
+        "mean": null
+      }
+    },
+    "uncertainty": "week-cluster percentile interval, exploratory with few clusters; heavy-tail and unknown cross-week dependence remain",
+    "missingBound": "paired difference unbounded without a finite bound on missing control returns"
+  },
+  "limitations": [
+    "No live acquisition or trading",
+    "No full-market coverage claim",
+    "Historical quotes are not guaranteed fills",
+    "Unresolved costs/outcomes prevent positive research claims",
+    "A contract compatibility and independent evidence review are separate gates"
+  ],
+  "falsifiers": [
+    "Held-out net matched advantage fails the preregistered threshold",
+    "Costs, failed exits, detection delay or missing-data sensitivity erase apparent advantage",
+    "A few winners or one regime explain the result",
+    "Point-in-time coverage or source rights cannot be established"
+  ]
+}
