@@ -1,0 +1,156 @@
+{
+  "baseline": "1d32ba95343698af739b9893310e481f1888cbf0",
+  "estimands": {
+    "capital": "independent $100 opportunity estimand is not portfolio performance; separate $1000/10-slot fixed allocation ledger per strategy, reserve through target+tolerance, first timestamp then exact mint; no compounding, leverage or overlapping same mint",
+    "controls": [
+      "nearest distressed non-signal same-hour eligible mint",
+      "simple momentum: maximal prior-hour positive return among same-hour eligible non-signal mints",
+      "uniform random eligible non-signal mint, seeded SHA256 ordering",
+      "cash zero nominal return excluding inflation"
+    ],
+    "controlsFutureInformation": "forbidden",
+    "matching": {
+      "ageRatioMax": 2,
+      "capRatioMax": 1.5,
+      "distance": "sum absolute log ratios of age,cap,liquidity plus abs drawdown/0.1",
+      "drawdownAbsMax": 0.1,
+      "futureQualification": "never exclude on later qualification/death",
+      "liquidityRatioMax": 1.5,
+      "replacement": false,
+      "ties": "lexicographic exact mint"
+    },
+    "primary": "mean paired 24h net-return difference (signal minus nearest point-in-time distressed control), intention-to-attempt among pre-outcome matchable first events; no-entry failures retained; unknown intervals reported separately",
+    "randomSeed": "REVIVAL-V0-B-1|controls|2026",
+    "unmatched": "retain all signals; report unmatched counts/features and all-signal cash comparison separately, never impute matched alpha"
+  },
+  "execution": {
+    "availabilityToleranceSeconds": 300,
+    "censoring": "retain in denominator; immature horizon excluded from finalized inference but explicitly counted; no favorable survivorship",
+    "delaySensitivitySeconds": [
+      600,
+      900
+    ],
+    "disappearedLiquidity": "full token-position loss only with direct supported failure evidence; otherwise missing-exit uncertainty",
+    "entryDelaySeconds": 300,
+    "entryFailure": "charge evidenced nonrefundable cost, retain cash, no retry",
+    "executionEvidence": "exact-size route simulation and quote, pool reserves, all fee components, SOL/USD executable conversion at same time; no candle/mark/cap fills",
+    "exitFailure": "zero recovered token proceeds, charge evidenced costs, preserve full loss; distinguish from unknown evidence",
+    "feeUnknown": "withhold, never assume zero",
+    "maxObservationAgeSeconds": 30,
+    "maxQuoteAgeSeconds": 30,
+    "missingEntry": "unknown opportunity; cash only sensitivity, not primary zero-return success",
+    "missingExit": "unknown; primary pessimistic marked-to-zero sensitivity and unbounded upper return; cannot support positive conclusion",
+    "modeledNotReal": "even accepted historical quotes are modeled execution, never actual filled trades",
+    "primaryHorizonHours": 24,
+    "primarySlippageBps": 100,
+    "primaryUsd": 100,
+    "rounding": "integer atomic quantities, floor outputs; allocation includes entry costs; exit costs pre-reserved; no leverage",
+    "secondaryHorizonsHours": [
+      1,
+      6,
+      72
+    ],
+    "secondaryUsd": [
+      25,
+      500
+    ],
+    "selection": "earliest timestamp then receipt in inclusive target..target+300s; no best-price/retry selection",
+    "stressSlippageBps": [
+      200,
+      500
+    ],
+    "supportedPool": "constant-product SOL/WSOL, explicit zero transfer fees and no unresolved transfer restrictions; others withheld"
+  },
+  "genuineOutcomesExamined": 0,
+  "inference": {
+    "alphaTwoSided": 0.05,
+    "conclusion": "PROMISING requires all quality/sample gates and positive lower paired CI >0.05, positive leave-top5 and both regime means; unknown upper bounds prohibit edge claims; NO DEMONSTRATED EDGE only adequate resolved cohort failing predeclared criteria; REPLICATED requires independent prospective confirmation and external review, not local flag",
+    "coverageMin": 0.95,
+    "dependence": "one mint one role in primary matched analysis; repeat-linked pools/creators flagged; week blocks do not remove unknown cross-week dependence",
+    "designEffect": 2,
+    "executableExitMin": 0.95,
+    "interval": "95% UTC-week block bootstrap, 2000 replicates, seeded SHA256 PRNG; pair kept intact; no winsorization",
+    "minHeldoutWeeks": 12,
+    "minRegimePairs": 100,
+    "minRegimes": 2,
+    "planningFormula": "ceil(2*((1.96+0.84)*0.50/0.05)^2); optimistic normal approximation, not guarantee for heavy tails",
+    "planningN": 1568,
+    "planningSd": 0.5,
+    "power": 0.8,
+    "primaryEffectMinimum": 0.05,
+    "regime": "pre-signal broad SOL 7d return: negative / nonnegative; unknown retained not reassigned",
+    "replication": "separate later >=84-day prospective cohort, independent frozen registration; no same-mint reuse across cohorts",
+    "resolvedOutcomeMin": 0.95,
+    "robustness": "report raw mean/median/p05/CVaR5/win rate, top1/top5 positive contribution, leave-top1/top5 paired differences, regime means, doubled costs and delay sensitivities",
+    "split": "first 28 complete UTC days development; 4-day embargo; next >=84 days untouched heldout; anchor earliest enrolled evaluation hour, no choosing dates after outcomes",
+    "top5PositiveContributionMax": 0.5
+  },
+  "outputs": [
+    "INSUFFICIENT EVIDENCE",
+    "NO DEMONSTRATED EDGE",
+    "PROMISING \u2014 REQUIRES PROSPECTIVE VALIDATION",
+    "REPLICATED UNDER DECLARED CONDITIONS"
+  ],
+  "rights": {
+    "default": "not authorized",
+    "hashLimit": "local hash detects mutation; does not prove source authenticity, licensing or external timestamp",
+    "publicFigures": "withheld without distinct rights",
+    "required": [
+      "original source identity and immutable payload digest",
+      "request/receipt/first-availability/source clocks",
+      "exact-mint/pool/quote validation",
+      "explicit retention/private-analysis/derivative permission reference",
+      "coverage ledger including missing eligible hours",
+      "independent protocol timestamp before outcomes"
+    ]
+  },
+  "schema": "revival-protocol/1",
+  "scope": {
+    "exploratoryOnly": [
+      "creator distribution",
+      "holder persistence",
+      "funding concentration"
+    ],
+    "network": false,
+    "optimization": "V0 thresholds and primary locked; amendments new version, prior results retained; secondary analyses descriptive, no multiplicity-adjusted alpha claim",
+    "sourceAcquisition": false,
+    "storageActivation": false,
+    "trading": false
+  },
+  "signal": {
+    "barDeadlineSeconds": 120,
+    "baseline": "six contiguous complete strictly positive volume hours",
+    "clock": "completed UTC hours",
+    "deduplication": "first qualifying event per exact mint across full cohort, before split/outcome filtering",
+    "detect": "first evaluation receipt; never backdate to bar close",
+    "lastPriceReturn": "strictly positive close/open",
+    "lastVolumeUsdMin": 5000,
+    "precedingHours": 6,
+    "revisions": "reject conflicts, revisions and future-available bars; never favorable backfill",
+    "volumeMultipleMin": 2
+  },
+  "status": "preregistered_offline",
+  "universe": {
+    "canonicalQuote": "So11111111111111111111111111111111111111112",
+    "capBasis": "circulating_market_cap_only",
+    "chain": "solana-mainnet",
+    "drawdown": [
+      0.6,
+      0.9
+    ],
+    "graduated": true,
+    "liquidityUsdMin": 15000,
+    "marketCapUsd": [
+      25000,
+      250000
+    ],
+    "membership": "point-in-time census including dead and missing; provider coverage reported, not presumed complete",
+    "mintAgeHours": [
+      48,
+      336
+    ],
+    "origin": "pump.fun",
+    "priorObservedPeakUsdMin": 150000
+  },
+  "version": "REVIVAL-V0-B-1.0.0"
+}
