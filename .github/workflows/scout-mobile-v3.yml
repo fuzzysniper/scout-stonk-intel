@@ -1,0 +1,88 @@
+name: SCOUT mobile V3 offline acceptance
+on:
+  push:
+    branches: [research/scout-radar-mobile-v3]
+  pull_request:
+    branches: [research/radar-discovery-and-tracking]
+    paths:
+      - 'experiments/creator-fees/private-preview/public/scout-v3/**'
+      - 'experiments/creator-fees/radar-mobile-v3/**'
+      - '.github/workflows/scout-mobile-v3.yml'
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  UNFARMD_DATA_ACTIVATION: disabled
+  UNFARMD_CONTINUOUS_ACTIVATION: disabled
+  SCOUT_LIVE_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_CONTROL_ENABLED: 'false'
+jobs:
+  offline-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: Exact scope and deterministic contracts
+        run: node --test experiments/creator-fees/radar-mobile-v3/tests/*.test.mjs
+      - name: Reproducible standalone artifact
+        run: |
+          node experiments/creator-fees/radar-mobile-v3/build.mjs
+          git diff --exit-code -- experiments/creator-fees/private-preview/public/scout-v3/index.html experiments/creator-fees/radar-mobile-v3/review.html
+      - name: Existing locked browser toolchain
+        run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
+      - name: Chromium
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Synthetic browser contracts, mobile, keyboard and axe
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v3/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-v3-synthetic-browser-${{ github.event.pull_request.head.sha || github.sha }}
+          path: experiments/creator-fees/radar-mobile-v3/test-results/
+          compression-level: 0
+          retention-days: 7
+  root-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
+
+  public-evidence-once:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'SCOUT_C_ONE_SHOT_PUBLIC_EVIDENCE_1 [skip render]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: One bounded public Freenet wallet evidence request
+        run: node experiments/creator-fees/radar-mobile-v3/public-evidence-once.mjs --public-evidence-once 4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-c-public-evidence-${{ github.sha }}
+          path: scout-public-evidence/
+          compression-level: 0
+          retention-days: 7
