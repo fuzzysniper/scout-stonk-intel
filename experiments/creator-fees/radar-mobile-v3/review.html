@@ -645,7 +645,7 @@ document.addEventListener('focusin',e=>{if(e.target.matches('input,select'))docu
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement?.matches('input,select'))document.body.classList.remove('typing');},0));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else {if(state.page==='lookup'&&state.detail){if(state.detail.wallet&&state.detail.wallet.updatedAt&&!fresh(state.detail.wallet.updatedAt,now()))state.detail.wallet.status='STALE';}render();}});
 // Clocks may become stale while reading; no requests and no DOM replacement while typing.
-setInterval(()=>{if(!document.hidden&&!document.activeElement?.matches('input,select,summary,button,a')&&!state.loading)render();},30000);
+setInterval(()=>{if(!document.hidden&&!document.activeElement?.matches('input,select')&&!state.loading)render();},30000);
 const fragment=location.hash.slice(1);
 if(fragment.startsWith('lookup=')){state.page='lookup';const mint=fragment.slice(7);state.lookup=isMint(mint)?mint:'';}
 else if(['radar','lookup','performance'].includes(fragment))state.page=fragment;

@@ -126,3 +126,17 @@ test('same-origin contract wiring, partial failures, no polling and inert deep l
  await overflow(page);
  expect(external).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('freshness advances with focused controls and no automatic source reads — SYNTHETIC transport',async({page})=>{
+ const {external,errors}=await guard(page);let calls=0;
+ await page.clock.install({time:new Date(DEMO_TIME)});
+ await page.route('http://127.0.0.1:4177/api/discover',async r=>{calls++;await r.fulfill({contentType:'application/json',body:JSON.stringify(demoScan())});});
+ await page.goto('/scout-v3/');
+ await page.getByLabel('Discovery source').selectOption('radar-discovery-2');
+ const scan=page.getByRole('button',{name:'Scan now',exact:true});
+ await scan.click();await expect(page.locator('.candidate')).toHaveCount(2);
+ await scan.focus();await page.clock.fastForward(240000);
+ await expect(page.locator('.candidate').first()).toContainText('Stale or undated');
+ await expect(scan).toBeFocused();expect(calls).toBe(1);
+ expect(external).toEqual([]);expect(errors).toEqual([]);
+});
