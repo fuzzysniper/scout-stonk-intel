@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "research/scout-multi-ca-v1": false,
       "feat/278-turnkey-integration": false,
       "fix/279-clock-stop": false,
       "feat/280-lens-v3-public": false,

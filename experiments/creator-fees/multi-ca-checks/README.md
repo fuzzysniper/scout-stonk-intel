@@ -1,0 +1,9 @@
+# SCOUT private multi-mint preview
+
+Isolated copy of #304's transport and adapters for a manual, SSO-protected Vercel preview rooted at ../private-preview. No Git production deployment. The handler requires the preview environment. Install dependencies in that directory, then from experiments/creator-fees run node --test multi-ca-checks/*.test.mjs. The 15-second cache and concurrent lookup cap are per instance. This is not a public rate limiter.
+
+The request reads finalized accounts in one batch. Rent, block time and Donate.gg have separate clocks. Receipts contain SHA-256 of fetched bodies before parsing and decoded account bytes, not original payloads. The 390px image is a separate local live run. SDK regression vectors are from our own preview and are not independent address corroboration.
+
+Reviewed [Pump public IDLs](https://github.com/pump-fun/pump-public-docs/tree/e244b35ba70864c029411e81ed1bbd4dee4d2926/idl) against the pinned program addresses, selected types and discriminators. Sharing requires active V2 and a matching curve creator, plus canonical WSOL pool creator after graduation. The donation account requires Pump Fees ownership, the donation-fee-pda seed followed by base mint and config ID, matching bump, observed version 1 and 218-byte layout. The IDL calls the fields total_donated and last_crank_ts. A crank involves a separate donation relay. Neither field proves bank receipt. Net settlement is processor-reported. Admin status describes this split only.
+
+Vault readings are account snapshots, not guaranteed claimable amounts. No creator-wide balances are attributed to individual direct mints. Unsupported rewards, legacy layouts, missing pools and quotes fail closed. Further work includes independent address captures, deployed version verification, full distribution and claim reconciliation, and handling additional quote assets. No B/C feed or activation.
