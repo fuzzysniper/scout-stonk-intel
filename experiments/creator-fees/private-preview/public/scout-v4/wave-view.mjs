@@ -23,14 +23,14 @@ export function waveCard(r,w,now,watched,synthetic){
  w??=unknownWave(r.mint);
  const live=w.asOf&&fresh(w.asOf,now),shown=live?w:{...w,findings:[]};
  const risks=[...w.risks,...warnings(r,now).filter(s=>/^(Thin|Price|Already)/.test(s))];
- return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Unwatch ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Watching':'Watch')+'</button></div>'+
+ return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Watching ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Watching':'Watch')+'</button></div>'+
  '<div class="state-line">'+tag(w,now)+'<small>'+esc(w.asOf?ago(w.asOf,now):'Wave not checked')+'</small></div>'+
  '<p class="reason">'+esc(live?w.summary:w.asOf?'Last wave observation is stale. Check again manually.':'Wave evidence unavailable; discovery alone does not establish a second wave.')+'</p>'+
  '<dl class="metrics wave-metrics">'+fact('MCAP',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs==null?'Unknown':Math.floor(r.ageMs/3600000)+'h')+
  fact('Observed drawdown',val(shown,'drawdown'))+fact('Repeat buyers',val(shown,'repeatAccumulators'))+fact('Sell volume Δ',val(shown,'sellPressureChange'))+'</dl>'+
  notice(risks[0]||'Exit depth and wallet independence are unestablished.',risks.length?'warning':'unknown')+
  notice(w.unknowns[0]||'Missing proof remains consequential.')+
- '<div class="card-foot"><button class="ghost" data-copy="'+esc(r.mint)+'" aria-label="Copy '+esc(r.symbol)+' CA">Copy CA</button><button data-inspect="'+esc(r.mint)+'">Investigate <span aria-hidden="true">→</span></button></div>'+
+ '<div class="card-foot"><button class="ghost" data-copy="'+esc(r.mint)+'" aria-label="Copy CA for '+esc(r.symbol)+'">Copy CA</button><button data-inspect="'+esc(r.mint)+'">Investigate <span aria-hidden="true">→</span></button></div>'+
  '<details><summary>Why it appeared &amp; exact CA</summary><p>'+esc(reason(r))+'</p><p>'+esc(r.family)+' · '+esc(r.mode)+' · '+esc(r.venue)+'</p>'+
  '<p>First detected here: '+esc(time(r.firstSeen))+'; market observed '+esc(time(r.observedAt))+'. '+(fresh(r.observedAt,now)?'':'STALE MARKET SNAPSHOT.')+'</p>'+
  '<dl class="metrics">'+fact('5m price',pct(r.change5m))+fact('5m volume',usd(r.volume5m))+fact('Rolling pace',r.pace===null?'Unknown':r.pace.toFixed(1)+'×')+'</dl>'+

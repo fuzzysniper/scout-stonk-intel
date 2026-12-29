@@ -18,6 +18,8 @@
 @media(max-width:350px){.masthead{padding-inline:12px}.wordmark span{display:block}.header-actions small{display:none}.candidate .wave-metrics .fact dd{font-size:.875rem}.candidate .wave-metrics .fact dt{font-size:.6rem}.card-foot{gap:6px}.card-foot button{padding-inline:10px}.state{font-size:.6rem}}
 
 .state.uncertain{color:var(--gray);border-color:var(--line)}
+
+main{padding-top:8px}.scan-options{margin:4px 0}.masthead{padding-top:8px}
 </style></head><body><a class="skip-link" href="#screen">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · Not live data</div><header class="masthead"><div class="wordmark">UNFARMD <span>/ SCOUT</span></div><div class="header-actions"><small id="mode-label">Manual reads only</small><button class="ghost secondary-nav" data-nav="performance">Performance</button></div></header><main id="screen" tabindex="-1"></main><aside class="offline-tools"><details><summary>Review examples · offline only</summary><p class="muted">No observations are invented in the normal research view.</p><button data-demo>Open synthetic examples</button><button class="ghost" data-demo-quiet>Quiet synthetic scan</button><button class="ghost" data-exit-demo>Exit examples</button></details></aside><nav class="bottom-nav" aria-label="Primary"><button data-nav="radar" aria-current="page">RADAR</button><button data-nav="lookup">INVESTIGATE</button><button data-nav="watchlist">WATCHLIST</button></nav><div class="toast" id="toast" role="status" aria-live="polite"></div><script>globalThis.SCOUT_OFFLINE=true;
 const scoutModules={};
 scoutModules["model.mjs"]=(()=>{
@@ -584,7 +586,13 @@ function rankWaves(rows,views,now){
  });
 }
 
-return {WAVE_STATES,TOPICS,unknownWave,validateSnapshot,projectWave,finding,rankWaves};
+function uniqueCandidates(rows){
+ const byMint=new Map();
+ for(const row of rows){const old=byMint.get(row.mint);if(!old||row.observedAt>old.observedAt)byMint.set(row.mint,row);}
+ return [...byMint.values()];
+}
+
+return {WAVE_STATES,TOPICS,unknownWave,validateSnapshot,projectWave,finding,rankWaves,uniqueCandidates};
 })();
 scoutModules["watch.mjs"]=(()=>{
 const {isMint,clean,count,finite}=scoutModules["model.mjs"];
@@ -660,14 +668,14 @@ function waveCard(r,w,now,watched,synthetic){
  w??=unknownWave(r.mint);
  const live=w.asOf&&fresh(w.asOf,now),shown=live?w:{...w,findings:[]};
  const risks=[...w.risks,...warnings(r,now).filter(s=>/^(Thin|Price|Already)/.test(s))];
- return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Unwatch ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Watching':'Watch')+'</button></div>'+
+ return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Watching ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Watching':'Watch')+'</button></div>'+
  '<div class="state-line">'+tag(w,now)+'<small>'+esc(w.asOf?ago(w.asOf,now):'Wave not checked')+'</small></div>'+
  '<p class="reason">'+esc(live?w.summary:w.asOf?'Last wave observation is stale. Check again manually.':'Wave evidence unavailable; discovery alone does not establish a second wave.')+'</p>'+
  '<dl class="metrics wave-metrics">'+fact('MCAP',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs==null?'Unknown':Math.floor(r.ageMs/3600000)+'h')+
  fact('Observed drawdown',val(shown,'drawdown'))+fact('Repeat buyers',val(shown,'repeatAccumulators'))+fact('Sell volume Δ',val(shown,'sellPressureChange'))+'</dl>'+
  notice(risks[0]||'Exit depth and wallet independence are unestablished.',risks.length?'warning':'unknown')+
  notice(w.unknowns[0]||'Missing proof remains consequential.')+
- '<div class="card-foot"><button class="ghost" data-copy="'+esc(r.mint)+'" aria-label="Copy '+esc(r.symbol)+' CA">Copy CA</button><button data-inspect="'+esc(r.mint)+'">Investigate <span aria-hidden="true">→</span></button></div>'+
+ '<div class="card-foot"><button class="ghost" data-copy="'+esc(r.mint)+'" aria-label="Copy CA for '+esc(r.symbol)+'">Copy CA</button><button data-inspect="'+esc(r.mint)+'">Investigate <span aria-hidden="true">→</span></button></div>'+
  '<details><summary>Why it appeared &amp; exact CA</summary><p>'+esc(reason(r))+'</p><p>'+esc(r.family)+' · '+esc(r.mode)+' · '+esc(r.venue)+'</p>'+
  '<p>First detected here: '+esc(time(r.firstSeen))+'; market observed '+esc(time(r.observedAt))+'. '+(fresh(r.observedAt,now)?'':'STALE MARKET SNAPSHOT.')+'</p>'+
  '<dl class="metrics">'+fact('5m price',pct(r.change5m))+fact('5m volume',usd(r.volume5m))+fact('Rolling pace',r.pace===null?'Unknown':r.pace.toFixed(1)+'×')+'</dl>'+
@@ -748,7 +756,7 @@ const {adaptWorkerReport,performanceImport}=scoutModules["performance.mjs"];
 const {createClient}=scoutModules["client.mjs"];
 const {createLocal}=scoutModules["local.mjs"];
 const {esc,card,filterPanel,detail,performance,time,short,ago}=scoutModules["view.mjs"];
-const {projectWave,unknownWave,rankWaves}=scoutModules["wave.mjs"];
+const {projectWave,unknownWave,rankWaves,uniqueCandidates}=scoutModules["wave.mjs"];
 const {createWatch}=scoutModules["watch.mjs"];
 const {waveCard,investigate,watchList}=scoutModules["wave-view.mjs"];
 const {demoWave}=scoutModules["wave-fixtures.mjs"];
@@ -783,8 +791,8 @@ function localPanel(){
  '<button class="ghost" data-clear-local>Clear recent CAs</button></details>';
 }
 function renderRadar(){
- const scans=Object.values(state.scans),filtered=selectRows(all(),state.filters,state.sort),views=Object.fromEntries(filtered.map(r=>[r.mint,waveFor(r.mint)])),rows=state.sortWave?rankWaves(filtered,views,now()):filtered;
- root.innerHTML='<div class="page-title"><div><p class="eyebrow">THE SECOND WAVE</p><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
+ const scans=Object.values(state.scans),filtered=uniqueCandidates(selectRows(all(),state.filters,state.sort)),views=Object.fromEntries(filtered.map(r=>[r.mint,waveFor(r.mint)])),rows=state.sortWave?rankWaves(filtered,views,now()):filtered;
+ root.innerHTML='<div class="page-title"><div><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
  '<p class="status">'+(state.loading?'One bounded scan. No automatic retries.':scans.length?scans.map(s=>(fresh(s.asOf,now())?'Observed':'Stale')+' '+time(s.asOf)).join(' · '):'No scan loaded · manual reads only')+'</p>'+
  '<details class="scan-options"><summary>Refine · '+esc(state.sortWave?'state, then freshness':state.sort==='pace'?'acceleration':'earliest here')+'</summary><label><input id="wave-sort" type="checkbox" '+(state.sortWave?'checked':'')+'> Group by wave state, then freshness</label><p class="muted">Presentation order, not a safety or expected-return ranking. Existing discovery thresholds are unchanged.</p><div class="scan-controls"><select id="scan-family" aria-label="Discovery source"><option value="radar-pilot-1" '+(state.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></div>'+
  
@@ -862,6 +870,7 @@ async function scan(){
 function remember(r){list().inspect({mint:r.mint,name:r.name,symbol:r.symbol,at:r.observedAt||now()});}
 async function inspect(mint,{refresh=false}={}){
  if(!isMint(mint)){toast('Check the exact Solana mint.');return;}
+ if(state.mode==='synthetic'&&!demoScan().matches.some(r=>r.mint===mint)){toast('Exit examples before investigating a real CA. No request was made.');return;}
  if(state.page==='radar'){state.radarY=scrollY;state.priorPage='radar';}else if(state.page==='watchlist')state.priorPage='watchlist';else if(!state.selected)state.priorPage='lookup';
  const saved=watchStore().state().rows.find(r=>r.mint===mint);
  const row=all().find(r=>r.mint===mint)||{mint,name:saved?.name||'Token investigation',symbol:saved?.symbol||short(mint),ageMs:null,marketCap:null,liquidity:null,change5m:null,pace:null,observedAt:null};

@@ -1,1 +1,37 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","git":{"deploymentEnabled":{"research/radar-discovery-and-tracking":false,"research/scout-radar-pilot":false,"research/scout-raydium-activity":false,"research/scout-quick-stats":false,"research/scout-market-header":false,"research/scout-multi-ca-v1":false,"feat/278-turnkey-integration":false,"fix/279-clock-stop":false,"feat/280-lens-v3-public":false,"feat/274-native-evidence":false,"feat/281-native-pilot-off":false,"integration/281-native-first":false,"integration/284-native-corrections":false,"fix/284-helius-evidence-intake":false,"feat/284-native-postgres-off":false,"feat/286-pg18-validation":false,"feat/288-native-release-admission":false,"native-pilot/review-rehearsal":false,"fix/289-publisher-diagnostics-off":false,"native-pilot/private-beta-rc":false,"ops/291-build-output-packet":false,"ops/293-get-only-inspection":false,"fix/294-release-ci-prerequisites":false,"fix/uploader-tar-locked":false,"fix/preview-alias-completeness":false,"fix/uploader-security-remediation":false,"fix/native-preview-union":false,"research/creator-fees-v0":false,"research/scout-radar-mobile-v3":false,"research/scout-radar-v4-mobile":false}}}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "research/radar-discovery-and-tracking": false,
+      "research/scout-radar-pilot": false,
+      "research/scout-raydium-activity": false,
+      "research/scout-quick-stats": false,
+      "research/scout-market-header": false,
+      "research/scout-multi-ca-v1": false,
+      "feat/278-turnkey-integration": false,
+      "fix/279-clock-stop": false,
+      "feat/280-lens-v3-public": false,
+      "feat/274-native-evidence": false,
+      "feat/281-native-pilot-off": false,
+      "integration/281-native-first": false,
+      "integration/284-native-corrections": false,
+      "fix/284-helius-evidence-intake": false,
+      "feat/284-native-postgres-off": false,
+      "feat/286-pg18-validation": false,
+      "feat/288-native-release-admission": false,
+      "native-pilot/review-rehearsal": false,
+      "fix/289-publisher-diagnostics-off": false,
+      "native-pilot/private-beta-rc": false,
+      "ops/291-build-output-packet": false,
+      "ops/293-get-only-inspection": false,
+      "fix/294-release-ci-prerequisites": false,
+      "fix/uploader-tar-locked": false,
+      "fix/preview-alias-completeness": false,
+      "fix/uploader-security-remediation": false,
+      "fix/native-preview-union": false,
+      "research/creator-fees-v0": false,
+      "research/scout-radar-mobile-v3": false,
+      "research/scout-radar-v4-mobile": false
+    }
+  }
+}

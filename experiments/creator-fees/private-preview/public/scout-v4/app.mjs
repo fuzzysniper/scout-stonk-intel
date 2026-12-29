@@ -6,7 +6,7 @@ import {adaptWorkerReport,performanceImport} from './performance.mjs';
 import {createClient} from './client.mjs';
 import {createLocal} from './local.mjs';
 import {esc,card,filterPanel,detail,performance,time,short,ago} from './view.mjs';
-import {projectWave,unknownWave,rankWaves} from './wave.mjs';
+import {projectWave,unknownWave,rankWaves,uniqueCandidates} from './wave.mjs';
 import {createWatch} from './watch.mjs';
 import {waveCard,investigate,watchList} from './wave-view.mjs';
 import {demoWave} from './wave-fixtures.mjs';
@@ -41,8 +41,8 @@ function localPanel(){
  '<button class="ghost" data-clear-local>Clear recent CAs</button></details>';
 }
 function renderRadar(){
- const scans=Object.values(state.scans),filtered=selectRows(all(),state.filters,state.sort),views=Object.fromEntries(filtered.map(r=>[r.mint,waveFor(r.mint)])),rows=state.sortWave?rankWaves(filtered,views,now()):filtered;
- root.innerHTML='<div class="page-title"><div><p class="eyebrow">THE SECOND WAVE</p><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
+ const scans=Object.values(state.scans),filtered=uniqueCandidates(selectRows(all(),state.filters,state.sort)),views=Object.fromEntries(filtered.map(r=>[r.mint,waveFor(r.mint)])),rows=state.sortWave?rankWaves(filtered,views,now()):filtered;
+ root.innerHTML='<div class="page-title"><div><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
  '<p class="status">'+(state.loading?'One bounded scan. No automatic retries.':scans.length?scans.map(s=>(fresh(s.asOf,now())?'Observed':'Stale')+' '+time(s.asOf)).join(' · '):'No scan loaded · manual reads only')+'</p>'+
  '<details class="scan-options"><summary>Refine · '+esc(state.sortWave?'state, then freshness':state.sort==='pace'?'acceleration':'earliest here')+'</summary><label><input id="wave-sort" type="checkbox" '+(state.sortWave?'checked':'')+'> Group by wave state, then freshness</label><p class="muted">Presentation order, not a safety or expected-return ranking. Existing discovery thresholds are unchanged.</p><div class="scan-controls"><select id="scan-family" aria-label="Discovery source"><option value="radar-pilot-1" '+(state.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></div>'+
  
@@ -120,6 +120,7 @@ async function scan(){
 function remember(r){list().inspect({mint:r.mint,name:r.name,symbol:r.symbol,at:r.observedAt||now()});}
 async function inspect(mint,{refresh=false}={}){
  if(!isMint(mint)){toast('Check the exact Solana mint.');return;}
+ if(state.mode==='synthetic'&&!demoScan().matches.some(r=>r.mint===mint)){toast('Exit examples before investigating a real CA. No request was made.');return;}
  if(state.page==='radar'){state.radarY=scrollY;state.priorPage='radar';}else if(state.page==='watchlist')state.priorPage='watchlist';else if(!state.selected)state.priorPage='lookup';
  const saved=watchStore().state().rows.find(r=>r.mint===mint);
  const row=all().find(r=>r.mint===mint)||{mint,name:saved?.name||'Token investigation',symbol:saved?.symbol||short(mint),ageMs:null,marketCap:null,liquidity:null,change5m:null,pace:null,observedAt:null};

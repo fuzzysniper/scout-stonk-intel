@@ -24,7 +24,10 @@ test('SYNTHETIC first-use, compact evidence, keyboard, touch and 200% reflow',as
  const first=page.locator('.candidate').first();await expect(first).toContainText('REAWAKENING');
  for(const text of ['Observed drawdown','Repeat buyers','Sell volume Δ','Thin liquidity','Creator sales'])await expect(first).toContainText(text);
  await noOverflow(page);
- if(info.project.name==='390-short')expect(await first.locator('.unknown').first().evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(584);
+ if(info.project.name==='390-short'){
+  expect(await first.locator('.unknown').first().evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(584);
+  expect(await first.getByRole('button',{name:'Investigate',exact:true}).evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(600);
+ }
  await page.screenshot({path:info.outputPath('SYNTHETIC-radar-full.png'),fullPage:true});
  if(info.project.name==='390-short'){const shot=await page.screenshot({path:info.outputPath('SYNTHETIC-radar-390x664.png')});console.log('SCOUT_V4_SCREENSHOT='+shot.toString('base64'));}
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);

@@ -67,3 +67,9 @@ export function rankWaves(rows,views,now){
   return order.indexOf(sa)-order.indexOf(sb)||(b.observedAt??0)-(a.observedAt??0)||a.mint.localeCompare(b.mint);
  });
 }
+
+export function uniqueCandidates(rows){
+ const byMint=new Map();
+ for(const row of rows){const old=byMint.get(row.mint);if(!old||row.observedAt>old.observedAt)byMint.set(row.mint,row);}
+ return [...byMint.values()];
+}

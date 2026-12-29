@@ -18,3 +18,5 @@
 @media(max-width:350px){.masthead{padding-inline:12px}.wordmark span{display:block}.header-actions small{display:none}.candidate .wave-metrics .fact dd{font-size:.875rem}.candidate .wave-metrics .fact dt{font-size:.6rem}.card-foot{gap:6px}.card-foot button{padding-inline:10px}.state{font-size:.6rem}}
 
 .state.uncertain{color:var(--gray);border-color:var(--line)}
+
+main{padding-top:8px}.scan-options{margin:4px 0}.masthead{padding-top:8px}

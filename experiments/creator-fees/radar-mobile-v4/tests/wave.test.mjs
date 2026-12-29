@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectWave,validateSnapshot,WAVE_STATES,rankWaves,finding} from '../../private-preview/public/scout-v4/wave.mjs';
+import {projectWave,validateSnapshot,WAVE_STATES,rankWaves,finding,uniqueCandidates} from '../../private-preview/public/scout-v4/wave.mjs';
 import {demoWave} from '../../private-preview/public/scout-v4/wave-fixtures.mjs';
 import {demoScan,DEMO_TIME} from '../../private-preview/public/scout-v4/fixtures.mjs';
 import {waveBrief,waveCard} from '../../private-preview/public/scout-v4/wave-view.mjs';
@@ -69,4 +69,9 @@ test('storage failure, corruption, bounded lists and safe clearing',()=>{
  const s=storage();s.setItem(WATCH_KEY,'{"version":1,"rows":[{}]}');assert.equal(createWatch(s).state().persistent,false);
  const w=createWatch({...s,setItem(){throw Error('Denied');}});w.add({mint,name:'N',symbol:'S',addedAt:DEMO_TIME});assert.equal(w.state().persistent,false);
  const v=createWatch(s);v.clear();assert.equal(s.getItem(WATCH_KEY),null);assert.equal(s.getItem('original-phone-log'),'keep');
+});
+
+test('same mint is shown once across loaded families without pooling source cohorts',()=>{
+ const rows=[{mint,observedAt:1,family:'radar-pilot-1'},{mint,observedAt:2,family:'radar-discovery-2'},{mint:other,observedAt:1}];
+ assert.equal(uniqueCandidates(rows).length,2);assert.equal(uniqueCandidates(rows)[0].family,'radar-discovery-2');assert.equal(rows.length,3);
 });
