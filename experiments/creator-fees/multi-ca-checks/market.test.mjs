@@ -39,3 +39,12 @@ test('exact token timestamp and count, never substitute a pool date',()=>{
  const bad=selectProfile([{id:mint,holderCount:-3,createdAt:'2030-01-01',firstPool:{createdAt:sample.createdAt}}],mint,now);
  assert.equal(bad.createdAt,null);assert.equal(bad.holders,null);
 });
+import {rollingPace} from '../private-preview/api/market.js';
+test('rolling pair pace removes the recent window from baseline and blocks low activity or wrong clocks',()=>{
+ const t=Date.UTC(2026,11,29);
+ const p={pairCreatedAt:t-3600000,volume:{m5:60,h1:280},txns:{m5:{buys:4,sells:1},h1:{buys:12,sells:7}}};
+ assert.equal(rollingPace(p,t),3);
+ for(const patch of [{volume:{m5:0,h1:90}},{volume:{m5:300,h1:280}},{pairCreatedAt:t},{txns:{}},{txns:{...p.txns,h1:{buys:5,sells:1}}}]){
+  assert.equal(rollingPace({...p,...patch},t),null);
+ }
+});

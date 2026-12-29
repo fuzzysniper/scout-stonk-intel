@@ -57,7 +57,8 @@ export function decode(mint,result,rent,time,coin,org){
  if(!token||token.executable||![PROGRAMS.token,'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'].includes(token.owner)||
     !(token.data.length===82||(token.owner!==PROGRAMS.token&&token.data[165]===1))||token.data[45]!==1)
    return unknown('No initialized mint here. Paste the token CA, not a wallet or pool.');
- if(!curve||curve.owner!==PROGRAMS.pump||curve.executable!==false)return unknown('No Pump bonding curve found for this mint.');
+ if(!curve)return {...unknown('No Pump bonding curve found for this mint.'),noCurve:true};
+ if(curve.owner!==PROGRAMS.pump||curve.executable!==false)return unknown('The curve owner could not be verified.');
  const c=safe(()=>decodeLayout(curve.data,layouts.pumpidl,'BondingCurve',PublicKey));
  if(!c)return unknown('Pump account found. This curve layout is not supported yet.');
  base.stage=c.complete?'Curve complete':'Bonding curve';
