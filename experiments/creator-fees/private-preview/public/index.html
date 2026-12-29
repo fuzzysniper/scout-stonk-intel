@@ -4,12 +4,23 @@
 main{max-width:620px;margin:auto;padding:22px 18px 52px}header,form,.row,summary,.meta{display:flex;align-items:center;justify-content:space-between;gap:10px}header{font-size:12px;letter-spacing:.14em;font-weight:800}header span{color:var(--mint)}svg{vertical-align:middle;width:30px;margin-right:7px;fill:var(--mint)}small,.meta,footer{color:var(--mute);font-size:12px;letter-spacing:0;font-weight:450}
 h1{font-size:clamp(30px,7vw,42px);line-height:1.08;letter-spacing:-.055em;margin:28px 0 17px}input,button{font:inherit;color:inherit;border:none;background:none;min-height:44px}input{width:100%;min-width:0;padding-left:9px;font:16px monospace}button,summary{cursor:pointer}form{background:#16201d;border:1px solid #43524d;border-radius:14px;padding:5px}button{font-size:14px;font-weight:650;border-radius:10px;padding:0 15px;color:#092d1d;background:var(--mint)}button:disabled{opacity:.65}#example{padding:0;color:var(--mint);background:none}a{color:var(--mint);text-underline-offset:3px}a:focus,button:focus-visible,input:focus,summary:focus-visible{outline:2px solid #ffce92}
 #state{color:#ffcf9b;font-size:14px}#state:empty{display:none}article{border:1px solid var(--line);border-radius:18px;padding:18px;background:#111b18;margin:10px 0 15px}h2,h3,p{margin:0}h2{color:var(--mint);font-size:39px;letter-spacing:-.05em;line-height:1.1;margin-top:14px}h3{font-size:23px;letter-spacing:-.04em;overflow-wrap:anywhere}p{color:var(--mute);font-size:14px;margin:6px 0}.label{letter-spacing:.12em;font-size:11px;font-weight:650;color:var(--mute)}.row,summary{border-top:1px solid var(--line);padding:13px 0;font-size:14px}.row b{font-size:16px;text-align:right;font-variant-numeric:tabular-nums}.row span{color:var(--mute)}summary{font-weight:650}summary:after{content:'+'}details[open] summary:after{content:'−'}details a{display:block;overflow-wrap:anywhere;padding:10px 0;font-size:13px}footer{margin-top:14px}#data{overflow-wrap:anywhere}.tag{color:var(--mint)}.old{color:#ffcf9b}
+main{padding-top:16px}h1{margin:20px 0 14px}input{color-scheme:dark}#token:not(:empty){padding:15px 0 5px;border-top:1px solid var(--line);margin-top:4px}
+.coin{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:11px;align-items:center}
+.logo{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#213931;color:var(--mint);overflow:hidden;font-weight:750}
+.logo img{width:100%;height:100%;object-fit:cover}
+.coin strong,.coin b{display:block;font-size:19px;letter-spacing:-.035em;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coin .name{color:var(--mute);font-size:13px;overflow-wrap:anywhere;line-height:1.25;margin-top:3px}
+.cap{text-align:right;font-variant-numeric:tabular-nums}.cap b{color:var(--mint)}.cap small{font-size:10px;font-weight:650;letter-spacing:.12em}
+#token .meta{margin-top:11px}#token a{text-decoration:none}#token a:first-child{font:12px monospace;color:#d8e6df}
+#token a:last-child{color:var(--mute);font-size:11px}
+#state:not(:empty){padding:12px 0}article .meta{margin-bottom:10px}
+@media(max-width:355px){.coin{grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.logo{width:38px;height:38px}.coin strong,.coin b{font-size:16px}header{letter-spacing:.06em}header small{font-size:11px}}
 </style>
 <main><header><div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg>UNFARMD <span>/ SCOUT</span></div><small>Solana · Read only</small></header>
 <h1>Follow the fees.</h1>
 <form><input type="search" id="mint" aria-label="Solana mint" placeholder="Paste Pump CA or URL" autocomplete="off" spellcheck="false" autocapitalize="none" required autocorrect="off" maxlength="512" enterkeyhint="go"><button id="go">Check</button></form>
 <div class="meta"><button id="example">Try Freenet</button><span>Private · Solana</span></div>
-<div id="state" role="status"></div><section id="data" aria-live="polite"></section>
+<section id="token" aria-label="Token and market cap"></section><div id="state" role="status"></div><section id="data" aria-live="polite"></section>
 <footer>Checks public records from Solana and Donate.gg on request. No wallet needed. A fee split cannot prove endorsement or a bank deposit.</footer></main>
 <script>
 const $=id=>document.getElementById(id),field=$('mint'),out=$('data'),msg=$('state');
@@ -19,14 +30,15 @@ function row(p,k,v){const r=add(p,'div','','row');add(r,'span',k);add(r,'b',v)}
 const short=s=>s.slice(0,5)+'…'+s.slice(-5),explorer='https://explorer.solana.com/address/';
 const fmt=(v,u)=>v==null?'Unknown':(v>0&&v<.0001?'<0.0001':Number(v).toLocaleString('en-US',{maximumFractionDigits:4}))+' '+u;
 const utc=s=>s?s.slice(0,19).replace('T',' ')+' UTC':'Time unavailable';
-let timer;
-function reset(){clearInterval(timer);out.replaceChildren();msg.textContent=''}
+let timer,poll,active,marketVersion=0;
+const token=$('token'),capFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
+function reset(){active?.abort();active=null;clearTimeout(poll);token.replaceChildren();clearInterval(timer);out.replaceChildren();msg.textContent=''}
 function show(r){
  const b=r.beneficiary,card=add(out,'article',''),m=add(card,'div','','meta');
- const status=add(m,'span','');link(m,short(r.mint),explorer+r.mint);
+ const status=add(m,'span','');add(m,'span',r.stage||'Solana');
  function age(){let t=Date.now()-Date.parse(r.blockTime);const fresh=t>=-30000&&t<120000;status.textContent=fresh?'Finalized · snapshot':'Older or undated · recheck';status.className=fresh?'tag':'old'}
  age();timer=setInterval(age,10000);
- if(r.stage)add(card,'p',r.stage);
+
  if(r.kind==='creator'){
    add(card,'h3','Creator address');
    link(card,short(r.creator)+' ↗',explorer+r.creator);
@@ -58,17 +70,64 @@ function show(r){
  for(const [k,v] of Object.entries(r.trace))add(hashes,'p',k+' · '+utc(v.utc)+' · '+v.sha256);
  for(const [k,v] of Object.entries(r.accounts))add(hashes,'p',short(k)+' · '+v);
 }
-field.oninput=reset;
+function identity(mint,d,pending=false){
+ const wrap=document.createDocumentFragment(),coin=add(wrap,'div','','coin');
+ const symbol=d?.symbol?.replace(/^\$+/,'');
+ const logo=add(coin,'div',symbol?.slice(0,1)||'◇','logo');
+ if(d?.logo){
+   const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+   img.onload=()=>logo.replaceChildren(img);img.src=d.logo;
+ }
+ const title=add(coin,'div','');
+ const ticker=add(title,'strong',symbol?'$'+symbol:pending?'Looking up…':'Token');
+ ticker.title=ticker.textContent;
+ add(title,'div',d?.name||(pending?'Matching mint':'Name unavailable'),'name');
+ const cap=add(coin,'div','','cap');add(cap,'small','MCAP · USD');
+ add(cap,'b',d?.marketCap?capFormat.format(d.marketCap):'—');
+ const meta=add(wrap,'div','','meta');
+ link(meta,mint.slice(0,6)+'…'+mint.slice(-6)+' ↗',explorer+mint);
+ if(d){
+  const stamp=new Date(d.fetched).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});
+  link(meta,'DEX Screener · '+stamp,'https://dexscreener.com/solana/'+d.pair);
+ }else add(meta,'span',pending?'Fetching market…':'Market unavailable');
+ token.replaceChildren(wrap);
+}
+async function read(route,mint,signal){
+ const res=await fetch('/api/'+route+'?mint='+encodeURIComponent(mint),{headers:{'X-Scout':'inspect'},signal,cache:'no-store'});
+ const data=await res.json();
+ if(!res.ok||data.mint!==mint)throw Error(data.error||'Lookup unavailable. Retry shortly.');
+ return data;
+}
+async function market(mint,signal){
+ const version=++marketVersion;
+ clearTimeout(poll);
+ let d=null;
+ try{d=await read('market',mint,signal)}catch{}
+ if(signal.aborted||version!==marketVersion)return;
+ identity(mint,d);
+ poll=setTimeout(()=>{if(!document.hidden&&!signal.aborted)market(mint,signal)},30000);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&active)market(field.value.trim(),active.signal)
+});
+field.oninput=e=>{
+ reset();
+ if(e.inputType==='insertFromPaste'&&!field.validity.valueMissing)document.querySelector('form').requestSubmit();
+};
 $('example').onclick=()=>{field.value='4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump';document.querySelector('form').requestSubmit()};
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();reset();let mint=field.value.trim();
  const match=mint.match(/^https:\/\/(?:www\.)?pump\.fun\/(?:[a-z]{2}\/)?coin\/([1-9A-HJ-NP-Za-km-z]{32,44})\/?(?:[?#].*)?$/);
  if(match)field.value=mint=match[1];
  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)){msg.textContent='Check the mint address.';return}
- const lock=v=>{for(const el of [field,$('go'),$('example')])el.disabled=v};
- lock(true);msg.textContent='Checking finalized Pump accounts…';
- try{const res=await fetch('/api/lookup?mint='+encodeURIComponent(mint),{headers:{'X-Scout':'inspect'}}),data=await res.json();
- if(!res.ok||data.mint!==mint){msg.textContent=data.error||'No matching result.';return}
- reset();show(data)}catch{reset();msg.textContent='Lookup unavailable. Try again later.'}finally{lock(false)}
+ active=new AbortController();
+ const {signal}=active;
+ field.value=mint;field.blur();identity(mint,null,true);market(mint,signal);
+ msg.textContent='Checking finalized Pump accounts…';
+ try{
+   const data=await read('lookup',mint,signal);
+   if(signal.aborted)return;
+   msg.textContent='';show(data);
+ }catch(e){if(!signal.aborted)msg.textContent=e instanceof SyntaxError?'Lookup unavailable. Retry shortly.':e.message}
 };
 </script></html>
