@@ -58,7 +58,7 @@ function renderLookup(){
 }
 function renderPerformance(){
  root.innerHTML='<div class="page-title"><div><p class="eyebrow">OBSERVE. THEN EVALUATE.</p><h1 tabindex="-1">Performance</h1></div></div>'+performance(state.performance,state.horizon)+
- '<details><summary>Load a local report</summary><label for="report-file">B’s V1 worker report or existing browser export · JSON<input type="file" id="report-file" accept=".json,application/json"></label><p class="muted">Read only in this tab, maximum 1 MiB. Not uploaded or persisted. Browser cohorts remain separate. A future B contract needs an explicit version adapter.</p><p id="report-error" role="alert"></p><button class="ghost" data-clear-report>Clear report</button></details>';
+ '<details><summary>Load a local report</summary><label for="report-file">B’s V2 / V1 report or existing browser export · JSON<input type="file" id="report-file" accept=".json,application/json"></label><p class="muted">Read only in this tab, maximum 1 MiB. Not uploaded or persisted. Browser cohorts remain separate. B V2 is pinned to #314. Service tokens are never accepted here; owner-authenticated proxy integration remains pending.</p><p id="report-error" role="alert"></p><button class="ghost" data-clear-report>Clear report</button></details>';
 }
 function render(){
  const active=document.activeElement,owned=root.contains(active);
@@ -147,7 +147,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.hasAttribute('data-paste')){try{$('#mint-input').value=await navigator.clipboard.readText();$('#mint-input').focus();}catch{toast('Clipboard permission unavailable. Touch and hold the CA field to paste.');$('#mint-input').focus();}return;}
  if(b.hasAttribute('data-clear-local')){list().clear();render();toast('Watchlist and recent CAs cleared.');return;}
- if(b.hasAttribute('data-clear-report')){state.performance=null;render();return;}
+ if(b.hasAttribute('data-clear-report')){state.performance=null;state.performanceSource=null;render();return;}
  if(b.hasAttribute('data-reset-filters')){state.filters={};state.sort='earliest';render();return;}
  if(b.hasAttribute('data-demo')){
   cancel();state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());render();scrollTo(0,0);return;
@@ -171,12 +171,13 @@ root.addEventListener('submit',e=>{
 root.addEventListener('change',async e=>{
  if(e.target.id==='scan-family')state.family=e.target.value;
  if(e.target.id==='save-device'){local.enable(e.target.checked);toast(local.state().error||(e.target.checked?'Saved locally on this device.':'Session-only mode.'));return;}
+ if(e.target.id==='performance-family'){state.performance=performanceImport(state.performanceSource,{family:e.target.value});render();$('#performance-family')?.focus();return;}
  if(e.target.id==='horizon'){state.horizon=e.target.value;render();$('#horizon')?.focus();return;}
  if(e.target.id==='report-file'){
   const file=e.target.files?.[0];if(!file)return;
   if(state.mode==='synthetic'){$('#report-error').textContent='Exit synthetic examples before importing a real report.';return;}
   const ticket=epoch;
-  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);render();}
+  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);state.performanceSource=data;render();}
   catch(err){$('#report-error').textContent=err.message;}
  }
 });

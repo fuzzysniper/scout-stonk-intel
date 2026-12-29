@@ -62,4 +62,46 @@ export function adaptBrowserLog(file,{synthetic=false}={}){
   monitoring:{hosted:'INACTIVE_IN_THIS_PROTOTYPE',lastScan:null,reason:'An exported phone log does not establish the last complete scan or monitoring health.'},
   limitation:'Browser-local observations only. No controls, missing intervals, selection bias and price changes before costs. Separate from B’s prospective cohort.'};
 }
-export function performanceImport(input){return input?.score?adaptWorkerReport(input):adaptBrowserLog(input);}
+export function performanceImport(input,options={}){return input?.schema==='scout-radar-observation/2'?adaptHostedReport(input,options):input?.score?adaptWorkerReport(input):adaptBrowserLog(input);}
+
+export const B314_HEAD='d7d6c8c33410e570918801973587ade90864ced0';
+export function adaptHostedReport(report,{family=null,synthetic=false}={}){
+ check(report?.schema==='scout-radar-observation/2'&&report.activate===false,'Unsupported hosted report or activation flag');
+ const mode=synthetic?'synthetic':'imported-hosted-v2-report';
+ const noData=['inactive','unavailable','unauthorized','invalid_request','method_denied','not_found'];
+ if(report.state!==undefined){
+  check(noData.includes(report.state),'Unknown response state');
+  return {version:'scout-performance-view/1',mode,empty:true,reportState:report.state,availableFamilies:[],rows:[],
+   limitation:'No report received. No results or zero counts inferred. Do not enter service tokens in the browser.'};
+ }
+ const h=report.health,p=report.performance;
+ check(h&&['inactive','stopped','missed_runs','uncertain','degraded','observing'].includes(h.state)&&count(h.asOf)&&h.asOf>0,'Invalid monitoring health');
+ check(['inactive','enabled'].includes(report.workerGate)&&p?.genuineEdgeEstablished===false&&p.versions&&typeof p.versions==='object','Invalid V2 evidence scope');
+ for(const k of ['missedRuns','spentRequests','uncertainRequests','failedRequests','maturedObservations','missingObservations','observedOutcomes','pendingObservations','tokensObserved','signalsGenerated','purgedEntries'])check(count(h[k]),'Invalid health counter');
+ check(h.lastSuccessfulScan===null||count(h.lastSuccessfulScan)&&h.lastSuccessfulScan>0&&h.lastSuccessfulScan<=h.asOf,'Invalid scan clock');
+ const families=Object.keys(p.versions);check(families.length<=2&&families.every(x=>FAMILY.includes(x)),'Unknown family');
+ const monitoring={hosted:'INACTIVE_IN_THIS_PROTOTYPE',reportedState:h.state,workerGate:report.workerGate,lastScan:h.lastSuccessfulScan,asOf:h.asOf,
+  reason:'Imported snapshot of worker health; not a live connection or permission to activate.',missedRuns:h.missedRuns,failedRequests:h.failedRequests,uncertainRequests:h.uncertainRequests};
+ if(!families.length)return {version:'scout-performance-view/1',mode,empty:true,reportState:'no_cohorts',availableFamilies:[],monitoring,rows:[],limitation:'No retained cohorts in this supplied report. Hosted monitoring remains inactive in this prototype.'};
+ const selected=family??families[0];check(families.includes(selected),'Requested family unavailable');
+ const selectedVersion=p.versions[selected],rows=[];
+ function score(x){
+  check(x&&[x.total,x.matured,x.observed,x.missing,x.pending,x.awaitingWithinGrace].every(count),'Invalid V2 denominator');
+  check(x.total===x.matured+x.pending&&x.matured===x.observed+x.missing+x.awaitingWithinGrace,'Contradictory V2 denominator');
+  check(x.observed===0?x.medianPct===null:validPct(x.medianPct),'Invalid V2 median');
+  check(x.executionReturns===null,'Execution returns outside this display contract');
+  return {total:x.total,matured:x.matured,observed:x.observed,missed:x.missing,pending:x.pending,awaitingWithinGrace:x.awaitingWithinGrace,medianPct:x.medianPct};
+ }
+ let signals=null,controls=null;
+ for(const horizon of Object.keys(HORIZONS)){
+  const x=selectedVersion.horizons?.[horizon];check(x,'Missing V2 horizon');
+  const s=score(x.signal),c=score(x.control);score(x.near);score(x.eligible);
+  signals??=s.total;controls??=c.total;check(s.total===signals&&c.total===controls,'Cross-horizon cohort mismatch');
+  const m=x.matched;check(m&&[m.signals,m.matched,m.unmatched,m.jointlyObserved,m.missingPairOutcome].every(count),'Invalid matched counts');
+  check(m.signals===signals&&m.matched===controls&&m.unmatched===signals-controls&&m.jointlyObserved<=Math.min(s.observed,c.observed)&&m.missingPairOutcome===m.matched-m.jointlyObserved,'Invalid matched denominator');
+  check(m.jointlyObserved===0?m.medianSpreadPoints===null:finite(m.medianSpreadPoints),'Invalid paired spread');
+  rows.push({h:horizon,signals:s,controls:c,paired:m.jointlyObserved,spread:m.medianSpreadPoints});
+ }
+ return {version:'scout-performance-view/1',mode,family:selected,availableFamilies:families,asOf:h.asOf,signals,rows,bestWorst:{},monitoring,
+  limitation:'Imported B V2 snapshot; not independently authenticated. Spot returns before costs, missing and grace outcomes, overlapping cohorts and selection bias. No genuine edge established. Best/worst token identities are not supplied by this compact contract.'};
+}

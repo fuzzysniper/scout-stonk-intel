@@ -21,11 +21,11 @@ A separate job attempts the unchanged root typecheck, lint and production build 
 
 Cloud executor 443d7fe749f88191b8427099082b5699 remains failed. No local shell/browser is available. GitHub runner execution is available: at acquisition head a5c6bebe8d9554d608ce04749f50b01e03f9f022, Node tests and 20 Chromium cases passed. A one-shot public acquisition also ran as documented below. Final-head CI conclusions are linked on the PR; ancestor results are not substituted for them.
 
-No private-preview deployment or physical iPhone test was performed. The founder's working #312 preview remains untouched. Genuine wallet breadth, swap attribution, funding-control attribution, finalized fee distribution history and future B report compatibility remain blocked on missing reviewed evidence/contracts.
+No private-preview deployment or physical iPhone test was performed. The founder's working #312 preview remains untouched. Genuine wallet breadth, swap attribution, funding-control attribution, finalized fee distribution history remain blocked on missing reviewed evidence. B #314 offline display compatibility is covered separately below.
 
 ## Smallest next integration step
 
-Have A/B review these additive field boundaries. Run or retrieve the exact-head offline CI, then attach B's actual reviewed performance contract through a narrow adapter. After separate deployment approval, verify /scout-v3/ with the existing protected APIs, two real CAs and an unavailable CA on iPhone. Do not change guards to make the prototype appear live.
+Have A/B review these additive field boundaries. Review the exact-head CI and the pinned B #314 offline adapter. A hosted connection needs a separately reviewed owner-authenticated server proxy; never expose B's READ_TOKEN to the browser. After separate deployment approval, verify /scout-v3/ with the existing protected APIs, two real CAs and an unavailable CA on iPhone. Do not change guards to make the prototype appear live.
 
 ## Genuine one-shot public receipt — 2026-12-29 UTC
 
@@ -43,4 +43,7 @@ Original public response bodies were retained in workflow artifact 18174801288 (
 
 ## Screenshot provenance
 
-evidence/SYNTHETIC-radar-390x664.png is an actual Chromium screenshot from acquisition head a5c6bebe8d9554d608ce04749f50b01e03f9f022, run 52591974114. The complete five-viewport screenshot set is in artifact 18174766878. All scenes use unmistakably synthetic fixtures; no hosted or real-data acceptance is claimed. The final documentation/evidence commit does not alter the frontend bytes; fresh exact-head CI is still required and reported on the PR.
+evidence/SYNTHETIC-radar-390x664.png is an actual Chromium screenshot from acquisition head a5c6bebe8d9554d608ce04749f50b01e03f9f022, run 52591974114. The complete five-viewport screenshot set is in artifact 18174766878. All scenes use unmistakably synthetic fixtures; no hosted or real-data acceptance is claimed. The committed Radar screenshot is checked against the fresh exact-head browser output; current CI and screenshot identity are reported on the PR.
+
+
+B #314 follow-up: pinned d7d6c8c33410e570918801973587ade90864ced0. See INTEGRATION.md for the actual V2 offline adapter, exact-source compatibility test and server-only READ_TOKEN boundary. No hosted B integration or activation is claimed.

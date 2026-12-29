@@ -14,7 +14,13 @@ Baseline: #312 b67c1326de305d188109bfa4315f4eb99a8b7268. Prior history: #307 4ce
 | Existing B report, radar-pilot-1 | adaptWorkerReport; nine exact horizon denominators/medians, controls and paired spread. Imported file is locally supplied, not independently authenticated. |
 | Existing browser export | adaptBrowserLog; family isolation, original entry and horizon quote validation, observed/missed/pending denominators, no fabricated controls. |
 
-No future B persistence schema is implemented here. The internal **scout-performance-view/1** projection is a display adapter, not B's forthcoming source contract. Unknown versions fail visibly. A reviewed future adapter must provide horizon counts, report and last-scan clocks independently, monitoring state, family identity, controls and evidence scope. Current worker output has no complete last-scan/health field; these stay unknown/inactive instead of using report generation time.
+## B #314 compatibility
+
+Pinned B head d7d6c8c33410e570918801973587ade90864ced0, actual scout-radar-observation/2 contract. adaptHostedReport accepts an explicitly imported report, keeps both families separate, renders reported health and the explicit lastSuccessfulScan clock, and preserves awaitingWithinGrace in matured denominators. Empty/denied responses never become zero performance. Compact reports do not supply best/worst token identities; these remain unavailable.
+
+Test-only byte-exact copies of B's performance.mjs and contract.mjs are Git-blob checked before execution. Tests run real B performance/health on unmistakably SYNTHETIC local cohorts into C's actual adapter; no database or hosted integration is claimed. No B files changed.
+
+**Operational HOLD:** B's /report requires a server READ_TOKEN. Do not put this token in a browser. A separately reviewed owner-authenticated server proxy is needed before a hosted performance connection. File import is not independent source authentication. No browser endpoint, monitoring or B gate is activated by this adapter. Legacy V1 reports have no last-scan field; that clock stays unknown.
 
 ## Supported vs unavailable
 

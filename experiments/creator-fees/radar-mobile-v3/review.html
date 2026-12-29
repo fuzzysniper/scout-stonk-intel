@@ -233,9 +233,51 @@ function adaptBrowserLog(file,{synthetic=false}={}){
   monitoring:{hosted:'INACTIVE_IN_THIS_PROTOTYPE',lastScan:null,reason:'An exported phone log does not establish the last complete scan or monitoring health.'},
   limitation:'Browser-local observations only. No controls, missing intervals, selection bias and price changes before costs. Separate from B’s prospective cohort.'};
 }
-function performanceImport(input){return input?.score?adaptWorkerReport(input):adaptBrowserLog(input);}
+function performanceImport(input,options={}){return input?.schema==='scout-radar-observation/2'?adaptHostedReport(input,options):input?.score?adaptWorkerReport(input):adaptBrowserLog(input);}
 
-return {HORIZONS,median,adaptWorkerReport,adaptBrowserLog,performanceImport};
+const B314_HEAD='d7d6c8c33410e570918801973587ade90864ced0';
+function adaptHostedReport(report,{family=null,synthetic=false}={}){
+ check(report?.schema==='scout-radar-observation/2'&&report.activate===false,'Unsupported hosted report or activation flag');
+ const mode=synthetic?'synthetic':'imported-hosted-v2-report';
+ const noData=['inactive','unavailable','unauthorized','invalid_request','method_denied','not_found'];
+ if(report.state!==undefined){
+  check(noData.includes(report.state),'Unknown response state');
+  return {version:'scout-performance-view/1',mode,empty:true,reportState:report.state,availableFamilies:[],rows:[],
+   limitation:'No report received. No results or zero counts inferred. Do not enter service tokens in the browser.'};
+ }
+ const h=report.health,p=report.performance;
+ check(h&&['inactive','stopped','missed_runs','uncertain','degraded','observing'].includes(h.state)&&count(h.asOf)&&h.asOf>0,'Invalid monitoring health');
+ check(['inactive','enabled'].includes(report.workerGate)&&p?.genuineEdgeEstablished===false&&p.versions&&typeof p.versions==='object','Invalid V2 evidence scope');
+ for(const k of ['missedRuns','spentRequests','uncertainRequests','failedRequests','maturedObservations','missingObservations','observedOutcomes','pendingObservations','tokensObserved','signalsGenerated','purgedEntries'])check(count(h[k]),'Invalid health counter');
+ check(h.lastSuccessfulScan===null||count(h.lastSuccessfulScan)&&h.lastSuccessfulScan>0&&h.lastSuccessfulScan<=h.asOf,'Invalid scan clock');
+ const families=Object.keys(p.versions);check(families.length<=2&&families.every(x=>FAMILY.includes(x)),'Unknown family');
+ const monitoring={hosted:'INACTIVE_IN_THIS_PROTOTYPE',reportedState:h.state,workerGate:report.workerGate,lastScan:h.lastSuccessfulScan,asOf:h.asOf,
+  reason:'Imported snapshot of worker health; not a live connection or permission to activate.',missedRuns:h.missedRuns,failedRequests:h.failedRequests,uncertainRequests:h.uncertainRequests};
+ if(!families.length)return {version:'scout-performance-view/1',mode,empty:true,reportState:'no_cohorts',availableFamilies:[],monitoring,rows:[],limitation:'No retained cohorts in this supplied report. Hosted monitoring remains inactive in this prototype.'};
+ const selected=family??families[0];check(families.includes(selected),'Requested family unavailable');
+ const selectedVersion=p.versions[selected],rows=[];
+ function score(x){
+  check(x&&[x.total,x.matured,x.observed,x.missing,x.pending,x.awaitingWithinGrace].every(count),'Invalid V2 denominator');
+  check(x.total===x.matured+x.pending&&x.matured===x.observed+x.missing+x.awaitingWithinGrace,'Contradictory V2 denominator');
+  check(x.observed===0?x.medianPct===null:validPct(x.medianPct),'Invalid V2 median');
+  check(x.executionReturns===null,'Execution returns outside this display contract');
+  return {total:x.total,matured:x.matured,observed:x.observed,missed:x.missing,pending:x.pending,awaitingWithinGrace:x.awaitingWithinGrace,medianPct:x.medianPct};
+ }
+ let signals=null,controls=null;
+ for(const horizon of Object.keys(HORIZONS)){
+  const x=selectedVersion.horizons?.[horizon];check(x,'Missing V2 horizon');
+  const s=score(x.signal),c=score(x.control);score(x.near);score(x.eligible);
+  signals??=s.total;controls??=c.total;check(s.total===signals&&c.total===controls,'Cross-horizon cohort mismatch');
+  const m=x.matched;check(m&&[m.signals,m.matched,m.unmatched,m.jointlyObserved,m.missingPairOutcome].every(count),'Invalid matched counts');
+  check(m.signals===signals&&m.matched===controls&&m.unmatched===signals-controls&&m.jointlyObserved<=Math.min(s.observed,c.observed)&&m.missingPairOutcome===m.matched-m.jointlyObserved,'Invalid matched denominator');
+  check(m.jointlyObserved===0?m.medianSpreadPoints===null:finite(m.medianSpreadPoints),'Invalid paired spread');
+  rows.push({h:horizon,signals:s,controls:c,paired:m.jointlyObserved,spread:m.medianSpreadPoints});
+ }
+ return {version:'scout-performance-view/1',mode,family:selected,availableFamilies:families,asOf:h.asOf,signals,rows,bestWorst:{},monitoring,
+  limitation:'Imported B V2 snapshot; not independently authenticated. Spot returns before costs, missing and grace outcomes, overlapping cohorts and selection bias. No genuine edge established. Best/worst token identities are not supplied by this compact contract.'};
+}
+
+return {HORIZONS,median,adaptWorkerReport,adaptBrowserLog,performanceImport,B314_HEAD,adaptHostedReport};
 })();
 scoutModules["client.mjs"]=(()=>{
 
@@ -365,15 +407,17 @@ function detail(r,{wallet,fees,market,profile,errors={},loading=false,now,synthe
 }
 function performance(p,h='5m'){
  if(!p)return '<div class="empty"><h2>Measure before believing.</h2><p>No performance report loaded. Signals and returns are unknown.</p><p>Hosted monitoring is inactive in this prototype.</p></div>';
+ if(p.empty)return '<div class="empty"><h2>Report '+esc(p.reportState.replaceAll('_',' '))+'</h2><p>'+esc(p.limitation)+'</p></div>';
  const r=p.rows.find(x=>x.h===h)||p.rows[0],bw=p.bestWorst?.[r.h];
- return '<p class="eyebrow">'+esc(p.mode==='synthetic'?'DEMO / SYNTHETIC':p.mode==='browser-local-import'?'BROWSER-LOCAL OBSERVATIONS':'IMPORTED LOCAL WORKER REPORT')+'</p>'+
+ return '<p class="eyebrow">'+esc(p.mode==='synthetic'?'DEMO / SYNTHETIC':p.mode==='browser-local-import'?'BROWSER-LOCAL OBSERVATIONS':p.mode==='imported-hosted-v2-report'?'IMPORTED V2 REPORT · NOT LIVE':'IMPORTED LOCAL WORKER REPORT')+'</p>'+
  '<p class="unknown">Hosted monitoring inactive · incomplete cohorts remain visible</p>'+
  '<dl class="metrics">'+fact('Signals observed',p.signals)+fact('Matured · '+r.h,r.signals.matured)+fact('Observed median · '+r.h,pct(r.signals.medianPct))+fact('Missing outcomes',r.signals.missed)+'</dl>'+
+ (p.availableFamilies?.length?'<label>Signal family<select id="performance-family">'+p.availableFamilies.map(x=>'<option '+(x===p.family?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>':'')+
  '<label>Outcome horizon<select id="horizon">'+p.rows.map(x=>'<option '+(x.h===r.h?'selected':'')+'>'+esc(x.h)+'</option>').join('')+'</select></label>'+
- '<p class="muted">'+r.signals.observed+' observed · '+r.signals.missed+' missed · '+r.signals.pending+' pending. Matured = observed + missed, not complete coverage.</p>'+
+ '<p class="muted">'+r.signals.observed+' observed · '+r.signals.missed+' missed · '+r.signals.pending+' pending'+(r.signals.awaitingWithinGrace!==undefined?' · '+r.signals.awaitingWithinGrace+' awaiting within grace. Matured includes this grace window.':'. Matured = observed + missed, not complete coverage.')+'</p>'+
  '<section class="question"><h2>Against controls</h2><div class="line"><span>Control median</span><strong>'+esc(r.controls?pct(r.controls.medianPct):'Unavailable')+'</strong></div><div class="line"><span>Paired median spread</span><strong>'+esc(r.spread===null?'Unknown':r.spread.toFixed(2)+' pp')+'</strong></div><p class="muted">'+esc(r.paired===null?'Browser observations have no matched controls.':r.paired+' jointly observed pairs. Observational comparison, not causal evidence.')+'</p></section>'+
  '<details><summary>Best / worst observed · '+esc(r.h)+'</summary>'+(bw?'<p>Best '+esc(short(bw.best.mint))+' · '+esc(pct(bw.best.pct))+'</p><code>'+esc(bw.best.mint)+'</code><p>Worst '+esc(short(bw.worst.mint))+' · '+esc(pct(bw.worst.pct))+'</p><code>'+esc(bw.worst.mint)+'</code>':'<p>Detailed records unavailable. No extrema inferred from a median.</p>')+'</details>'+
- '<details><summary>Signal family &amp; monitoring health</summary><p>'+esc(p.family)+' only. Families are never pooled.</p><p>Report generated '+esc(time(p.asOf))+'</p><p>Last scan: unknown. '+esc(p.monitoring.reason)+'</p></details>'+notice(p.limitation);
+ '<details><summary>Signal family &amp; monitoring health</summary><p>'+esc(p.family)+' only. Families are never pooled.</p>'+(p.monitoring.reportedState?'<p>Reported worker state: '+esc(p.monitoring.reportedState)+' · gate '+esc(p.monitoring.workerGate)+'. Missing runs '+esc(p.monitoring.missedRuns)+'; failed requests '+esc(p.monitoring.failedRequests)+'; uncertain requests '+esc(p.monitoring.uncertainRequests)+'.</p>':'')+'<p>Report generated '+esc(time(p.asOf))+'</p><p>Last scan: '+esc(time(p.monitoring.lastScan))+'. '+esc(p.monitoring.reason)+'</p></details>'+notice(p.limitation);
 }
 
 return {esc,usd,pct,short,time,ago,card,filterPanel,detail,performance};
@@ -519,7 +563,7 @@ function renderLookup(){
 }
 function renderPerformance(){
  root.innerHTML='<div class="page-title"><div><p class="eyebrow">OBSERVE. THEN EVALUATE.</p><h1 tabindex="-1">Performance</h1></div></div>'+performance(state.performance,state.horizon)+
- '<details><summary>Load a local report</summary><label for="report-file">B’s V1 worker report or existing browser · JSON<input type="file" id="report-file" accept=".json,application/json"></label><p class="muted">Read only in this tab, maximum 1 MiB. Not uploaded or persisted. Browser cohorts remain separate. A future B contract needs an explicit version adapter.</p><p id="report-error" role="alert"></p><button class="ghost" data-clear-report>Clear report</button></details>';
+ '<details><summary>Load a local report</summary><label for="report-file">B’s V2 / V1 report or existing browser · JSON<input type="file" id="report-file" accept=".json,application/json"></label><p class="muted">Read only in this tab, maximum 1 MiB. Not uploaded or persisted. Browser cohorts remain separate. B V2 is pinned to #314. Service tokens are never accepted here; owner-authenticated proxy integration remains pending.</p><p id="report-error" role="alert"></p><button class="ghost" data-clear-report>Clear report</button></details>';
 }
 function render(){
  const active=document.activeElement,owned=root.contains(active);
@@ -608,7 +652,7 @@ document.addEventListener('click',async e=>{
  }
  if(b.hasAttribute('data-paste')){try{$('#mint-input').value=await navigator.clipboard.readText();$('#mint-input').focus();}catch{toast('Clipboard permission unavailable. Touch and hold the CA field to paste.');$('#mint-input').focus();}return;}
  if(b.hasAttribute('data-clear-local')){list().clear();render();toast('Watchlist and recent CAs cleared.');return;}
- if(b.hasAttribute('data-clear-report')){state.performance=null;render();return;}
+ if(b.hasAttribute('data-clear-report')){state.performance=null;state.performanceSource=null;render();return;}
  if(b.hasAttribute('data-reset-filters')){state.filters={};state.sort='earliest';render();return;}
  if(b.hasAttribute('data-demo')){
   cancel();state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());render();scrollTo(0,0);return;
@@ -632,12 +676,13 @@ root.addEventListener('submit',e=>{
 root.addEventListener('change',async e=>{
  if(e.target.id==='scan-family')state.family=e.target.value;
  if(e.target.id==='save-device'){local.enable(e.target.checked);toast(local.state().error||(e.target.checked?'Saved locally on this device.':'Session-only mode.'));return;}
+ if(e.target.id==='performance-family'){state.performance=performanceImport(state.performanceSource,{family:e.target.value});render();$('#performance-family')?.focus();return;}
  if(e.target.id==='horizon'){state.horizon=e.target.value;render();$('#horizon')?.focus();return;}
  if(e.target.id==='report-file'){
   const file=e.target.files?.[0];if(!file)return;
   if(state.mode==='synthetic'){$('#report-error').textContent='Exit synthetic examples before importing a real report.';return;}
   const ticket=epoch;
-  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);render();}
+  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);state.performanceSource=data;render();}
   catch(err){$('#report-error').textContent=err.message;}
  }
 });

@@ -140,3 +140,24 @@ test('freshness advances with focused controls and no automatic source reads —
  await expect(scan).toBeFocused();expect(calls).toBe(1);
  expect(external).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('SYNTHETIC actual B V2 report import, family isolation, grace and clear without network',async({page})=>{
+ const {syntheticReport}=await import('./b314-fixture.mjs');
+ const {external,errors}=await guard(page);const requests=[];page.on('request',r=>{if(r.url().includes('/api/'))requests.push(r.url());});
+ await page.goto('/review.html#performance');
+ await page.getByText('Load a local report',{exact:true}).click();
+ await page.locator('#report-file').setInputFiles({name:'SYNTHETIC-B314.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(syntheticReport()))});
+ await expect(page.locator('#screen')).toContainText('IMPORTED V2 REPORT · NOT LIVE');
+ await page.locator('#performance-family').selectOption('radar-pilot-1');
+ await expect(page.locator('#screen')).toContainText('1 awaiting within grace');
+ await page.getByText('Signal family & monitoring health',{exact:true}).click();
+ await expect(page.locator('#screen')).toContainText('Reported worker state: inactive');
+ await expect(page.locator('#screen')).not.toContainText('Last scan: unknown');
+ await page.locator('#performance-family').selectOption('radar-discovery-2');
+ await expect(page.locator('#screen')).toContainText('1 pending');
+ await overflow(page);expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+ if(!await page.getByRole('button',{name:'Clear report',exact:true}).isVisible())await page.getByText('Load a local report',{exact:true}).click();
+ await page.getByRole('button',{name:'Clear report',exact:true}).click();
+ await expect(page.locator('#screen')).toContainText('No performance report loaded');
+ expect(requests).toEqual([]);expect(external).toEqual([]);expect(errors).toEqual([]);
+});

@@ -15,7 +15,7 @@ Separate successor frontend based on #312 `b67c1326de305d188109bfa4315f4eb99a8b7
 
 The frontend uses existing protected same-origin GET endpoints with the unchanged `X-Scout: inspect` header. Four reads per manual detail: market + intel, then lookup + profile, at most two concurrent. No auth bypass. Session client budget: 40 attempted reads, 10 MiB aggregate, 2 MiB per response, 35-second deadline/read, ten-second cooldown per endpoint/mint, no retry. A scan uses one existing radar/discover request; the backend retains its own provider fanout. These are per-page limits, not a distributed provider quota.
 
-Read `INTEGRATION.md` for exact consumed fields, unavailable capabilities and B's adapter seam. Performance can import the **existing #312 worker report** or phone export. A future B contract is not silently accepted. No B candidate was published in the queried open PRs at implementation time; compatibility with future B output remains pending.
+Read `INTEGRATION.md` for exact consumed fields, unavailable capabilities and B's adapter seam. Performance can import the existing #312 worker report, phone export or actual B #314 V2 report. The latter is tested against pinned real B analytics with synthetic local inputs; hosted B service access remains unconnected.
 
 ## Wallet intelligence
 
@@ -52,3 +52,6 @@ Root typecheck/lint/build and browser CI are attempted by the scoped workflow. R
 ## Authorized one-shot public evidence
 
 The workflow's separate public-evidence-once job runs only on the exact push message SCOUT_C_ONE_SHOT_PUBLIC_EVIDENCE_1 [skip render]. It executes one exact Freenet mint Jupiter lookup (8s / 256 KiB), then the existing 12-call / 60s / 4 MiB public RPC relationship reader for the returned listed address. At most 13 calls, no retry, keys, hosted service writes or scheduler. Missing/provider-denied evidence remains explicit. Raw public receipts are kept in the workflow artifact; the PR links the actual outcome. This is research acquisition, not hosted source activation or a UI live-acceptance claim.
+
+
+B #314 follow-up: pinned d7d6c8c33410e570918801973587ade90864ced0. See INTEGRATION.md for the actual V2 offline adapter, exact-source compatibility test and server-only READ_TOKEN boundary. No hosted B integration or activation is claimed.
