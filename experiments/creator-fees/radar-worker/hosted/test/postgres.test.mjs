@@ -61,3 +61,15 @@ test('real isolated PG18 installation / TLS PLUS / durable worker state',async t
   });
  }finally{f.close()}
 });
+test('complete scheduled worker through actual PG PLUS, unchanged A detector, exact receipts and read-only health API',async()=>{
+ const {tick}=await import('../worker.mjs'),{api}=await import('../http.mjs'),{env}=await import('./fixtures.mjs');const f=await fixture(),p={...policy(),scanSeconds:60},binding=hash(p);
+ const store=role=>storeFromClient({policy:p,role,runtime,open:()=>f.open('scout_radar_'+role+'_login','scout_radar',true),verify:async c=>{assert(strictBindingEstablished(c));await attest(c,role,p,false)}});
+ let calls=0;const at=Date.now(),token={id:M,mcap:250000,liquidity:18000,createdAt:new Date(at-90*60000).toISOString(),updatedAt:new Date(at).toISOString(),stats5m:{buyVolume:701,sellVolume:300,numTraders:12}},pool={chainId:'solana',pairAddress:P,baseToken:{address:M},marketCap:250000,liquidity:{usd:18000},priceUsd:'0.00025',pairCreatedAt:at-3600000,volume:{m5:1000,h1:6500},priceChange:{m5:4,h1:20},txns:{m5:{buys:8,sells:4},h1:{buys:20,sells:9}}};
+ try{
+  await f.query('UPDATE scout_radar_v2.control SET enabled=true,binding=$1,policy=$2,approved_deployment=$3,approved_origin=$4',[binding,p,runtime.deployment,runtime.origin]);
+  const result=await tick({store:store('writer'),config:{enabled:true,policy:p,binding},fetchImpl:async url=>{calls++;return Response.json(url.includes('geckoterminal')?{data:[]}:url.includes('token-profiles')?[]:url.includes('dexscreener')?[pool]:[token])}});
+  assert.equal(result.state,'finished');assert.equal(result.versions.length,2);assert(result.versions.every(x=>x.coverage.complete));const v=await store('reader').view();assert(v.entries.some(e=>e.version==='radar-discovery-2'&&e.role==='signal'));assert.equal(Number(v.control.spent),calls);assert.equal(Number(v.requests.uncertain),0);
+  const e={...env(),RADAR_MANIFEST:JSON.stringify(p),RADAR_MANIFEST_SHA256:binding};const response=await api({env:e,storeFactory:({role})=>store(role)})(new Request(runtime.origin+'/api/radar-v2/report',{headers:{authorization:'Bearer '+e.RADAR_READ_TOKEN}}));assert.equal(response.status,200);const report=await response.json();assert.equal(report.health.state,'observing');assert.equal(report.performance.genuineEdgeEstablished,false);assert.equal(report.activate,false);
+  await store('stopper').stop();const before=calls;const stopped=await tick({store:store('writer'),config:{enabled:true,policy:p,binding},fetchImpl:()=>calls++});assert.equal(stopped.state,'inactive');assert.equal(calls,before);
+ }finally{f.close()}
+});

@@ -24,10 +24,10 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: No external service traffic; focused tests and actual standalone package
         run: |
-          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs"
           node --test experiments/creator-fees/radar-worker/hosted/test/unit.test.mjs experiments/creator-fees/radar-worker/hosted/test/build.test.mjs experiments/creator-fees/radar-worker/hosted/test/tls.test.mjs
           node --test experiments/creator-fees/radar-worker/journal.test.mjs experiments/creator-fees/multi-ca-checks/radar.test.mjs experiments/creator-fees/multi-ca-checks/discover.test.mjs
-          bash tests/native-pilot/root-offline.sh
+          NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs" bash tests/native-pilot/root-offline.sh
       - run: npx --no-install tsc --noEmit
       - run: npm run lint
       - name: Production build and archive validation, no environment credentials
@@ -37,7 +37,7 @@ jobs:
         run: |
           export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
           npm run build
-          npm run archive:dry-run
+          bash scripts/archive-tool.sh check b67c1326de305d188109bfa4315f4eb99a8b7268
   radar-native-pg18:
     if: github.head_ref == 'service/radar-observation-v2'
     runs-on: ubuntu-latest

@@ -82,7 +82,7 @@ BEGIN
   d:=n/86400000*86400000;
   IF c.spent>=(c.policy->>'totalRequests')::bigint OR (SELECT count(*) FROM scout_radar_v2.requests WHERE at>=d)>=(c.policy->>'dailyRequests')::bigint OR (SELECT count(*) FROM scout_radar_v2.requests WHERE slot=s)>=60 THEN RETURN jsonb_build_object('status','budget'); END IF;
   -- Static per-provider rolling-minute ceilings, independent of number of instances.
-  IF (SELECT count(*) FROM scout_radar_v2.requests WHERE provider=p->>'provider' AND at>n-60000)>=CASE WHEN p->>'provider'='gecko' THEN 5 WHEN p->>'provider'='jupiter' THEN 20 ELSE 60 END THEN RETURN jsonb_build_object('status','rate'); END IF;
+  IF (SELECT count(*) FROM scout_radar_v2.requests WHERE provider=p->>'provider' AND at>n-60000)>=(CASE WHEN p->>'provider'='gecko' THEN 5 WHEN p->>'provider'='jupiter' THEN 20 ELSE 60 END) THEN RETURN jsonb_build_object('status','rate'); END IF;
   INSERT INTO scout_radar_v2.requests VALUES(k,s,p->>'provider',n,NULL);
   UPDATE scout_radar_v2.control SET spent=spent+1;
   RETURN jsonb_build_object('status','reserved','id',k,'now',n);

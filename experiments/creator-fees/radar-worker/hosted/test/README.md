@@ -3,3 +3,7 @@ All fixtures are synthetic. No public URLs are fetched by tests. Unit tests inje
 `npm ci --ignore-scripts`; `node --test experiments/creator-fees/radar-worker/hosted/test/{unit,build,tls}.test.mjs`; existing `radar-worker/journal.test.mjs`.
 
 Actual DB suite (Linux CI only where sudo/unshare available): existing pinned `tests/v4-neon-durability/build-pg18.sh`, then `bash experiments/creator-fees/radar-worker/hosted/test/pg18.sh`. The new workflow runs both jobs on the PR's exact HEAD, not GitHub's merge ref. No dispatch, environment secrets, deployments, artifact publication or Actions schedules.
+
+First checkpoint CI `52590595943` exposed two defects: the no-database import blocked synthetic TLS peer connections (0 connections, not TLS proof), and PostgreSQL rejected an unparenthesized CASE in a PL/pgSQL IF comparison at installer position8559. The guards and assertions stay unchanged; the new CI separates localhost peers from the historical no-DB portion and the installer parenthesizes the CASE. Both failures are retained in GitHub history.
+
+Local full app production build passed. `npm run archive:dry-run` was actually attempted and failed `retention_boundary`: its unchanged default October11 replay is expired on December29. No clock override or favorable regeneration. The relevant append-only/source-reproduction validator is run against exact #312 instead; the expired publication rehearsal is not reported as passing.

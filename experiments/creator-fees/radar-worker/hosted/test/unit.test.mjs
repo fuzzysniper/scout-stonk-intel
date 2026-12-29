@@ -40,3 +40,11 @@ test('reference execution sizes require exact amount, explicit quote conversion 
 });
 test('deadline abort prevents another provider attempt and closed response never leaks',async()=>{const control=new AbortController();control.abort();let calls=0;await assert.rejects(transport({store:{step:()=>calls++},lease:{},signal:control.signal}).read('recent'));assert.equal(calls,0)});
 test('mobile report is bounded aggregated evidence; detailed paths require internal explicit option',()=>{const p=performance(view(),TIME+3600000);assert.equal(p.versions['radar-pilot-1'].sampledPaths,undefined);assert(p.versions['radar-pilot-1'].sampled.signal);assert(JSON.stringify(p).length<50000)});
+test('approved Cron ingress alias remains distinct from immutable runtime identity; unknown aliases/protocol/preview denied',async()=>{
+ const p=policy(TIME);p.ingressHosts.push('scout-stonk-intel.vercel.app');const e={...env(),RADAR_MANIFEST:JSON.stringify(p),RADAR_MANIFEST_SHA256:hash(p)};let count=0;
+ const handler=api({env:e,now:()=>TIME,storeFactory:({runtime})=>{count++;assert.equal(runtime.origin,'https://synthetic.vercel.app');assert.equal(runtime.deployment,'dpl_SYNTHETIC');return {view:async()=>view()}}});
+ const req=host=>new Request(host+'/api/radar-v2/report',{headers:{authorization:'Bearer '+e.RADAR_READ_TOKEN}});
+ assert.equal((await handler(req('https://scout-stonk-intel.vercel.app'))).status,200);assert.equal(count,1);
+ for(const origin of ['https://unapproved.vercel.app','http://scout-stonk-intel.vercel.app','https://scout-stonk-intel.vercel.app:444'])assert.equal((await handler(req(origin))).status,400);
+ assert.equal(count,1);assert.equal(configuration({...e,VERCEL_ENV:'preview'}),null);
+});

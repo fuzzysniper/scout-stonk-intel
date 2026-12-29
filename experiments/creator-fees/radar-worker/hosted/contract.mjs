@@ -24,7 +24,8 @@ export function manifest(m){
  need([60,300].includes(m.scanSeconds)&&m.tickSeconds===60&&instant(m.startsAt)&&instant(m.endsAt)&&m.endsAt>m.startsAt&&m.endsAt-m.startsAt<=7*86400000);
  need(Number.isInteger(m.dailyRequests)&&m.dailyRequests>0&&m.dailyRequests<=100000&&Number.isInteger(m.totalRequests)&&m.totalRequests>=m.dailyRequests&&m.totalRequests<=700000);
  need(m.database==='scout_radar'&&typeof m.host==='string'&&/^ep-[a-z0-9-]+\.[a-z0-9.-]+\.neon\.tech$/.test(m.host)&&!m.host.split('.')[0].endsWith('-pooler'));
- need(m.project==='prj_OaA9snVrMUkpXuz6cMSKfSZ6fx5Q');
+ need(m.project==='prj_OaA9snVrMUkpXuz6cMSKfSZ6fx5Q'&&m.environment==='production');
+ need(Array.isArray(m.ingressHosts)&&m.ingressHosts.length>0&&m.ingressHosts.length<=4&&new Set(m.ingressHosts).size===m.ingressHosts.length&&m.ingressHosts.every(h=>typeof h==='string'&&(/^[a-z0-9-]+\.vercel\.app$/.test(h)||h==='unfarmd.com')));
  need(m.rights?.jupiter===true&&m.rights?.dexscreener===true&&m.rights?.gecko===true&&/^[a-f0-9]{64}$/.test(m.rights.reviewHash));
  need(m.durability?.mode==='neon-safekeeper'&&['project','branch','tenant','timeline'].every(k=>typeof m.durability[k]==='string'&&m.durability[k].length>0)&&/^[a-f0-9]{64}$/.test(m.durability.reviewHash));
  need(JSON.stringify(m.versions)===JSON.stringify(VERSIONS));return structuredClone(m);

@@ -8,7 +8,7 @@ function authorized(req,secret){return typeof secret==='string'&&secret.length>=
 export function configuration(env){
  if(env.RADAR_API_ENABLED!=='true')return null;
  try{const policy=manifest(JSON.parse(env.RADAR_MANIFEST));if(hash(policy)!==env.RADAR_MANIFEST_SHA256)return null;
-  if(env.VERCEL!=='1'||env.VERCEL_PROJECT_ID!==policy.project||env.VERCEL_GIT_COMMIT_SHA!==policy.releaseSha||!/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test('https://'+env.VERCEL_URL)||!/^dpl_[A-Za-z0-9]+$/.test(env.VERCEL_DEPLOYMENT_ID??''))return null;
+  if(env.VERCEL!=='1'||env.VERCEL_ENV!==policy.environment||env.VERCEL_PROJECT_ID!==policy.project||env.VERCEL_GIT_COMMIT_SHA!==policy.releaseSha||!/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test('https://'+env.VERCEL_URL)||!/^dpl_[A-Za-z0-9]+$/.test(env.VERCEL_DEPLOYMENT_ID??''))return null;
   return {policy,binding:hash(policy),runtime:{deployment:env.VERCEL_DEPLOYMENT_ID,origin:'https://'+env.VERCEL_URL},enabled:env.RADAR_OBSERVATION_ENABLED==='true'&&env.RADAR_EMERGENCY_OFF!=='true'};
  }catch{return null}
 }
@@ -16,7 +16,7 @@ export function api({env=process.env,storeFactory=postgresStore,fetchImpl,now=Da
  return async request=>{
   const send=(status,data)=>new Response(JSON.stringify({schema:SCHEMA,activate:false,...data}),{status,headers:{'content-type':'application/json','cache-control':'private, no-store','x-content-type-options':'nosniff'}});
   const config=configuration(env);if(!config)return send(503,{state:'inactive'});
-  const url=new URL(request.url);if(url.origin!==config.runtime.origin||url.search||request.headers.has('transfer-encoding')||Number(request.headers.get('content-length')??0)>0)return send(400,{state:'invalid_request'});
+  const url=new URL(request.url);if((url.origin!==config.runtime.origin&&!(url.protocol==='https:'&&!url.port&&config.policy.ingressHosts.includes(url.hostname)))||url.search||request.headers.has('transfer-encoding')||Number(request.headers.get('content-length')??0)>0)return send(400,{state:'invalid_request'});
   const operation=url.pathname.split('/').at(-1);const role=operation==='tick'?'writer':operation==='stop'?'stopper':operation==='report'?'reader':null;
   if(!role)return send(404,{state:'not_found'});
   if(request.method!==(role==='stopper'?'POST':'GET'))return send(405,{state:'method_denied'});
