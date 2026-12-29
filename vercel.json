@@ -30,7 +30,8 @@
       "fix/uploader-security-remediation": false,
       "fix/native-preview-union": false,
       "research/creator-fees-v0": false,
-      "research/scout-radar-mobile-v3": false
+      "research/scout-radar-mobile-v3": false,
+      "research/scout-radar-v4-mobile": false
     }
   }
 }
