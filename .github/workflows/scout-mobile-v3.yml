@@ -64,3 +64,25 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm run lint
       - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
+
+  public-evidence-once:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'SCOUT_C_ONE_SHOT_PUBLIC_EVIDENCE_1 [skip render]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: One bounded public Freenet wallet evidence request
+        run: node experiments/creator-fees/radar-mobile-v3/public-evidence-once.mjs --public-evidence-once 4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-c-public-evidence-${{ github.sha }}
+          path: scout-public-evidence/
+          compression-level: 0
+          retention-days: 7

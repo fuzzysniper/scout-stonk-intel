@@ -48,3 +48,7 @@ Maximum 12 RPC attempts / 60 seconds / 4 MiB; one finalized anchor + ten-signatu
 Do not expose /scout-v3/ until independent review and separate deployment approval. Retire this isolated path to return to unchanged #312 pages; do not delete existing browser logs. This branch adds only its own false deployment flags to root and private-preview vercel.json before publication. New offline CI has read-only repository permission and no deployment steps, secrets or source reads.
 
 Root typecheck/lint/build and browser CI are attempted by the scoped workflow. Read exact run conclusions on the PR; prepared tests are not evidence of passing execution. Physical iPhone Safari acceptance remains distinct from Chromium emulation.
+
+## Authorized one-shot public evidence
+
+The workflow's separate public-evidence-once job runs only on the exact push message SCOUT_C_ONE_SHOT_PUBLIC_EVIDENCE_1 [skip render]. It executes one exact Freenet mint Jupiter lookup (8s / 256 KiB), then the existing 12-call / 60s / 4 MiB public RPC relationship reader for the returned listed address. At most 13 calls, no retry, keys, hosted service writes or scheduler. Missing/provider-denied evidence remains explicit. Raw public receipts are kept in the workflow artifact; the PR links the actual outcome. This is research acquisition, not hosted source activation or a UI live-acceptance claim.
