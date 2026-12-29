@@ -1,0 +1,53 @@
+{
+  "scope": "isolated locked runtime graph; npm audit --omit=dev",
+  "counts": {
+    "info": 0,
+    "low": 0,
+    "moderate": 3,
+    "high": 0,
+    "critical": 0,
+    "total": 3
+  },
+  "packages": {
+    "jayson": {
+      "severity": "moderate",
+      "range": "2.0.6 - 4.3.0",
+      "via": [
+        "stream-json",
+        "uuid"
+      ]
+    },
+    "stream-json": {
+      "severity": "moderate",
+      "range": "<=3.5.0",
+      "via": [
+        {
+          "name": "stream-json",
+          "title": "stream-json: pick/ignore/filter/replace filters are O(depth\u00b2) on nested input \u2014 small crafted JSON blocks the event loop for seconds\u2192minutes (DoS)",
+          "url": "https://github.com/advisories/GHSA-528h-pc64-c93x"
+        },
+        {
+          "name": "stream-json",
+          "title": "stream-json: JSONC parser and verifier re-scan the whole accumulated comment on every input chunk",
+          "url": "https://github.com/advisories/GHSA-hqr4-qq8f-hg3x"
+        },
+        {
+          "name": "stream-json",
+          "title": "stream-json has a prototype pollution issue: Assembler writes this.current[this.key] on plain objects",
+          "url": "https://github.com/advisories/GHSA-mjw6-4jj6-33hc"
+        }
+      ]
+    },
+    "uuid": {
+      "severity": "moderate",
+      "range": "<11.1.1",
+      "via": [
+        {
+          "name": "uuid",
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq"
+        }
+      ]
+    }
+  }
+}
