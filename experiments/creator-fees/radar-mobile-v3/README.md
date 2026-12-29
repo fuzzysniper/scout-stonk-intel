@@ -23,7 +23,7 @@ Existing Jupiter reported participation/holder fields and finalized listed-addre
 
 `wallet-read.mjs` is a separate opt-in public Node reader for up to ten recent finalized transactions involving an address. `relationships.mjs` extracts explicit successful native SOL transfers, including CPI and versioned loaded addresses. It does not classify swaps, source-of-funds legitimacy, common control or real-world identity. This reader is not wired into a hosted endpoint.
 
-No new live public request was executed in this session: the selected Cloud executor is unavailable. Existing upstream genuine checks are attributed in `EVIDENCE.md`; synthetic tests are not live acceptance.
+The local Cloud executor is unavailable. A separately authorized one-shot GitHub runner check retrieved genuine Jupiter metadata and a finalized Solana slot; the signature-list request timed out and stopped without retry. See evidence/public-freenet-2026-12-29.json and EVIDENCE.md. Synthetic UI tests are not live acceptance.
 
 ## Commands for an available executor
 

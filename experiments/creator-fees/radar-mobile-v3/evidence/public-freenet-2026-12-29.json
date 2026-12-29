@@ -1,0 +1,46 @@
+{
+  "mint": "4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump",
+  "source": {
+    "url": "https://lite-api.jup.ag/tokens/v2/search?query=4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump",
+    "utc": "2026-12-29T19:02:40.677Z",
+    "sha256": "ae7009c9b7231300267bfa8d1b5b571200820c544c6ffdc7407ceb9878fd2871"
+  },
+  "providerReported": {
+    "updatedAt": "2026-12-29T19:02:31.135949576Z",
+    "holders": 1100,
+    "dev": "9LUgfzet43ZdwdAzbvV5msQjGzx9g6sqvtgLaQyQAEog",
+    "audit": {
+      "mintAuthorityDisabled": true,
+      "freezeAuthorityDisabled": true,
+      "topHoldersPercentage": 27.306802074548493,
+      "devBalancePercentage": 0.004881023358214205,
+      "devMigrations": 30,
+      "devMints": 167
+    },
+    "stats5m": {
+      "priceChange": -0.7982944999470298,
+      "liquidityChange": 0.2169837051248429,
+      "volumeChange": 2341.8441573158325,
+      "buyVolume": 13.08971031064397,
+      "numBuys": 3,
+      "numTraders": 3,
+      "numNetBuyers": 3
+    }
+  },
+  "completedAt": "2026-12-29T19:02:49.696Z",
+  "owner": "9LUgfzet43ZdwdAzbvV5msQjGzx9g6sqvtgLaQyQAEog",
+  "finalizedCeiling": 487504184,
+  "rpcCalls": 2,
+  "observedMovements": [],
+  "missing": [
+    "This operation was aborted"
+  ],
+  "scope": "At most ten recent address signatures. Provider-listed address is not creator identity. SOL transfers are not token sales or common-control proof.",
+  "acquisitionHead": "a5c6bebe8d9554d608ce04749f50b01e03f9f022",
+  "run": 52591974114,
+  "rawReceiptArtifact": 18174801288,
+  "observationClass": "GENUINE_PUBLIC_PROVIDER_RECEIPT_PARTIAL",
+  "historyStatus": "UNAVAILABLE_TIMEOUT",
+  "transactionSignatures": [],
+  "noSyntheticSubstitution": true
+}

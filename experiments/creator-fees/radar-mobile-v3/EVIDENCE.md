@@ -19,10 +19,28 @@ A separate job attempts the unchanged root typecheck, lint and production build 
 
 ## Current limitations
 
-Cloud executor 443d7fe749f88191b8427099082b5699 remains failed. No local shell/browser or new live provider evidence is available. Node/browser/CI results must be read from actual completed runs, not inferred from the evaluator.
+Cloud executor 443d7fe749f88191b8427099082b5699 remains failed. No local shell/browser is available. GitHub runner execution is available: at acquisition head a5c6bebe8d9554d608ce04749f50b01e03f9f022, Node tests and 20 Chromium cases passed. A one-shot public acquisition also ran as documented below. Final-head CI conclusions are linked on the PR; ancestor results are not substituted for them.
 
 No private-preview deployment or physical iPhone test was performed. The founder's working #312 preview remains untouched. Genuine wallet breadth, swap attribution, funding-control attribution, finalized fee distribution history and future B report compatibility remain blocked on missing reviewed evidence/contracts.
 
 ## Smallest next integration step
 
 Have A/B review these additive field boundaries. Run or retrieve the exact-head offline CI, then attach B's actual reviewed performance contract through a narrow adapter. After separate deployment approval, verify /scout-v3/ with the existing protected APIs, two real CAs and an unavailable CA on iPhone. Do not change guards to make the prototype appear live.
+
+## Genuine one-shot public receipt — 2026-12-29 UTC
+
+Run: https://github.com/fuzzysniper/scout-stonk-intel/actions/runs/52591974114
+Acquisition head: a5c6bebe8d9554d608ce04749f50b01e03f9f022.
+Jupiter source time: 2026-12-29T19:02:31.135949576Z.
+Retrieved: 2026-12-29T19:02:40.677Z.
+Original response SHA-256: ae7009c9b7231300267bfa8d1b5b571200820c544c6ffdc7407ceb9878fd2871.
+
+Exact Freenet mint matched. Jupiter reported 1,100 holders and listed address 9LUgfzet43ZdwdAzbvV5msQjGzx9g6sqvtgLaQyQAEog. This is provider metadata, not independently verified creator identity, unique buyers or historical launches. No synthetic data was used for this receipt.
+
+The public RPC returned finalized ceiling slot 487504184. The second RPC attempt (getSignaturesForAddress) exceeded the reader's eight-second timeout. The reader stopped without retry; **no transaction body or genuine transfer signature was acquired**. Empty observedMovements therefore means unavailable history, not zero payments, no sales or no activity. Total attempts: one Jupiter + two RPC. No operational credentials or hosted service writes.
+
+Original public response bodies were retained in workflow artifact 18174801288 (7-day retention). A sanitized summary is committed as evidence/public-freenet-2026-12-29.json. Artifact expiry does not turn its digest into self-contained chain proof.
+
+## Screenshot provenance
+
+evidence/SYNTHETIC-radar-390x664.png is an actual Chromium screenshot from acquisition head a5c6bebe8d9554d608ce04749f50b01e03f9f022, run 52591974114. The complete five-viewport screenshot set is in artifact 18174766878. All scenes use unmistakably synthetic fixtures; no hosted or real-data acceptance is claimed. The final documentation/evidence commit does not alter the frontend bytes; fresh exact-head CI is still required and reported on the PR.
