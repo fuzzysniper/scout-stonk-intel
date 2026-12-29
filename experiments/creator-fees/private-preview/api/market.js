@@ -1,4 +1,5 @@
 import {isMint} from '../lib/contract.mjs';
+const amount=x=>Number.isFinite(x)&&x>=0?x:null;
 const clean=(s,n)=>typeof s==='string'?s.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
 const positive=x=>Number.isFinite(x)&&x>0?x:null;
 export function selectMarket(pairs,mint){
@@ -9,7 +10,7 @@ export function selectMarket(pairs,mint){
  const image=pair.info?.imageUrl?.match?.(/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/([\w-]{1,128})(?:\?|$)/);
  return {mint,name:clean(pair.baseToken.name,80),symbol:clean(pair.baseToken.symbol,32),
    pair:pair.pairAddress,logo:image?'https://cdn.dexscreener.com/cms/images/'+image[1]+'?width=128&height=128&quality=90&format=auto':null,
-   marketCap:positive(pair.marketCap),fetched:Date.now()};
+   marketCap:positive(pair.marketCap),liquidity:amount(pair.liquidity?.usd),volume24h:amount(pair.volume?.h24),fetched:Date.now()};
 }
 export default async function market(req,res){
  res.setHeader('Cache-Control','private, no-store');
