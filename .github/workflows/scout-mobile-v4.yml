@@ -1,0 +1,73 @@
+name: SCOUT Radar V4 isolated acceptance
+on:
+  push:
+    branches: [research/scout-radar-v4-mobile]
+  pull_request:
+    branches: [research/scout-radar-mobile-v4]
+    paths:
+      - 'experiments/creator-fees/private-preview/public/scout-v4/**'
+      - 'experiments/creator-fees/radar-mobile-v4/**'
+      - '.github/workflows/scout-mobile-v4.yml'
+      - 'experiments/creator-fees/private-preview/api/wave.js'
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  UNFARMD_DATA_ACTIVATION: disabled
+  UNFARMD_CONTINUOUS_ACTIVATION: disabled
+  SCOUT_LIVE_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_CONTROL_ENABLED: 'false'
+jobs:
+  offline-mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: Exact scope and deterministic contracts
+        run: |
+          node --test experiments/creator-fees/radar-mobile-v4/tests/*.test.mjs
+          node --test experiments/creator-fees/radar-mobile-v3/tests/unit.test.mjs experiments/creator-fees/radar-mobile-v3/tests/client.test.mjs experiments/creator-fees/radar-mobile-v3/tests/relationships.test.mjs experiments/creator-fees/radar-mobile-v3/tests/b314.test.mjs
+      - name: Reproducible standalone artifact
+        run: |
+          node experiments/creator-fees/radar-mobile-v4/build.mjs
+          git diff --exit-code -- experiments/creator-fees/private-preview/public/scout-v4/index.html experiments/creator-fees/radar-mobile-v4/review.html
+      - name: Existing locked browser toolchain
+        run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
+      - name: Chromium
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Synthetic browser contracts, mobile, keyboard and axe
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v4/playwright.config.mjs
+      - name: Original V3 browser regressions unchanged
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v3/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-v4-synthetic-browser-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            experiments/creator-fees/radar-mobile-v4/test-results/
+            experiments/creator-fees/radar-mobile-v4/review.html
+          compression-level: 0
+          retention-days: 7
+  root-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
