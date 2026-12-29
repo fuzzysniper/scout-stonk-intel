@@ -1,0 +1,54 @@
+{
+  "repository": "pump-fun/pump-public-docs",
+  "commit": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+  "idlBlobs": [
+    {
+      "file": "idl/pump.json",
+      "blob": "62c20458667fe0f1e86bebb683ecb39984dd60b0"
+    },
+    {
+      "file": "idl/pump_amm.json",
+      "blob": "d907b16a91f035aeb3c3182bfa0972a91bf23a86"
+    },
+    {
+      "file": "idl/pump_fees.json",
+      "blob": "a06cfeca8aed4d984091c023ec4d5ef3fa0bdda7"
+    }
+  ],
+  "docs": [
+    {
+      "path": "docs/instructions/COLLECT_CREATOR_FEE.md",
+      "blob": "af02f9a2dd5a98c585c7f274d28565831a8fa711"
+    },
+    {
+      "path": "docs/instructions/CREATOR_FEE_SHARING.md",
+      "blob": "24ac8881002481449d17f6ba7af00c359a0e7335"
+    },
+    {
+      "path": "docs/instructions/SWEEP_FEES.md",
+      "blob": "22f104602f757ef3cd6f12d68ee04c27bb1d3b47"
+    }
+  ],
+  "sdkReferences": [
+    {
+      "name": "@pump-fun/pump-sdk",
+      "version": "4.1.0",
+      "review": "Official pinned SDK usage snippets inspected; package implementation NOT retrievable in this executor."
+    },
+    {
+      "name": "@pump-fun/pump-swap-sdk",
+      "version": "2.1.0",
+      "review": "Official pinned sweep documentation inspected; package implementation NOT independently reviewed."
+    }
+  ],
+  "runtimeSDK": "Reuse #305 @solana/web3.js; no new dependency",
+  "legacy": {
+    "commit": "f0ef005c386adeeb783c27fdcc4ddd9d49b255c5",
+    "paths": [
+      "idl/pump.json",
+      "idl/pump_amm.json",
+      "idl/pump_fees.json"
+    ],
+    "scope": "Explicit historical field layouts for legacy SOL collection/distribution and authority events; no inferred offsets."
+  }
+}

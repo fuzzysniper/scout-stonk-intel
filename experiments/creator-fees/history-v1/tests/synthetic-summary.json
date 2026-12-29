@@ -1,0 +1,686 @@
+{
+  "version": "scout-distributions/1",
+  "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+  "sourceType": "synthetic",
+  "generatedAt": "2030-01-02T12:05:00Z",
+  "state": "partial",
+  "ledger": [
+    {
+      "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+      "finalizedSlot": 400,
+      "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+      "instructionType": "distribute_creator_fees",
+      "instructionIndex": "0:outer",
+      "movementIndex": "0:0",
+      "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+      "destinationAccount": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+      "asset": "SOL",
+      "exactAmountBaseUnits": "40",
+      "economicKind": "recipient-payout",
+      "recipientClassification": "wallet-unidentified",
+      "attributionScope": "mint-specific",
+      "allocationBpsAtEvent": 4000,
+      "evidenceReferences": [
+        {
+          "type": "rpc-body",
+          "sha256": "SYNTHETIC-NOT-A-HASH",
+          "provider": "synthetic://fixture"
+        },
+        {
+          "type": "transaction",
+          "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+          "instruction": "0:outer",
+          "transfer": "0:0",
+          "event": "0:2"
+        },
+        {
+          "type": "idl",
+          "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+        }
+      ],
+      "verificationStatus": "SYNTHETIC",
+      "balanceEvidence": {
+        "nativePre": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "nativePost": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "tokenPre": [],
+        "tokenPost": [],
+        "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+      }
+    },
+    {
+      "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+      "finalizedSlot": 400,
+      "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+      "instructionType": "distribute_creator_fees",
+      "instructionIndex": "0:outer",
+      "movementIndex": "0:1",
+      "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+      "destinationAccount": "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx",
+      "asset": "SOL",
+      "exactAmountBaseUnits": "60",
+      "economicKind": "recipient-payout",
+      "recipientClassification": "wallet-unidentified",
+      "attributionScope": "mint-specific",
+      "allocationBpsAtEvent": 6000,
+      "evidenceReferences": [
+        {
+          "type": "rpc-body",
+          "sha256": "SYNTHETIC-NOT-A-HASH",
+          "provider": "synthetic://fixture"
+        },
+        {
+          "type": "transaction",
+          "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+          "instruction": "0:outer",
+          "transfer": "0:1",
+          "event": "0:2"
+        },
+        {
+          "type": "idl",
+          "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+        }
+      ],
+      "verificationStatus": "SYNTHETIC",
+      "balanceEvidence": {
+        "nativePre": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "nativePost": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "tokenPre": [],
+        "tokenPost": [],
+        "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+      }
+    },
+    {
+      "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "transactionSignature": "W72HhYsdaPoycyNzn3zGJ3veRxfP6gv7pKaRGsq7sTzWZchFd2jgwky114nnG3NcjwU7ZLuB13G5vXGnFUc7TVS",
+      "finalizedSlot": 400,
+      "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+      "instructionType": "crank_donation_fee_pda",
+      "instructionIndex": "0:outer",
+      "movementIndex": "0:0",
+      "sourceAccount": "21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc",
+      "destinationAccount": "25hjHpTATmkdET17ynDhf1MCuYNDn1z7wXfVw5iaxLAK",
+      "asset": "SOL",
+      "exactAmountBaseUnits": "99",
+      "economicKind": "donation-relay",
+      "recipientClassification": "relay-account-not-beneficiary",
+      "attributionScope": "mint-specific",
+      "allocationBpsAtEvent": null,
+      "evidenceReferences": [
+        {
+          "type": "rpc-body",
+          "sha256": "SYNTHETIC-NOT-A-HASH",
+          "provider": "synthetic://fixture"
+        },
+        {
+          "type": "transaction",
+          "signature": "W72HhYsdaPoycyNzn3zGJ3veRxfP6gv7pKaRGsq7sTzWZchFd2jgwky114nnG3NcjwU7ZLuB13G5vXGnFUc7TVS",
+          "instruction": "0:outer",
+          "transfer": "0:0",
+          "event": "0:1"
+        },
+        {
+          "type": "idl",
+          "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "program": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+        }
+      ],
+      "verificationStatus": "SYNTHETIC",
+      "balanceEvidence": {
+        "nativePre": {
+          "source": "1000",
+          "destination": "1000"
+        },
+        "nativePost": {
+          "source": "1000",
+          "destination": "1000"
+        },
+        "tokenPre": [],
+        "tokenPost": [],
+        "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+      }
+    },
+    {
+      "mint": null,
+      "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "transactionSignature": "ScTetvZxPRiLfchEixzMRHVeaZk4Cy1LvF2ZxjQnVAqHjd3wdM65zU6CbrjcBv8RVWNYHrzWgUWWrRKXYJLJHMP",
+      "finalizedSlot": 400,
+      "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+      "instructionType": "collect_creator_fee",
+      "instructionIndex": "0:outer",
+      "movementIndex": "0:0",
+      "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+      "destinationAccount": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+      "asset": "SOL",
+      "exactAmountBaseUnits": "55",
+      "economicKind": "creator-collection",
+      "recipientClassification": "creator-wallet",
+      "attributionScope": "creator-wide-unallocated",
+      "allocationBpsAtEvent": null,
+      "evidenceReferences": [
+        {
+          "type": "rpc-body",
+          "sha256": "SYNTHETIC-NOT-A-HASH",
+          "provider": "synthetic://fixture"
+        },
+        {
+          "type": "transaction",
+          "signature": "ScTetvZxPRiLfchEixzMRHVeaZk4Cy1LvF2ZxjQnVAqHjd3wdM65zU6CbrjcBv8RVWNYHrzWgUWWrRKXYJLJHMP",
+          "instruction": "0:outer",
+          "transfer": "0:0",
+          "event": "0:1"
+        },
+        {
+          "type": "idl",
+          "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+          "eventRevision": "f0ef005c386adeeb783c27fdcc4ddd9d49b255c5",
+          "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+        }
+      ],
+      "verificationStatus": "SYNTHETIC",
+      "balanceEvidence": {
+        "nativePre": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "nativePost": {
+          "source": "100000",
+          "destination": "100000"
+        },
+        "tokenPre": [],
+        "tokenPost": [],
+        "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+      }
+    }
+  ],
+  "totalVerifiedDistributions": {
+    "SOL": "100"
+  },
+  "distributions24h": {
+    "amounts": {
+      "SOL": "100"
+    },
+    "scope": "verified-observed-subset",
+    "complete": false,
+    "from": "2030-01-01T12:05:00.000Z",
+    "to": "2030-01-02T12:05:00Z",
+    "unknownTimeMovements": 0
+  },
+  "distributions7d": {
+    "amounts": {
+      "SOL": "100"
+    },
+    "scope": "verified-observed-subset",
+    "complete": false,
+    "from": "2029-12-26T12:05:00.000Z",
+    "to": "2030-01-02T12:05:00Z",
+    "unknownTimeMovements": 0
+  },
+  "distributionCount": 1,
+  "lastDistribution": {
+    "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+    "instruction": "0:outer",
+    "slot": 400,
+    "time": "2030-01-02T12:00:00.000Z",
+    "rows": [
+      {
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "distribute_creator_fees",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:0",
+        "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+        "destinationAccount": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "40",
+        "economicKind": "recipient-payout",
+        "recipientClassification": "wallet-unidentified",
+        "attributionScope": "mint-specific",
+        "allocationBpsAtEvent": 4000,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+            "instruction": "0:outer",
+            "transfer": "0:0",
+            "event": "0:2"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "nativePost": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      },
+      {
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "distribute_creator_fees",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:1",
+        "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+        "destinationAccount": "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "60",
+        "economicKind": "recipient-payout",
+        "recipientClassification": "wallet-unidentified",
+        "attributionScope": "mint-specific",
+        "allocationBpsAtEvent": 6000,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+            "instruction": "0:outer",
+            "transfer": "0:1",
+            "event": "0:2"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "nativePost": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      }
+    ],
+    "amounts": {
+      "SOL": "100"
+    }
+  },
+  "lastDistributionAmount": {
+    "SOL": "100"
+  },
+  "lastDistributionOrdering": "slot-ordered",
+  "firstObservedDistribution": {
+    "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+    "instruction": "0:outer",
+    "slot": 400,
+    "time": "2030-01-02T12:00:00.000Z",
+    "rows": [
+      {
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "distribute_creator_fees",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:0",
+        "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+        "destinationAccount": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "40",
+        "economicKind": "recipient-payout",
+        "recipientClassification": "wallet-unidentified",
+        "attributionScope": "mint-specific",
+        "allocationBpsAtEvent": 4000,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+            "instruction": "0:outer",
+            "transfer": "0:0",
+            "event": "0:2"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "nativePost": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      },
+      {
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "distribute_creator_fees",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:1",
+        "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+        "destinationAccount": "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "60",
+        "economicKind": "recipient-payout",
+        "recipientClassification": "wallet-unidentified",
+        "attributionScope": "mint-specific",
+        "allocationBpsAtEvent": 6000,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+            "instruction": "0:outer",
+            "transfer": "0:1",
+            "event": "0:2"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "nativePost": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      }
+    ],
+    "amounts": {
+      "SOL": "100"
+    }
+  },
+  "frequency": {
+    "observedDistributionTransactions": 1,
+    "distinctTimedObservations": 1,
+    "averageObservedGapSeconds": null,
+    "scope": "Observed gaps only, not an inferred payout schedule."
+  },
+  "recipientBreakdown": [
+    {
+      "address": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+      "classification": "wallet-unidentified",
+      "asset": "SOL",
+      "amountBaseUnits": "40",
+      "observedAllocationsBps": [
+        4000
+      ],
+      "identity": "Unknown; no wallet owner/charity identity inferred"
+    },
+    {
+      "address": "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx",
+      "classification": "wallet-unidentified",
+      "asset": "SOL",
+      "amountBaseUnits": "60",
+      "observedAllocationsBps": [
+        6000
+      ],
+      "identity": "Unknown; no wallet owner/charity identity inferred"
+    }
+  ],
+  "historicalAllocationChanges": [
+    {
+      "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+      "transactionSignature": "UwW5S1SQWjn6drV5RgzJ18SypAMc8nHCBdPoWAMg5NGmcx9UxUBpdL1QCfSPZzxYzTmb8rGHZX1ZZpd2gRBWQ7R",
+      "finalizedSlot": 400,
+      "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+      "instructionType": "revoke_fee_sharing_authority",
+      "eventType": "RevokeFeeSharingAuthorityEvent",
+      "instructionIndex": "0:outer",
+      "fields": {
+        "timestamp": "1893585600",
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "sharing_config": "8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR",
+        "admin": "LbUiWL3xVV8hTFYBVdbTNrpDo41NKS6o3LHHuDzjfcY"
+      },
+      "verificationStatus": "SYNTHETIC",
+      "evidenceReferences": [
+        {
+          "type": "event-cpi",
+          "instruction": "0:0",
+          "revision": "f0ef005c386adeeb783c27fdcc4ddd9d49b255c5"
+        }
+      ],
+      "scope": "Observed event fields; absent previous allocation/authority stays unknown."
+    }
+  ],
+  "movements": {
+    "creatorWide": [
+      {
+        "mint": null,
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "ScTetvZxPRiLfchEixzMRHVeaZk4Cy1LvF2ZxjQnVAqHjd3wdM65zU6CbrjcBv8RVWNYHrzWgUWWrRKXYJLJHMP",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "collect_creator_fee",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:0",
+        "sourceAccount": "GgBaCs3NCBuZN12kCJgAW63ydqohFkHEdfdEXBPzLHq",
+        "destinationAccount": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "55",
+        "economicKind": "creator-collection",
+        "recipientClassification": "creator-wallet",
+        "attributionScope": "creator-wide-unallocated",
+        "allocationBpsAtEvent": null,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "ScTetvZxPRiLfchEixzMRHVeaZk4Cy1LvF2ZxjQnVAqHjd3wdM65zU6CbrjcBv8RVWNYHrzWgUWWrRKXYJLJHMP",
+            "instruction": "0:outer",
+            "transfer": "0:0",
+            "event": "0:1"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "f0ef005c386adeeb783c27fdcc4ddd9d49b255c5",
+            "program": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "nativePost": {
+            "source": "100000",
+            "destination": "100000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      }
+    ],
+    "relay": [
+      {
+        "mint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "requestedMint": "4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi",
+        "transactionSignature": "W72HhYsdaPoycyNzn3zGJ3veRxfP6gv7pKaRGsq7sTzWZchFd2jgwky114nnG3NcjwU7ZLuB13G5vXGnFUc7TVS",
+        "finalizedSlot": 400,
+        "blockTimeUTC": "2030-01-02T12:00:00.000Z",
+        "instructionType": "crank_donation_fee_pda",
+        "instructionIndex": "0:outer",
+        "movementIndex": "0:0",
+        "sourceAccount": "21nS9Wz9sUTQ6MkcYUtnN8aSfPA26xJJP7zqshfzCzqc",
+        "destinationAccount": "25hjHpTATmkdET17ynDhf1MCuYNDn1z7wXfVw5iaxLAK",
+        "asset": "SOL",
+        "exactAmountBaseUnits": "99",
+        "economicKind": "donation-relay",
+        "recipientClassification": "relay-account-not-beneficiary",
+        "attributionScope": "mint-specific",
+        "allocationBpsAtEvent": null,
+        "evidenceReferences": [
+          {
+            "type": "rpc-body",
+            "sha256": "SYNTHETIC-NOT-A-HASH",
+            "provider": "synthetic://fixture"
+          },
+          {
+            "type": "transaction",
+            "signature": "W72HhYsdaPoycyNzn3zGJ3veRxfP6gv7pKaRGsq7sTzWZchFd2jgwky114nnG3NcjwU7ZLuB13G5vXGnFUc7TVS",
+            "instruction": "0:outer",
+            "transfer": "0:0",
+            "event": "0:1"
+          },
+          {
+            "type": "idl",
+            "revision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "eventRevision": "e244b35ba70864c029411e81ed1bbd4dee4d2926",
+            "program": "pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ"
+          }
+        ],
+        "verificationStatus": "SYNTHETIC",
+        "balanceEvidence": {
+          "nativePre": {
+            "source": "1000",
+            "destination": "1000"
+          },
+          "nativePost": {
+            "source": "1000",
+            "destination": "1000"
+          },
+          "tokenPre": [],
+          "tokenPost": [],
+          "note": "Balances are corroborating context. Transaction-level deltas alone are not inferred payouts."
+        }
+      }
+    ],
+    "internal": []
+  },
+  "observations": [
+    {
+      "type": "distribution-allocation",
+      "signature": "RSwSdP8jKmgTgVoKNbzP8N1yxmSHF4NRHYqxC1wLh57YnxWAxnYDg38boTPDVsiMk2g1sNMdExFzVifmyEuhDyN",
+      "slot": 400,
+      "instruction": "0:outer",
+      "shareholders": [
+        {
+          "address": "QWmroo4YnnMqYW3cnxWkFdaTxGD3P7vMSzwMHGbUzwF",
+          "share_bps": 4000
+        },
+        {
+          "address": "US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx",
+          "share_bps": 6000
+        }
+      ],
+      "scope": "Allocation in this event only, not current or lifetime allocation"
+    },
+    {
+      "type": "donation-crank-event",
+      "signature": "W72HhYsdaPoycyNzn3zGJ3veRxfP6gv7pKaRGsq7sTzWZchFd2jgwky114nnG3NcjwU7ZLuB13G5vXGnFUc7TVS",
+      "slot": 400,
+      "instruction": "0:outer",
+      "configId": "ws91DX9HBAAxGW77BZs5FogRDwpRtcUpiLBpKdPTfWu",
+      "amount": "99",
+      "scope": "Program event only; downstream movement must reconcile separately."
+    }
+  ],
+  "historyCoverage": {
+    "transactionsParsed": 1,
+    "transactionsRequested": 1,
+    "allAddressesExhausted": false,
+    "targets": [],
+    "missingEvidence": [],
+    "lifetimeComplete": false,
+    "description": "Bounded retained evidence only. Historical creators/configurations may be missing."
+  },
+  "missingEvidence": [],
+  "beneficiaryReceipt": {
+    "status": "UNKNOWN",
+    "reason": "Neither an on-chain relay movement nor processor settlement proves final beneficiary bank receipt."
+  },
+  "interruptionAssessment": {
+    "status": "INSUFFICIENT_EVIDENCE",
+    "reason": "Pending collection/distribution, relay inactivity, processor delay and redirection need independent observations. No interruption diagnosis from missing history."
+  }
+}

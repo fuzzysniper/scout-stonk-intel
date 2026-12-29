@@ -1,0 +1,21 @@
+
+.scout-distributions{color-scheme:dark;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f3f2ec;background:#0c0e0f;min-width:0;max-width:680px;margin:auto}
+.scout-distributions *{box-sizing:border-box}
+.scout-distributions button,.scout-distributions summary,.scout-distributions a{touch-action:manipulation}
+.scout-distributions button{font:inherit;color:inherit;background:#22272a;border:1px solid #596163;border-radius:10px;min-height:44px;padding:10px 14px;max-width:100%;cursor:pointer}
+.scout-distributions a{color:#d5e9df;display:inline-block;padding:12px 0;overflow-wrap:anywhere}
+.scout-distributions :is(button,a,summary):focus-visible{outline:3px solid #a9e4c3;outline-offset:4px}
+.scout-distributions header{padding:20px 0 12px}.scout-distributions header p{color:#b9c0bc;margin:8px 0}
+.scout-distributions h1{font-size:1.875rem;letter-spacing:-1px;margin:8px 0}.scout-distributions h2{font-size:1rem;font-weight:600;margin:0 0 10px}.scout-distributions h3{font-size:1rem}
+.scout-distributions p{line-height:1.45;margin:8px 0}.scout-distributions .eyebrow{font-size:.6875rem;letter-spacing:1.5px;font-weight:650;color:#b9c0bc}
+.scout-distributions .lead{padding:12px 0 20px}.scout-distributions .hero{font-size:clamp(1.5625rem,7vw,2.375rem);font-weight:650;letter-spacing:-1px;overflow-wrap:anywhere}
+.scout-distributions .value{font-size:1.25rem;font-weight:550;overflow-wrap:anywhere}.scout-distributions .muted{font-size:.8125rem;color:#b3bbb7}
+.scout-distributions .rule{border-top:1px solid #32393a;padding:16px 0}.scout-distributions .recipient+.recipient{border-top:1px solid #32393a;margin-top:16px;padding-top:12px}
+.scout-distributions .synthetic{position:sticky;top:0;z-index:2;background:#342c15;color:#ffe4a3;border-bottom:2px solid #91743e;padding:10px 12px;font-size:.75rem;font-weight:650;margin:0}
+.scout-distributions .warning{color:#ffbaac;border-left:3px solid #e79887;padding:10px 12px}
+.scout-distributions .unknown{background:#1c2022;border-left:3px solid #8f9b9a;padding:12px;color:#c7cecb;font-size:.8125rem}.scout-distributions .unknown p{margin-bottom:0}
+.scout-distributions summary{cursor:pointer;min-height:44px;padding:12px 2px;line-height:1.4;font-weight:550}
+.scout-distributions details.rule{padding:4px 0}.scout-distributions details[open]>summary{margin-bottom:8px}
+.scout-distributions code{display:block;font-size:.75rem;overflow-wrap:anywhere;line-height:1.7;padding:8px 0}
+.scout-distributions pre{font-size:.75rem;white-space:pre-wrap;overflow-wrap:anywhere;background:#15191a;padding:12px;border-radius:8px}
+.scout-distributions .activity{border-top:1px solid #32393a;padding:12px 0}.scout-distributions li{line-height:1.5;margin:8px 0}
