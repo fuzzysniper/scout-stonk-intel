@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCOUT Radar · Solana</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#293934;--muted:#a5b9b1;--green:#adf6ce;--gold:#ffcf9b;color-scheme:dark}
+body{margin:0;background:#0b100f;color:#f2f6f3;font:14px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:590px;padding:16px 17px 60px;margin:auto}
+header,.flex,nav,.name,.numbers,summary{display:flex;align-items:center;justify-content:space-between;gap:9px}
+header{min-height:36px}header b{font-size:11px;letter-spacing:.13em}em{color:var(--green);font-style:normal}
+a{color:var(--green);text-underline-offset:3px}button,a{touch-action:manipulation}
+button{border:0;cursor:pointer;border-radius:10px;font:inherit;font-weight:650;min-height:44px;padding:0 13px;background:var(--green);color:#092d1d}
+button:disabled{opacity:.6}button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold)}
+h1{font-size:clamp(30px,8vw,39px);letter-spacing:-.055em;margin:0;line-height:1.12}
+.title{margin:20px 0 11px}h2{font-size:16px;letter-spacing:-.02em;margin:18px 0 6px}
+p,small,summary,.muted{color:var(--muted);font-size:12px}p{margin:5px 0 10px}small{display:block}
+#clock{font-size:12px}#clock:before{content:'';width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;margin-right:6px}
+#clock.off:before{background:var(--gold)}.note{color:var(--gold);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+nav{justify-content:flex-start;border-bottom:1px solid var(--line);gap:18px;margin-top:6px}
+nav button,#pause,#export{padding:0 2px;border-radius:0;color:var(--muted);background:none;font-size:13px}
+nav [aria-pressed=true]{color:var(--green);box-shadow:inset 0 -2px var(--green)}
+#pause,#export{color:var(--green)}#export{margin-left:auto}#refresh{font-size:13px}
+.card{display:block;text-decoration:none;color:inherit;background:#111b18;border:1px solid var(--line);border-radius:15px;padding:13px;margin:9px 0}
+.card:hover{border-color:var(--green)}.near{background:transparent}
+.name{justify-content:flex-start;min-width:0}.ident{min-width:0;flex:1}.ident strong,.ident small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.ident strong{font-size:17px;letter-spacing:-.025em}.ident small{font-size:11px}
+.logo{width:34px;height:34px;border-radius:50%;background:#213931;display:grid;place-items:center;overflow:hidden;color:var(--green);font-weight:700;flex:none}
+.logo img{width:100%;height:100%;object-fit:cover}
+.speed{color:var(--green);font-size:18px;font-weight:700;text-align:right;letter-spacing:-.035em}.speed small{font-weight:450;font-size:11px;letter-spacing:0}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.numbers div:last-child{text-align:right}.numbers small{font-size:11px;white-space:nowrap}.numbers b{font-size:clamp(12px,3.55vw,14px);overflow-wrap:anywhere}
+.negative{color:#ffb1a9}.near .speed{color:var(--muted)}
+details{margin:6px 0 12px}summary{cursor:pointer;min-height:40px;border-block:1px solid var(--line);font-weight:600}
+summary::after{content:'+'}details[open] summary::after{content:'−'}
+summary::-webkit-details-marker{display:none}
+li{margin:6px 0;color:var(--muted);font-size:13px}ul{padding-left:18px}.empty{padding:15px;border-radius:13px;background:#121d19}
+footer{margin-top:23px;font-size:12px;color:var(--muted)}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><b>UNFARMD <em>/ SCOUT</em></b><a href="/">CA lookup</a></header>
+<div class="flex title"><h1>Radar</h1><button id="refresh">Scan now</button></div>
+<div class="flex"><small id="clock" role="status">Preparing scan…</small><button id="pause">Pause</button></div>
+<nav><button id="listTab" aria-pressed="true">Shortlist</button><button id="logTab" aria-pressed="false">Log · 0</button><button id="export" hidden>Export ↓</button></nav>
+<div class="note" id="warn" role="status"></div><div class="note" id="storage"></div>
+<section id="live">
+<div id="coverage"></div>
+<details><summary>How the screen works</summary>
+<p>Exploratory v1 · Solana only. Up to 100 Jupiter 5m trending and 100 1h most traded tokens, deduplicated by mint. This sample favors already active coins.</p>
+<ul>
+<li>$20K–$5M market cap and at least $10K liquidity on both feeds.</li>
+<li>DEX Screener pair at least 1h old. At least $500 traded in 5m, at ≥2× the previous 55m average per 5m. Baseline needs $100 and 10 trades.</li>
+<li>Price within ±8% over 5m and ±25% over 1h.</li>
+<li>At least 10 Jupiter traders in 5m and buy volume above sell volume. Trader counts and net buying span all pools. Volume and price change use the selected DEX pair. Trading can include bots.</li>
+</ul>
+<p>Sorted by pace, then traders. Up to five matches logged. Near misses fail exactly one rule and stay out of the log. No fee or safety check is implied. Tap a token to inspect its route.</p>
+<p>Each scan requests new data. Times are retrieval times. Markets can lag and sources update independently. Jupiter updates older than 3m are excluded.</p>
+</details>
+<div id="picks"></div>
+</section>
+<section id="history" hidden><p>First observation per mint per 24h. Uses the same pool’s USD price within 3 minutes after each checkpoint. Returns exclude trading costs and slippage. Missed checks stay missing.</p>
+<div id="summary"></div><div id="records"></div></section>
+<footer>Private pilot · Scans every minute while this page is visible. Keep Radar open for follow-ups. Use one tab. This browser and preview URL only. Export before switching previews. No background alerts or trades.</footer>
+</main>
+<script src="/radar-log.js"></script><script src="/radar.js"></script>
+</body></html>
