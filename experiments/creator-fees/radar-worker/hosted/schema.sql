@@ -26,7 +26,7 @@ CREATE TABLE scout_radar_v2.requests(id text PRIMARY KEY,slot bigint REFERENCES 
 CREATE INDEX request_day ON scout_radar_v2.requests(at,provider);
 CREATE TABLE scout_radar_v2.provider_state(provider text PRIMARY KEY,until_at bigint NOT NULL DEFAULT 0,failures int NOT NULL DEFAULT 0);
 INSERT INTO scout_radar_v2.provider_state(provider) VALUES('jupiter'),('dexscreener'),('gecko');
-CREATE TABLE scout_radar_v2.scans(id text PRIMARY KEY,slot bigint NOT NULL,version text NOT NULL,at bigint NOT NULL,payload jsonb NOT NULL,sha text NOT NULL);
+CREATE TABLE scout_radar_v2.scans(id text PRIMARY KEY,slot bigint NOT NULL,version text NOT NULL,at bigint NOT NULL,payload jsonb NOT NULL,sha text NOT NULL,UNIQUE(slot,version));
 CREATE TABLE scout_radar_v2.entries(id text PRIMARY KEY,scan text REFERENCES scout_radar_v2.scans(id),version text NOT NULL,role text NOT NULL CHECK(role IN ('signal','control','near','eligible')),
  mint text NOT NULL,pair text NOT NULL,at bigint NOT NULL,parent text REFERENCES scout_radar_v2.entries(id),payload jsonb NOT NULL);
 CREATE INDEX entries_recent ON scout_radar_v2.entries(version,role,mint,at);
@@ -107,8 +107,8 @@ BEGIN
   END IF;
   INSERT INTO scout_radar_v2.scans VALUES(k,s,v->>'version',(v->>'at')::bigint,v,p->>'sha');
   FOR e IN SELECT value FROM jsonb_array_elements(v->'entries') LOOP
-   IF e->>'id' IS NULL OR e->>'id' !~ '^[a-f0-9]{64}$' OR e->>'role' IS NULL OR e->>'mint' IS NULL OR e->>'pair' IS NULL OR e->>'at' IS NULL OR e->>'role' NOT IN ('signal','control','near','eligible') OR e->>'mint' !~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$' OR e->>'pair' !~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$' OR (e->>'at')::bigint>n OR (e->>'at')::bigint<s THEN RAISE EXCEPTION 'invalid entry'; END IF;
-   IF c.enrolled+enrolled_count>=5000 OR (SELECT count(*) FROM scout_radar_v2.entries WHERE at>=n/86400000*86400000)>=300 OR EXISTS(SELECT 1 FROM scout_radar_v2.entries WHERE version=v->>'version' AND role=e->>'role' AND mint=e->>'mint' AND at>(e->>'at')::bigint-86400000) OR e->>'parent' IS NOT NULL AND NOT EXISTS(SELECT 1 FROM scout_radar_v2.entries WHERE id=e->>'parent') THEN suppressed:=suppressed+1;CONTINUE; END IF;
+   IF e->>'id' IS NULL OR e->>'id' !~ '^[a-f0-9]{64}$' OR e->>'role' IS NULL OR e->>'mint' IS NULL OR e->>'pair' IS NULL OR e->>'at' IS NULL OR e->>'role' NOT IN ('signal','control','near','eligible') OR e->>'mint' !~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$' OR e->>'pair' !~ '^[1-9A-HJ-NP-Za-km-z]{32,44}$' OR (e->>'at')::bigint>n OR (e->>'at')::bigint<s OR (e->>'role'='control') IS DISTINCT FROM (e->>'parent' IS NOT NULL) OR e->'row'->>'mint' IS DISTINCT FROM e->>'mint' OR e->'row'->>'pair' IS DISTINCT FROM e->>'pair' OR e->'row'->>'version' IS DISTINCT FROM v->>'version' OR e->'row'->>'observedAt' IS DISTINCT FROM e->>'at' OR jsonb_typeof(e->'row'->'priceUsd') IS DISTINCT FROM 'number' OR (e->'row'->>'priceUsd')::numeric<=0 THEN RAISE EXCEPTION 'invalid entry'; END IF;
+   IF c.enrolled+enrolled_count>=5000 OR (SELECT count(*) FROM scout_radar_v2.entries WHERE at>=n/86400000*86400000)>=300 OR EXISTS(SELECT 1 FROM scout_radar_v2.entries WHERE version=v->>'version' AND role=e->>'role' AND mint=e->>'mint' AND at>(e->>'at')::bigint-86400000) OR e->>'parent' IS NOT NULL AND NOT EXISTS(SELECT 1 FROM scout_radar_v2.entries WHERE id=e->>'parent' AND scan=k AND version=v->>'version' AND role='signal') THEN suppressed:=suppressed+1;CONTINUE; END IF;
    INSERT INTO scout_radar_v2.entries VALUES(e->>'id',k,v->>'version',e->>'role',e->>'mint',e->>'pair',(e->>'at')::bigint,e->>'parent',e->'row');
    INSERT INTO scout_radar_v2.tasks SELECT e->>'id',h,nm*60000+(e->>'at')::bigint FROM (VALUES('5m',5),('15m',15),('30m',30),('1h',60),('3h',180),('6h',360),('12h',720),('24h',1440),('48h',2880)) AS horizons(h,nm);
    enrolled_count:=enrolled_count+1;

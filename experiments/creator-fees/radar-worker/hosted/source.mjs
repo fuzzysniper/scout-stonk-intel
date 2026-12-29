@@ -42,7 +42,7 @@ export function transport({store,lease,fetchImpl=fetch,now=Date.now,signal}){
   return {state:receipt.state,reason:receipt.reason,rows:receipt.state==='received'?result:null,at:receipt.receivedAt,evidence:{provider,sha256:receipt.sha256,requestedAt:started,receivedAt:receipt.receivedAt,sourceAt:null}};
  }};
 }
-async function parallel(items,fn){const result=Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(4,items.length)},async()=>{while(i<items.length){const n=i++;result[n]=await fn(items[n],n)}}));return result}
+export async function parallel(items,fn){const result=Array(items.length);let i=0,error;await Promise.all(Array.from({length:Math.min(4,items.length)},async()=>{while(!error&&i<items.length){const n=i++;try{result[n]=await fn(items[n],n)}catch(e){error=e}}}));if(error)throw error;return result}
 const chunks=items=>Array.from({length:Math.ceil(items.length/25)},(_,i)=>items.slice(i*25,i*25+25));
 export async function collectV1(io,now=Date.now){
  const feeds=await parallel(['trending','traded'],op=>io.read(op));const at=now();const p=population(feeds.map(f=>(f.rows??[]).slice(0,100)),at);

@@ -21,7 +21,7 @@ export async function tick({store,config,fetchImpl,now=Date.now}){
   need((await store.step('observe',{...lease,...followed})).status==='recorded');
   if(summary.scanDue){for(const collect of [collectV1,collectV2]){try{
    need(!controller.signal.aborted,'RUN_TIMEOUT');const receiptStart=io.receipts.length,scan=await collect(io,now);scan.receipts=io.receipts.slice(receiptStart);const result=await store.step('scan',{...lease,scan,sha:hash(scan)});need(result.status==='recorded'||result.status==='duplicate');summary.versions.push({version:scan.version,coverage:scan.coverage,...result});
-  }catch{summary.errors.push('SCAN_INCOMPLETE')}}scanOk=summary.versions.length===2&&summary.versions.every(x=>x.coverage.complete);}
+  }catch(e){if(['RADAR_DATABASE_UNAVAILABLE','RECEIPT_UNCERTAIN','RUN_TIMEOUT'].includes(e.message))throw e;summary.errors.push('SCAN_INCOMPLETE')}}scanOk=summary.versions.length===2&&summary.versions.every(x=>x.coverage.complete);}
   summary.receipts=io.receipts.length;
   const end=await store.step('finish',{...lease,scanOk,summary});need(end.status==='finished');
   return {state:summary.errors.length?'degraded':'finished',activate:false,...summary};

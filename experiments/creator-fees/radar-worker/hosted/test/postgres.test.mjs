@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {randomUUID} from 'node:crypto';
-import {fixture} from './pg-fixture.mjs';import {policy,runtime,scan,M,P} from './fixtures.mjs';import {hash} from '../contract.mjs';
+import {fixture} from './pg-fixture.mjs';import {policy,runtime,scan,M,P,N} from './fixtures.mjs';import {hash} from '../contract.mjs';
 import {storeFromClient,attest} from '../postgres.mjs';import {StrictRadarClient,strictBindingEstablished} from '../native-tls.mjs';import {transport} from '../source.mjs';
 test('real isolated PG18 installation / TLS PLUS / durable worker state',async t=>{
  const f=await fixture(),p=policy(),binding=hash(p);let lease;
@@ -37,8 +37,8 @@ test('real isolated PG18 installation / TLS PLUS / durable worker state',async t
    await assert.rejects(transport({store:broken,lease,fetchImpl:async()=>{calls++;throw Error()},signal:new AbortController().signal}).read('profiles'));assert.equal(calls,0);assert.equal(Number((await ctl()).spent),2);assert.equal(Number((await reader.view()).requests.uncertain),2);
   });
   await t.test('transaction rollback leaves no half scan; immutable first events and nine tasks',async()=>{
-   const s=scan(Date.now()),invalid=structuredClone(s);invalid.entries[1].mint='invalid';await assert.rejects(writer.step('scan',{...lease,scan:invalid,sha:hash(invalid)}));assert.equal((await reader.view()).entries.length,0);
-   const saved=await writer.step('scan',{...lease,scan:s,sha:hash(s)});assert.equal(saved.enrolled,2);assert.equal((await writer.step('scan',{...lease,scan:s,sha:hash(s)})).status,'duplicate');await assert.rejects(writer.step('scan',{...lease,scan:s,sha:hash('different')}));
+   const s=scan(Date.now()),invalid=structuredClone(s);invalid.entries[1].mint='invalid';await assert.rejects(writer.step('scan',{...lease,scan:invalid,sha:hash(invalid)}));assert.equal((await reader.view()).entries.length,0);const identityWrong=structuredClone(s);identityWrong.entries[0].row.mint=N;await assert.rejects(writer.step('scan',{...lease,scan:identityWrong,sha:hash(identityWrong)}));
+   const saved=await writer.step('scan',{...lease,scan:s,sha:hash(s)});assert.equal(saved.enrolled,2);assert.equal((await writer.step('scan',{...lease,scan:s,sha:hash(s)})).status,'duplicate');await assert.rejects(writer.step('scan',{...lease,scan:s,sha:hash('different')}));const replacement={...s,id:hash('replacement')};await assert.rejects(writer.step('scan',{...lease,scan:replacement,sha:hash(replacement)}));
    assert.equal(Number((await f.query('SELECT count(*) n FROM scout_radar_v2.tasks')).rows[0].n),18);
    await assert.rejects(f.query("UPDATE scout_radar_v2.entries SET payload='{}'"),/immutable/);
   });
@@ -65,6 +65,12 @@ test('real isolated PG18 installation / TLS PLUS / durable worker state',async t
   await t.test('clock rollback commits permanent STOP, including after restart/outage',async()=>{
    const spent=Number((await ctl()).spent);await f.query('UPDATE scout_radar_v2.control SET last_clock=$1',[Date.now()+100000]);assert.equal((await writer.step('reserve',{...lease,id:hash('never'),provider:'jupiter'})).status,'stopped');assert.equal((await ctl()).stopped,true);assert.equal(Number((await ctl()).spent),spent);
    f.stop();await assert.rejects(reader.view(),e=>e.message==='RADAR_DATABASE_UNAVAILABLE');f.start();assert.equal((await ctl()).stopped,true);assert.equal(Number((await ctl()).spent),spent);assert.equal((await writer.step('claim',{slot:Math.floor(Date.now()/60000)*60000,worker:randomUUID()})).status,'stopped');assert.equal((await stopper.stop()).status,'stopped');
+  });
+  await t.test('retention purge removes expired detail but preserves STOP, counters, fences and uncertain requests',async()=>{
+   const old=Date.now()-100*86400000,id=hash('old'),e=hash('old-entry');
+   await f.query("INSERT INTO scout_radar_v2.scans VALUES($1,$2,'radar-pilot-1',$2,'{}',$1)",[id,old]);await f.query("INSERT INTO scout_radar_v2.entries VALUES($1,$2,'radar-pilot-1','signal',$3,$4,$5,NULL,'{}')",[e,id,M,P,old]);await f.query("INSERT INTO scout_radar_v2.tasks VALUES($1,'5m',$2)",[e,old]);await f.query("INSERT INTO scout_radar_v2.outcomes VALUES($1,'5m',NULL,'missing','window_missed',NULL)",[e]);
+   await f.query("INSERT INTO scout_radar_v2.runs VALUES($1,1,$1,$1,'uncertain',false,'{}')",[old]);await f.query("INSERT INTO scout_radar_v2.requests VALUES($1,$2,'jupiter',$2,NULL),($3,$2,'jupiter',$2,'{\"state\":\"received\"}')",[hash('old-unknown'),old,hash('old-ack')]);await f.query('UPDATE scout_radar_v2.control SET spent=spent+2');
+   const before=await ctl();await f.query('SELECT scout_radar_v2.purge()');const after=await ctl();for(const key of ['stopped','spent','enrolled','fence','last_clock'])assert.equal(after[key],before[key]);assert.equal(after.stopped,true);assert.equal(Number(after.purged),Number(before.purged)+1);assert.equal(Number((await f.query('SELECT count(*) n FROM scout_radar_v2.requests WHERE id=$1',[hash('old-unknown')])).rows[0].n),1);assert.equal(Number((await f.query('SELECT count(*) n FROM scout_radar_v2.requests WHERE id=$1',[hash('old-ack')])).rows[0].n),0);
   });
  }finally{f.close()}
 });
