@@ -46,7 +46,7 @@ test('offline first-use, three destinations, detail, watch, back position, copy 
  await page.screenshot({path:info.outputPath('SYNTHETIC-token-detail.png'),fullPage:true});
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  await page.getByRole('button',{name:'← Back',exact:true}).click();
- expect(Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(3);
+ await expect.poll(async()=>Math.abs(await page.evaluate(()=>scrollY)-y)).toBeLessThan(3);
  await page.getByRole('button',{name:'PERFORMANCE',exact:true}).click();
  await expect(page.locator('#screen')).toContainText('DEMO / SYNTHETIC');
  // Fixture has two jointly observed pairs; exact denominator must stay two.
