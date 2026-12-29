@@ -1,0 +1,36 @@
+{
+  "schema": "scout-radar-observation/2",
+  "activate": false,
+  "releaseSha": null,
+  "reviewHash": null,
+  "project": "prj_OaA9snVrMUkpXuz6cMSKfSZ6fx5Q",
+  "origin": null,
+  "database": "scout_radar",
+  "host": null,
+  "startsAt": null,
+  "endsAt": null,
+  "tickSeconds": 60,
+  "scanSeconds": 300,
+  "dailyRequests": 40000,
+  "totalRequests": 280000,
+  "versions": [
+    "radar-pilot-1",
+    "radar-discovery-2"
+  ],
+  "rights": {
+    "jupiter": false,
+    "dexscreener": false,
+    "gecko": false,
+    "reviewHash": null
+  },
+  "durability": {
+    "mode": "neon-safekeeper",
+    "project": null,
+    "branch": null,
+    "tenant": null,
+    "timeline": null,
+    "reviewHash": null
+  },
+  "environment": "production",
+  "ingressHosts": []
+}

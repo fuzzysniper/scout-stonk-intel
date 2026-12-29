@@ -1,0 +1,11 @@
+All fixtures are synthetic. No public URLs are fetched by tests. Unit tests inject an in-memory protocol double (not a production durability claim). Real PostgreSQL tests use a brand-new PG18.6 cluster in an OS network namespace with no routes except loopback and an empty/sanitized environment. Installer is non-superuser CREATEROLE database owner. Runtime tests use native TLS and actual SCRAM-PLUS. No hosted DSN accepted by this harness. Historical test permissions and original test files remain unchanged.
+
+`npm ci --ignore-scripts`; `node --test experiments/creator-fees/radar-worker/hosted/test/{unit,build,tls}.test.mjs`; existing `radar-worker/journal.test.mjs`.
+
+Actual DB suite (Linux CI only where sudo/unshare available): existing pinned `tests/v4-neon-durability/build-pg18.sh`, then `bash experiments/creator-fees/radar-worker/hosted/test/pg18.sh`. The new workflow runs both jobs on the PR's exact HEAD, not GitHub's merge ref. No dispatch, environment secrets, deployments, artifact publication or Actions schedules.
+
+First checkpoint CI `52590595943` exposed two defects: the no-database import blocked synthetic TLS peer connections (0 connections, not TLS proof), and PostgreSQL rejected an unparenthesized CASE in a PL/pgSQL IF comparison at installer position8559. The guards and assertions stay unchanged; the new CI separates localhost peers from the historical no-DB portion and the installer parenthesizes the CASE. Both failures are retained in GitHub history.
+
+Local full app production build passed. `npm run archive:dry-run` was actually attempted and failed `retention_boundary`: its unchanged default October11 replay is expired on December29. No clock override or favorable regeneration. The relevant append-only/source-reproduction validator is run against exact #312 instead; the expired publication rehearsal is not reported as passing.
+
+Checkpoint `d7d6c8c33410e570918801973587ade90864ced0`, run52592484960: both jobs passed; actual PG18 suite15/15, zero skips. It independently reproduced the original unassigned-record alias error (SQLSTATE55000) and verified the corrected claim path. This is isolated synthetic PG evidence, not hosted compatibility. Successor adds strict same-slot/identity constraints, packaged driver verification, fatal-batch draining and retention preservation; its own exact-head CI remains required.

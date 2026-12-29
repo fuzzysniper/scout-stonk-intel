@@ -1,0 +1,61 @@
+name: Radar observation V2 SOURCE OFF
+on:
+  pull_request:
+    branches: [research/radar-discovery-and-tracking]
+permissions:
+  contents: read
+concurrency:
+  group: radar-observation-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  radar-unit-build:
+    if: github.head_ref == 'service/radar-observation-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: No external service traffic; focused tests and actual standalone package
+        run: |
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs"
+          node --test experiments/creator-fees/radar-worker/hosted/test/unit.test.mjs experiments/creator-fees/radar-worker/hosted/test/build.test.mjs experiments/creator-fees/radar-worker/hosted/test/tls.test.mjs
+          node --test experiments/creator-fees/radar-worker/journal.test.mjs experiments/creator-fees/multi-ca-checks/radar.test.mjs experiments/creator-fees/multi-ca-checks/discover.test.mjs
+          NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs" bash tests/native-pilot/root-offline.sh
+      - run: npx --no-install tsc --noEmit
+      - run: npm run lint
+      - name: Production build and archive validation, no environment credentials
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          PRODUCTION_RPC_ENABLED: 'false'
+        run: |
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
+          npm run build
+          bash scripts/archive-tool.sh check b67c1326de305d188109bfa4315f4eb99a8b7268
+  radar-native-pg18:
+    if: github.head_ref == 'service/radar-observation-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build pinned PG18.6; no database creation or connections
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bison flex libssl-dev
+          bash tests/v4-neon-durability/build-pg18.sh
+      - name: Fresh non-superuser installer, actual TLS PLUS, atomic budgets, lease and STOP; network namespace
+        run: bash experiments/creator-fees/radar-worker/hosted/test/pg18.sh

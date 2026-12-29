@@ -1,0 +1,23 @@
+{
+  "apply": false,
+  "project": "prj_OaA9snVrMUkpXuz6cMSKfSZ6fx5Q",
+  "runtime": "nodejs24.x",
+  "maxDuration": 60,
+  "reviewedRoutes": [
+    "/api/radar-v2/tick",
+    "/api/radar-v2/report",
+    "/api/radar-v2/stop"
+  ],
+  "uninstalledCron": {
+    "path": "/api/radar-v2/tick",
+    "schedule": "* * * * *",
+    "method": "GET",
+    "authorization": "Bearer CRON_SECRET, owner binds same value to RADAR_TICK_TOKEN"
+  },
+  "limits": {
+    "scanSeconds": 300,
+    "followupSeconds": 60,
+    "graceSeconds": 180
+  },
+  "activate": false
+}
