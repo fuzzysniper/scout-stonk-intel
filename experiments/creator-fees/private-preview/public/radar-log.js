@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const minute = 60_000, day = 1440 * minute;
-  const horizons = [['15m', 15 * minute], ['1h', 60 * minute], ['6h', 360 * minute], ['24h', day]];
+  const horizons = [['5m', 5 * minute], ['15m', 15 * minute], ['1h', 60 * minute], ['6h', 360 * minute], ['24h', day]];
   const valid = (q, now) => typeof q?.mint === 'string' && !!q.mint.trim() &&
     typeof q.pair === 'string' && !!q.pair.trim() && Number.isFinite(q.priceUsd) && q.priceUsd > 0 &&
     Number.isSafeInteger(q.observedAt) && q.observedAt >= 0 && q.observedAt <= now;
@@ -20,7 +20,7 @@
     const next = structuredClone(log);
     for (const e of entries) {
       if (next.length >= 500) break;
-      if (!valid(e, now) || next.some(r => r.mint === e.mint && e.observedAt - r.observedAt < day)) continue;
+      if (!valid(e, now) || next.some(r => r.version === e.version && r.mint === e.mint && e.observedAt - r.observedAt < day)) continue;
       next.push({...structuredClone(e), checkpoints: {}});
     }
     return freeze(next);

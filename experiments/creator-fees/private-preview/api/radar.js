@@ -57,7 +57,7 @@ export function rank(rows){
  const passed=rows.filter(x=>!x.misses.length).sort(order);
  return {passed:passed.length,matches:passed.slice(0,5),near:rows.filter(x=>x.misses.length===1).sort(order).slice(0,4)};
 }
-export async function scan(){
+export async function scan({includeRows=false}={}){
  const feeds=await Promise.all(screens.map(async screen=>{
   try{const {data}=await get('https://lite-api.jup.ag/tokens/v2/'+screen+'?limit=100');
    return Array.isArray(data)?data.slice(0,100):[]}catch{return []}
@@ -76,9 +76,9 @@ export async function scan(){
  if(chunks.length&&batches.every(x=>!x))throw Error('No market data');
  const rows=batches.filter(Boolean).flat();
  return {version:VERSION,asOf:Date.now(),universe,stale,screened:qualified.length,checked:rows.length,
-  feeds:feeds.map(x=>x.length),failedBatches:batches.filter(x=>!x).length,...rank(rows)};
+  feeds:feeds.map(x=>x.length),failedBatches:batches.filter(x=>!x).length,...rank(rows),...(includeRows?{rows}:{})};
 }
-async function quotes(keys){
+export async function quotes(keys){
  const {data,at}=await get(dex+'latest/dex/pairs/solana/'+keys.join(','));
  if(!Array.isArray(data.pairs))throw Error('Quotes unavailable');
  return {asOf:at,quotes:data.pairs.filter(p=>p.chainId==='solana'&&keys.includes(p.pairAddress)&&isMint(p.baseToken?.address)
