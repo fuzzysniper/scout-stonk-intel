@@ -15,13 +15,18 @@ main{padding-top:16px}h1{margin:20px 0 14px}input{color-scheme:dark}#token:not(:
 #token a:last-child{color:var(--mute);font-size:11px}
 #state:not(:empty){padding:12px 0}article .meta{margin-bottom:10px}
 @media(max-width:355px){.coin{grid-template-columns:38px minmax(0,1fr) auto;gap:8px}.logo{width:38px;height:38px}.coin strong,.coin b{font-size:16px}header{letter-spacing:.06em}header small{font-size:11px}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.stats div{text-align:center;min-width:0}.stats div:first-child{text-align:left}.stats div:last-child{text-align:right}
+.stats dt{font-size:11px;line-height:16px;color:var(--mute)}
+.stats dd{font-size:clamp(13px,3.7vw,15px);line-height:20px;font-weight:650;letter-spacing:-.02em;margin:1px 0 0}
+#token .meta{margin-top:8px}#token{padding-bottom:0}
 </style>
 <main><header><div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg>UNFARMD <span>/ SCOUT</span></div><small>Solana · Read only</small></header>
 <h1>Follow the fees.</h1>
 <form><input type="search" id="mint" aria-label="Solana mint" placeholder="Paste Pump CA or URL" autocomplete="off" spellcheck="false" autocapitalize="none" required autocorrect="off" maxlength="512" enterkeyhint="go"><button id="go">Check</button></form>
 <div class="meta"><button id="example">Try Freenet</button><span>Private · Solana</span></div>
 <section id="token" aria-label="Token and market cap"></section><div id="state" role="status"></div><section id="data" aria-live="polite"></section>
-<footer>Checks public records from Solana and Donate.gg on request. No wallet needed. A fee split cannot prove endorsement or a bank deposit.</footer></main>
+<div hidden id="sources"><p id="marketInfo"></p><p id="profileInfo"></p></div><footer>Market data from DEX Screener and Jupiter. Fees from Solana and Donate.gg. No wallet needed. A fee split cannot prove endorsement or a bank deposit.</footer></main>
 <script>
 const $=id=>document.getElementById(id),field=$('mint'),out=$('data'),msg=$('state');
 function add(parent,tag,text,cls=''){const el=document.createElement(tag);el.textContent=text;el.className=cls;parent.append(el);return el}
@@ -32,7 +37,7 @@ const fmt=(v,u)=>v==null?'Unknown':(v>0&&v<.0001?'<0.0001':Number(v).toLocaleStr
 const utc=s=>s?s.slice(0,19).replace('T',' ')+' UTC':'Time unavailable';
 let timer,poll,active,marketVersion=0;
 const token=$('token'),capFormat=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2});
-function reset(){active?.abort();active=null;clearTimeout(poll);token.replaceChildren();clearInterval(timer);out.replaceChildren();msg.textContent=''}
+function reset(){active?.abort();active=null;clearTimeout(poll);$('sources').hidden=true;token.after($('sources'));token.replaceChildren();clearInterval(timer);out.replaceChildren();msg.textContent=''}
 function show(r){
  const b=r.beneficiary,card=add(out,'article',''),m=add(card,'div','','meta');
  const status=add(m,'span','');add(m,'span',r.stage||'Solana');
@@ -59,7 +64,7 @@ function show(r){
  }
  }
  add(card,'small',utc(r.blockTime));
- const d=add(out,'details','');add(d,'summary','Inspect evidence');
+ const d=add(out,'details','');add(d,'summary','Inspect evidence');d.append($('sources'));$('sources').hidden=false;
  add(d,'p','Finalized slot '+r.slot+' · Retrieved '+utc(r.fetched));
  if(r.kind==='split')add(d,'p','Vault balances exclude rent. The relay counter measures past transfers. Processor totals use a separate clock and may lag.');
  for(const [k,a] of Object.entries({Mint:r.mint,Curve:r.ids.curve,'Fee split':r.ids.config,Pool:r.ids.pool,'Swap vault':r.ids.swapVault,'Native vault':r.ids.bondingVault,...Object.fromEntries(r.recipients.map((x,i)=>['Recipient '+(i+1),x.address]))}))if(k==='Mint'||r.accounts[a]||k.startsWith('Recipient'))link(d,k+' · '+a,explorer+a);
@@ -69,6 +74,25 @@ function show(r){
  const hashes=add(d,'details','');add(hashes,'summary','SHA-256 records');
  for(const [k,v] of Object.entries(r.trace))add(hashes,'p',k+' · '+utc(v.utc)+' · '+v.sha256);
  for(const [k,v] of Object.entries(r.accounts))add(hashes,'p',short(k)+' · '+v);
+}
+const money=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1});
+const qty=new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:1});
+function ageText(t){
+ if(!t)return '—';
+ const minutes=Math.floor((Date.now()-t)/60000);
+ if(minutes<0)return '—';
+ if(minutes<1)return '<1m';
+ if(minutes<60)return minutes+'m';
+ if(minutes<1440)return Math.floor(minutes/60)+'h '+minutes%60+'m';
+ const days=Math.floor(minutes/1440);
+ return days<7?days+'d '+Math.floor(minutes/60)%24+'h':days+'d';
+}
+function profileStats(p){
+ const age=$('age'),holders=$('holders');
+ if(!age)return;
+ age.textContent=ageText(p?.createdAt);
+ holders.textContent=p?.holders==null?'—':p.holders<10000?p.holders.toLocaleString('en-US'):qty.format(p.holders);
+ $('profileInfo').textContent=p?'Jupiter · '+utc(new Date(p.fetched).toISOString())+' · Token creation reported by Jupiter '+(p.createdAt?utc(new Date(p.createdAt).toISOString()):'unknown')+' · Holders '+(p.holders?.toLocaleString('en-US')??'unknown'):'Jupiter data unavailable.';
 }
 function identity(mint,d,pending=false){
  const wrap=document.createDocumentFragment(),coin=add(wrap,'div','','coin');
@@ -84,6 +108,11 @@ function identity(mint,d,pending=false){
  add(title,'div',d?.name||(pending?'Matching mint':'Name unavailable'),'name');
  const cap=add(coin,'div','','cap');add(cap,'small','MCAP · USD');
  add(cap,'b',d?.marketCap?capFormat.format(d.marketCap):'—');
+ const stats=add(wrap,'dl','','stats');
+ const usd=v=>v==null?(pending?'…':'—'):v>0&&v<0.1?'<$0.1':money.format(v);
+ for(const [label,value,id] of [['Liquidity',usd(d?.liquidity),'liquidity'],['24h vol',usd(d?.volume24h),'vol'],['Age','…','age'],['Holders','…','holders']]){
+  const cell=add(stats,'div','');add(cell,'dt',label);add(cell,'dd',value).id=id;
+ }
  const meta=add(wrap,'div','','meta');
  link(meta,mint.slice(0,6)+'…'+mint.slice(-6)+' ↗',explorer+mint);
  if(d){
@@ -91,6 +120,8 @@ function identity(mint,d,pending=false){
   link(meta,'DEX Screener · '+stamp,'https://dexscreener.com/solana/'+d.pair);
  }else add(meta,'span',pending?'Fetching market…':'Market unavailable');
  token.replaceChildren(wrap);
+ $('marketInfo').textContent=d?'DEX Screener · '+utc(new Date(d.fetched).toISOString())+' · Liquidity and rolling 24h volume for the linked pair, in USD.':'';
+ $('profileInfo').textContent='';
 }
 async function read(route,mint,signal){
  const res=await fetch('/api/'+route+'?mint='+encodeURIComponent(mint),{headers:{'X-Scout':'inspect'},signal,cache:'no-store'});
@@ -101,10 +132,14 @@ async function read(route,mint,signal){
 async function market(mint,signal){
  const version=++marketVersion;
  clearTimeout(poll);
+ const profile=read('profile',mint,signal).catch(()=>null);
  let d=null;
  try{d=await read('market',mint,signal)}catch{}
  if(signal.aborted||version!==marketVersion)return;
  identity(mint,d);
+ const p=await profile;
+ if(signal.aborted||version!==marketVersion)return;
+ profileStats(p);
  poll=setTimeout(()=>{if(!document.hidden&&!signal.aborted)market(mint,signal)},30000);
 }
 document.addEventListener('visibilitychange',()=>{

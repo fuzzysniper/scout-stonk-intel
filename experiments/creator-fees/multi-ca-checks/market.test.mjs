@@ -23,3 +23,19 @@ test('no external reads for invalid requests',async t=>{
  }
  assert.equal(spy.mock.callCount(),0);
 });
+import {selectProfile} from '../private-preview/api/profile.js';
+test('liquidity and volume are from the selected pair and retain zero',()=>{
+ const d=selectMarket([pair,{...pair,liquidity:{usd:420},volume:{h24:0}}],mint);
+ assert.equal(d.liquidity,420);assert.equal(d.volume24h,0);
+ const empty=selectMarket([{...pair,liquidity:{usd:-5},volume:{h24:'42'}}],mint);
+ assert.equal(empty.liquidity,null);assert.equal(empty.volume24h,null);
+});
+test('exact token timestamp and count, never substitute a pool date',()=>{
+ const sample={id:mint,createdAt:'2026-12-26T08:46:48Z',holderCount:0};
+ const now=Date.UTC(2026,11,29);
+ assert.equal(selectProfile([sample],other,now),null);
+ const d=selectProfile([{...sample,id:other,holderCount:100},sample],mint,now);
+ assert.equal(d.createdAt,Date.parse(sample.createdAt));assert.equal(d.holders,0);
+ const bad=selectProfile([{id:mint,holderCount:-3,createdAt:'2030-01-01',firstPool:{createdAt:sample.createdAt}}],mint,now);
+ assert.equal(bad.createdAt,null);assert.equal(bad.holders,null);
+});
