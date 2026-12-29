@@ -1,0 +1,646 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>UNFARMD / SCOUT — Radar</title><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"><style>
+:root{color-scheme:dark;--bg:#101413;--panel:#161d1a;--text:#f1f5f2;--muted:#aab9b1;--line:#344239;--mint:#adf6ce;--red:#ffb6a8;--gray:#bcc6c1;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,a,summary{touch-action:manipulation}button{min-height:44px;border:0;border-radius:12px;padding:10px 15px;background:var(--mint);color:#103122;font-weight:650;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.ghost{color:var(--mint);background:transparent;border:1px solid var(--line)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:4px}a{color:var(--mint);text-underline-offset:3px;display:inline-block;padding:10px 0;overflow-wrap:anywhere}input,select{min-height:48px;width:100%;max-width:100%;border-radius:10px;padding:10px;border:1px solid #66776b;background:#151d19;color:var(--text)}input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}label{display:block;font-size:.8125rem;color:var(--muted);margin:8px 0}label input,label select{margin-top:5px}h1{font-size:2.125rem;letter-spacing:-.06em;margin:0}h2{font-size:1.125rem;letter-spacing:-.025em}h3{font-size:1rem}p{margin:8px 0;overflow-wrap:anywhere}small,.muted{color:var(--muted);font-size:.75rem}small{display:block}main{max-width:660px;margin:auto;padding:16px 18px calc(104px + env(safe-area-inset-bottom))}.masthead{max-width:660px;margin:auto;padding:20px 18px 0;display:flex;justify-content:space-between;align-items:center}.wordmark{font-size:.6875rem;letter-spacing:.16em;font-weight:750}.wordmark span{color:var(--mint)}.masthead small{font-size:.6875rem}.page-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 12px}.eyebrow{font-size:.6875rem;letter-spacing:.08em;font-weight:650;color:var(--mint)}.scan-controls{display:flex;gap:8px;margin:12px 0}.scan-controls label{flex:1;margin:0}.scan-controls button{flex:none}.status{font-size:.75rem;color:var(--muted)}.coverage{border-bottom:1px solid var(--line);padding:10px 0;font-size:.75rem;color:var(--muted)}.candidate{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:12px 0}.card-top,.card-foot,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}.token-id{display:flex;align-items:center;gap:10px;min-width:0}.token-id>div{min-width:0}.token-id strong{font-size:1.125rem;overflow-wrap:anywhere}.token-id small{overflow-wrap:anywhere}.avatar{width:38px;height:38px;flex:none;background:#293c31;color:var(--mint);border-radius:12px;display:grid;place-items:center;font-weight:700;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.watch{font-size:.75rem;padding:8px;flex:none}.reason{font-size:.9375rem;margin:12px 0;color:#e7eee9}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin:14px 0}.fact dt{color:var(--muted);font-size:.6875rem}.fact dd{font-size:1.0625rem;font-weight:600;margin:2px 0;overflow-wrap:anywhere}.negative dd{color:var(--red)}.warning,.unknown{font-size:.75rem;border-left:2px solid #829289;padding:7px 10px;color:var(--gray);margin:10px 0}.warning{border-color:var(--red);color:var(--red)}.card-foot{padding-top:4px}.card-foot small{font-size:.6875rem}.inspect{font-size:.8125rem}.card-foot button{flex:none}details{border-top:1px solid var(--line);margin-top:12px}summary{cursor:pointer;padding:12px 0;min-height:44px;font-size:.8125rem;color:var(--muted);font-weight:600}code,pre{font-size:.75rem;overflow-wrap:anywhere;white-space:pre-wrap;display:block;padding:8px 0}details button{margin:5px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}.empty{padding:28px 0}.empty h2{font-size:1.5rem;letter-spacing:-.05em}.empty p{color:var(--muted);font-size:.875rem}.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:center;gap:4px;background:#111813f5;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}.bottom-nav button{flex:1;max-width:210px;background:transparent;color:var(--muted);font-size:.6875rem;letter-spacing:.05em;padding:10px 4px;min-height:48px}.bottom-nav button[aria-current=page]{background:#243a2d;color:var(--mint)}.typing .bottom-nav{display:none}.detail-top,.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}.detail-top{justify-content:space-between}.detail-actions button{font-size:.75rem}.question{border-top:1px solid var(--line);padding:10px 0}.question h2{margin:14px 0}.line{padding:10px 0;border-bottom:1px solid var(--line);font-size:.8125rem;align-items:baseline}.line span{color:var(--muted)}.line strong{text-align:right;overflow-wrap:anywhere}.finding{margin:12px 0}.receipt{border-top:1px solid var(--line);font-size:.75rem}.change{font-size:.8125rem;color:var(--mint)}.lookup-form{margin:24px 0}.lookup-form input{font-size:1rem;padding:16px;margin:8px 0;border-color:#779688}.lookup-actions{display:flex;gap:8px}.lookup-actions button:first-child{flex:1}.list-row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}.list-row button{background:transparent;color:var(--text);text-align:left;flex:1}.demo-banner{position:sticky;top:0;background:#40371b;color:#ffe0a2;border-bottom:2px solid #af9652;padding:8px 16px;font-size:.75rem;z-index:20}.skip-link{position:absolute;top:-100px}.skip-link:focus{top:0;background:#17231c;z-index:50}.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:620px;background:#29382f;border:1px solid #6e8d79;border-radius:12px;padding:10px 14px;font-size:.8125rem;z-index:25}.toast:empty{display:none}[hidden]{display:none!important}.offline-tools{max-width:660px;margin:auto;padding:0 18px 110px}.offline-tools summary{color:#d3bd85}@media(min-width:900px){main,.masthead{max-width:900px}#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.candidate{margin:8px 0}.detail-body{max-width:650px;margin:auto}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.candidate .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:350px){main{padding-inline:12px}.candidate{padding:12px}.form-grid{grid-template-columns:1fr}.card-top{gap:4px}.watch{padding-inline:6px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body><a class="skip-link" href="#screen">Skip to content</a><div id="demo-banner" class="demo-banner" hidden>DEMO / SYNTHETIC · Fictional values, identities and clocks</div><header class="masthead"><div class="wordmark">UNFARMD <span>/ SCOUT</span></div><small id="mode-label">Manual reads only</small></header><main id="screen" tabindex="-1"></main><aside class="offline-tools"><details><summary>Review examples · offline only</summary><p class="muted">No observations are invented in the normal research view.</p><button data-demo>Open synthetic examples</button><button class="ghost" data-demo-quiet>Quiet synthetic scan</button><button class="ghost" data-exit-demo>Exit examples</button></details></aside><nav class="bottom-nav" aria-label="Primary"><button data-nav="radar" aria-current="page">RADAR</button><button data-nav="lookup">LOOKUP</button><button data-nav="performance">PERFORMANCE</button></nav><div class="toast" id="toast" role="status" aria-live="polite"></div><script>globalThis.SCOUT_OFFLINE=true;
+const scoutModules={};
+scoutModules["model.mjs"]=(()=>{
+
+const BASE='b67c1326de305d188109bfa4315f4eb99a8b7268';
+const FAMILY=['radar-pilot-1','radar-discovery-2'];
+const finite=n=>typeof n==='number'&&Number.isFinite(n);
+const count=n=>Number.isSafeInteger(n)&&n>=0;
+function isMint(s){
+ if(typeof s!=='string'||s.length<32||s.length>44)return false;
+ let n=0n;const chars='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+ for(const c of s){const i=chars.indexOf(c);if(i<0)return false;n=n*58n+BigInt(i);}
+ let bytes=0;while(n){bytes++;n>>=8n;}return bytes+(s.match(/^1*/)?.[0].length||0)===32;
+}
+const clean=(s,max=100)=>typeof s==='string'?s.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,max):'';
+const stamp=t=>typeof t==='string'?Date.parse(t):Number.isSafeInteger(t)?t:NaN;
+const fresh=(t,now,ttl=180000)=>Number.isFinite(stamp(t))&&stamp(t)>0&&now-stamp(t)>=-15000&&now-stamp(t)<=ttl;
+function candidate(r,family,scanAt,firstSeen=null){
+ if(!FAMILY.includes(family)||r?.version!==family||!isMint(r.mint)||!isMint(r.pair)||!count(r.observedAt)||r.observedAt>scanAt||!Array.isArray(r.misses)||r.misses.length)throw Error('Not a passing baseline observation');
+ const n=(v,negative=false)=>finite(v)&&(negative||v>=0)?v:null;
+ return {mint:r.mint,pair:r.pair,name:clean(r.name)||'Unnamed token',symbol:clean(r.symbol,32)||'TOKEN',
+  logo:typeof r.logo==='string'&&/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/[\w-]{1,128}(?:\?width=128&height=128&quality=90&format=auto)?$/.test(r.logo)?r.logo:null,
+  marketCap:n(r.marketCap),liquidity:n(r.liquidity),ageMs:n(r.ageMs),change5m:n(r.change5m,true),pace:n(r.pace),volume5m:n(r.volume5m),traders:count(r.traders)?r.traders:null,net:n(r.net,true),
+  observedAt:r.observedAt,providerAt:count(r.jupiterAt)?r.jupiterAt:null,firstSeen:count(firstSeen)?firstSeen:r.observedAt,
+  family,mode:family==='radar-pilot-1'?'Shortlist':clean(r.mode,30)||'Discovery',venue:clean(r.venue,40)||'Unknown venue',
+  platform:null, // DEX venue is not a launch platform. Mint suffixes do not establish origin.
+  early:r.early===true,sources:Array.isArray(r.sources)?r.sources.map(x=>clean(x,30)):[],raw:r};
+}
+function normalizeScan(raw,firstSeen={},mode='public'){
+ if(!FAMILY.includes(raw?.version)||!count(raw.asOf)||!Array.isArray(raw.matches)||raw.matches.length>12)throw Error('Unsupported scan');
+ for(const k of ['universe','screened','checked','passed'])if(!count(raw[k]))throw Error('Scan coverage unavailable');
+ if(raw.checked>raw.screened||raw.screened>raw.universe||raw.passed>raw.checked||raw.matches.length>raw.passed)throw Error('Inconsistent coverage');
+ if(new Set(raw.matches.map(x=>x.mint)).size!==raw.matches.length)throw Error('Duplicate mint');
+ return {mode,family:raw.version,asOf:raw.asOf,universe:raw.universe,screened:raw.screened,checked:raw.checked,passed:raw.passed,
+  incomplete:raw.screened-raw.checked,partial:raw.failedBatches>0||(Array.isArray(raw.feeds)&&raw.feeds.some(x=>x===0||x?.failed)),
+  rows:raw.matches.map(r=>candidate(r,raw.version,raw.asOf,firstSeen[raw.version+':'+r.mint]))};
+}
+function reason(r){
+ if(r.early)return 'New pair with positive 5m price response and reported net buying; acceleration is unestablished.';
+ if(r.pace!==null)return r.pace.toFixed(1)+'× rolling 5m volume pace with '+(r.traders??'unknown')+' reported traders.';
+ return 'Provider observation passed this signal family; acceleration evidence is unavailable.';
+}
+function warnings(r,now){
+ const out=[];
+ if(!fresh(r.observedAt,now)||!fresh(r.providerAt,now))out.push('Stale or undated source evidence');
+ if(r.liquidity===null)out.push('Liquidity unavailable');else if(r.liquidity<25000)out.push('Thin reported liquidity; exit depth unknown');
+ if(r.change5m!==null&&r.change5m<0)out.push('Price is falling despite activity');
+ if(r.mode==='Extended')out.push('Already extended price move');
+ out.push('Buyer independence and executable exit remain unknown');
+ return out;
+}
+function selectRows(rows,filters={},sort='earliest'){
+ const num=x=>x===''||x===undefined?null:Number(x);
+ for(const k of ['capMin','capMax','liqMin','liqMax','ageMax'])if(num(filters[k])!==null&&(!finite(num(filters[k]))||num(filters[k])<0))throw Error('Use a nonnegative filter value');
+ if(num(filters.capMin)!==null&&num(filters.capMax)!==null&&num(filters.capMin)>num(filters.capMax))throw Error('Minimum cap exceeds maximum');
+ if(num(filters.liqMin)!==null&&num(filters.liqMax)!==null&&num(filters.liqMin)>num(filters.liqMax))throw Error('Minimum liquidity exceeds maximum');
+ const result=rows.filter(r=>{
+  for(const [field,min,max] of [['marketCap','capMin','capMax'],['liquidity','liqMin','liqMax']]){
+   if(num(filters[min])!==null&&(r[field]===null||r[field]<num(filters[min])))return false;
+   if(num(filters[max])!==null&&(r[field]===null||r[field]>num(filters[max])))return false;
+  }
+  if(num(filters.ageMax)!==null&&(r.ageMs===null||r.ageMs>num(filters.ageMax)*3600000))return false;
+  if(filters.family&&r.family!==filters.family)return false;
+  if(filters.venue&&r.venue!==filters.venue)return false;
+  return true;
+ });
+ return result.sort((a,b)=>sort==='pace'?(b.pace??-Infinity)-(a.pace??-Infinity)||a.mint.localeCompare(b.mint):a.firstSeen-b.firstSeen||a.mint.localeCompare(b.mint));
+}
+function parseMintInput(value){
+ const raw=value.trim();if(isMint(raw))return raw;
+ const match=raw.match(/^https:\/\/(?:www\.)?pump\.fun\/(?:[a-z]{2}\/)?coin\/([1-9A-HJ-NP-Za-km-z]{32,44})\/?(?:[?#].*)?$/);
+ return match&&isMint(match[1])?match[1]:null;
+}
+const units=(raw,decimals=9)=>{
+ if(typeof raw!=='string'||!/^(0|[1-9]\d{0,39})$/.test(raw)||!count(decimals)||decimals>18)return null;
+ const n=BigInt(raw),b=10n**BigInt(decimals),s=(n%b).toString().padStart(decimals,'0').replace(/0+$/,'');
+ return (n/b).toString()+(s?'.'+s:'');
+};
+
+return {BASE,FAMILY,finite,count,isMint,clean,stamp,fresh,candidate,normalizeScan,reason,warnings,selectRows,parseMintInput,units};
+})();
+scoutModules["wallet.mjs"]=(()=>{
+
+const {isMint,count,finite,fresh,stamp,units}=scoutModules["model.mjs"];
+const unknown=(label,why)=>({label,value:null,status:'UNKNOWN',scope:why,refs:[]});
+function walletView(data,mint,previous=null,now=Date.now()){
+ if(!data)return {status:'UNAVAILABLE',facts:[],unknowns:unknowns(),refs:[],change:null};
+ if(data.mint!==mint||!isMint(mint)||data.source!=='Jupiter')throw Error('Wallet source/mint mismatch');
+ const stale=data.stale===true||!fresh(data.updatedAt,now)||!fresh(data.fetched,now);
+ const status=stale?'STALE':'PROVIDER_REPORTED';
+ const refs=Object.entries(data.trace||{}).map(([source,r])=>({source,utc:r.utc,sha256:r.sha256}));
+ const m=data.windows?.m5||{};
+ const fields=[['Reported 5m traders',count(m.traders)?m.traders:null,'Token-wide provider count; not independently identified people.'],
+ ['Reported net buyers',count(m.netBuyers)&&(!count(m.traders)||m.netBuyers<=m.traders)?m.netBuyers:null,'Net buyers are not unique buyers or sellers.'],
+ ['Holder count',count(data.holders)?data.holders:null,'Provider-reported snapshot; not a chain-wide census.'],
+ ['5m holder change',finite(m.holderChangePct)&&m.holderChangePct>=-100?m.holderChangePct:null,'Percent reported by Jupiter; not an independently observed count change.'],
+ ['Top-holder supply',finite(data.topHoldersPct)&&data.topHoldersPct>=0&&data.topHoldersPct<=100?data.topHoldersPct:null,'Provider concentration; not concentration among current buyers.'],
+ ['Previous launches (reported)',count(data.devMints)?data.devMints:null,'Jupiter-listed address launch count; individual launches and creator identity unverified.']];
+ const facts=fields.map(([label,value,scope])=>({label,value,status:value===null?'UNKNOWN':status,scope,refs}));
+ const holdings=data.holdings;
+ let hold=null;
+ if(holdings&&isMint(data.dev)&&holdings.owner===data.dev&&count(holdings.slot)&&holdings.slot>0&&count(holdings.accounts)){
+  const amount=units(holdings.raw,holdings.decimals);
+  if(amount!==null)hold={label:'Listed-address token balance',value:amount,status:stale?'STALE':'RPC_REPORTED_FINALIZED',scope:'Exact selected-token base amount, including frozen balances. Not a sale or beneficial ownership proof.',slot:holdings.slot,owner:holdings.owner,refs};
+ }
+ if(hold)facts.push(hold);
+ let change=null;
+ if(previous&&previous.mint===mint&&previous.source==='Jupiter'&&stamp(data.updatedAt)>stamp(previous.updatedAt)&&count(data.holders)&&count(previous.holders)){
+  change={holders:data.holders-previous.holders,from:previous.updatedAt,to:data.updatedAt,status,scope:'Difference between two manually retrieved provider snapshots; observation gaps remain.'};
+ }
+ if(previous?.holdings&&hold&&previous.dev===data.dev&&previous.holdings.owner===data.dev&&previous.holdings.decimals===holdings.decimals&&count(previous.holdings.slot)&&holdings.slot>previous.holdings.slot&&units(previous.holdings.raw,holdings.decimals)!==null){
+  const delta=BigInt(holdings.raw)-BigInt(previous.holdings.raw);
+  change={...(change||{}),balanceBaseUnitDelta:delta.toString(),balanceDecimals:holdings.decimals,fromSlot:previous.holdings.slot,toSlot:holdings.slot,
+   balanceScope:'Net balance change only. A decrease may be a transfer; no sale is inferred.'};
+ }
+ return {status,facts,unknowns:unknowns(),refs,updatedAt:data.updatedAt,fetched:data.fetched,dev:isMint(data.dev)?data.dev:null,change};
+}
+function unknowns(){return [
+ unknown('Unique buyers and sellers','Net buyers and trader counts do not establish either unique-side count.'),
+ unknown('Buyer concentration / largest buyer','Requires identified swap participants and a complete, scoped swap denominator.'),
+ unknown('Repeated transaction patterns','No reviewed transaction-pattern decoder is connected.'),
+ unknown('Confirmed creator sales','Requires creator attribution plus a decoded successful swap and exact asset/quote movements. Ordinary transfers are not sales.'),
+ unknown('Funding relationships','No finalized funding history is connected. Shared funding is not common control.'),
+ unknown('Previous launch identities','A provider count is not a verified list of launches.'),
+ unknown('Smart money / insider identity','Not established by activity, funding, labels or address balance.')
+];}
+
+return {walletView};
+})();
+scoutModules["fees.mjs"]=(()=>{
+
+const {isMint,count,finite,fresh,units}=scoutModules["model.mjs"];
+function feeView(d,mint,history=null,now=Date.now()){
+ if(!d)return {state:'UNAVAILABLE',recipients:[],unknown:'Fee allocation and accrued fees unavailable.',history:null};
+ if(d.mint!==mint||!isMint(mint))throw Error('Fee mint mismatch');
+ const refs=Object.entries(d.trace||{}).map(([source,r])=>({source,...r}));
+ const base={state:fresh(d.fetched,now)?'REPORTED':'STALE',recipients:[],refs,slot:d.slot,fetched:d.fetched,history:null,
+  unknown:'Ultimate beneficiary receipt and official endorsement are unknown.'};
+ if(d.kind==='split'){
+  const rows=d.recipients;
+  if(!Array.isArray(rows)||!rows.length||rows.length>10||rows.some(r=>!isMint(r.address)||!count(r.bps)||r.bps<=0)||new Set(rows.map(r=>r.address)).size!==rows.length||rows.reduce((s,r)=>s+r.bps,0)!==10000)throw Error('Allocation invalid');
+  base.recipients=rows.map(r=>({...r,identity:'Wallet / program address; beneficial identity unverified'}));
+  base.admin=d.adminRevoked===true?'Creator administration revoked':d.adminRevoked===false?'Creator administration remains editable':'Creator administration unknown';
+  // Preserve Agent A decimals without recomputing claimability or summing unlike counters.
+  const decimal=v=>typeof v==='string'&&/^(0|[1-9]\d{0,30})(\.\d{1,18})?$/.test(v)?v:null;
+  base.accrued={SOL:decimal(d.sol),WSOL:decimal(d.wrapped)};
+  if(d.beneficiary)base.processor={name:String(d.beneficiary.name||'Processor-reported beneficiary').slice(0,100),netUSD:decimal(d.beneficiary.net),relaySOL:decimal(d.beneficiary.total),last:d.beneficiary.last,
+   scope:'Linked donation relay counter / processor-reported settlement. Neither is an independently verified charity bank receipt or complete distribution ledger.'};
+ }else if(d.kind==='creator')base.admin='Direct creator routing reported; collection history unavailable';
+ else base.unknown=String(d.reason||'Routing unsupported or unavailable').slice(0,240);
+ if(history){
+  if(history.version!=='scout-distributions/1'||history.mint!==mint||history.sourceType!=='public-rpc'||history.historyCoverage?.lifetimeComplete!==false)throw Error('History incompatible');
+  const rows=history.ledger;if(!Array.isArray(rows)||rows.length>200||rows.some(r=>r.verificationStatus!=='VERIFIED_RPC_FINALIZED'||r.requestedMint!==mint))throw Error('History provenance incompatible');
+  base.history={total:history.totalVerifiedDistributions,rows:rows.filter(r=>r.mint===mint&&r.economicKind==='recipient-payout'),last:history.lastDistribution,
+   scope:'Verified observed subset only; partial history, not lifetime earnings.',generatedAt:history.generatedAt,missing:history.missingEvidence||[]};
+ }
+ return base;
+}
+
+return {feeView};
+})();
+scoutModules["performance.mjs"]=(()=>{
+
+const {FAMILY,count,finite,isMint,stamp}=scoutModules["model.mjs"];
+const HORIZONS={'5m':5,'15m':15,'30m':30,'1h':60,'3h':180,'6h':360,'12h':720,'24h':1440,'48h':2880};
+const median=values=>{const a=[...values].sort((a,b)=>a-b),n=a.length;return n?(a[(n-1)>>1]+a[n>>1])/2:null;};
+const validPct=p=>finite(p)&&p>=-100;
+const check=(v,m)=>{if(!v)throw Error(m);};
+function stats(row,total){
+ check(row&&row.total===total&&[row.observed,row.missed,row.pending].every(count)&&row.observed+row.missed+row.pending===total,'Invalid outcome denominator');
+ check(row.observed===0?row.medianPct===null:validPct(row.medianPct),'Invalid median');
+ return {total,observed:row.observed,missed:row.missed,pending:row.pending,medianPct:row.medianPct,matured:row.observed+row.missed};
+}
+function adaptWorkerReport(report,{synthetic=false}={}){
+ check(report?.version==='radar-pilot-1'&&count(report.asOf)&&count(report.signals)&&count(report.controls)&&report.controls<=report.signals&&report.unmatched===report.signals-report.controls,'Unsupported worker report');
+ check(report.signals<=100000&&report.controls<=100000,'Oversized cohort');
+ const rows=[];
+ for(const h of Object.keys(HORIZONS)){
+  const r=report.score?.[h];check(r,'Missing worker horizon');
+  const signals=stats(r.signals,report.signals),controls=stats(r.controls,report.controls);
+  check(count(r.paired)&&r.paired<=Math.min(signals.observed,controls.observed),'Invalid paired denominator');
+  check(r.paired===0?r.medianSpreadPoints===null:finite(r.medianSpreadPoints),'Invalid comparison');
+  rows.push({h,signals,controls,paired:r.paired,spread:r.medianSpreadPoints});
+ }
+ const bestWorst={};
+ if(report.records!==undefined){
+  check(Array.isArray(report.records)&&report.records.length<=10000,'Oversized records');
+  for(const h of Object.keys(HORIZONS)){
+   const entries=report.records.filter(r=>r.kind==='signal'&&validPct(r.checkpoints?.[h]?.pct)&&isMint(r.mint)).map(r=>({mint:r.mint,pct:r.checkpoints[h].pct}));
+   const matching=rows.find(r=>r.h===h);
+   // Do not attach an extrema sample to an incompatible aggregate.
+   check(entries.length===matching.signals.observed&&median(entries.map(r=>r.pct))===matching.signals.medianPct,'Detail/aggregate conflict');
+   entries.sort((a,b)=>a.pct-b.pct);bestWorst[h]=entries.length?{worst:entries[0],best:entries.at(-1)}:null;
+  }
+ }
+ return {version:'scout-performance-view/1',mode:synthetic?'synthetic':'imported-local-report',family:report.version,asOf:report.asOf,signals:report.signals,
+  rows,bestWorst,monitoring:{hosted:'INACTIVE_IN_THIS_PROTOTYPE',lastScan:null,reason:'Report time is not a scan time. No monitoring-health contract is connected.'},
+  limitation:'Supplied local worker report, not independently authenticated. Price changes before costs; unmatched and missing outcomes can bias results. No predictive-edge claim.'};
+}
+function adaptBrowserLog(file,{synthetic=false}={}){
+ check(FAMILY.includes(file?.version)&&count(file.exportedAt)&&Array.isArray(file.log)&&file.log.length<=500,'Unsupported browser export');
+ const seen=new Set(),records=[];
+ for(const e of file.log){
+  check(e.version===file.version&&isMint(e.mint)&&isMint(e.pair)&&finite(e.priceUsd)&&e.priceUsd>0&&count(e.observedAt)&&e.observedAt<=file.exportedAt,'Invalid browser entry');
+  const id=e.mint+':'+e.observedAt;check(!seen.has(id),'Duplicate browser observation');seen.add(id);records.push(e);
+ }
+ const rows=[];
+ for(const h of ['5m','15m','1h','6h','24h']){
+  const values=[];let missed=0,pending=0;
+  for(const e of records){
+   const c=e.checkpoints?.[h],due=e.observedAt+HORIZONS[h]*60000;
+   if(c===null){check(file.exportedAt>due+180000,'Premature missed outcome');missed++;continue;}
+   if(c===undefined){if(file.exportedAt>due+180000)missed++;else pending++;continue;}
+   check(finite(c.priceUsd)&&c.priceUsd>0&&count(c.observedAt)&&c.observedAt>=due&&c.observedAt<=due+180000&&c.observedAt<=file.exportedAt,'Invalid quote window');
+   const pct=(c.priceUsd-e.priceUsd)/e.priceUsd*100;
+   check(validPct(c.returnPct)&&Math.abs(pct-c.returnPct)<=1e-7,'Stored return mismatch');
+   values.push({mint:e.mint,pct});
+  }
+  values.sort((a,b)=>a.pct-b.pct);
+  rows.push({h,signals:{total:records.length,observed:values.length,missed,pending,matured:values.length+missed,medianPct:median(values.map(x=>x.pct))},controls:null,paired:null,spread:null,
+   bestWorst:values.length?{worst:values[0],best:values.at(-1)}:null});
+ }
+ return {version:'scout-performance-view/1',mode:synthetic?'synthetic':'browser-local-import',family:file.version,asOf:file.exportedAt,signals:records.length,rows,bestWorst:Object.fromEntries(rows.map(x=>[x.h,x.bestWorst])),
+  monitoring:{hosted:'INACTIVE_IN_THIS_PROTOTYPE',lastScan:null,reason:'An exported phone log does not establish the last complete scan or monitoring health.'},
+  limitation:'Browser-local observations only. No controls, missing intervals, selection bias and price changes before costs. Separate from B’s prospective cohort.'};
+}
+function performanceImport(input){return input?.score?adaptWorkerReport(input):adaptBrowserLog(input);}
+
+return {HORIZONS,median,adaptWorkerReport,adaptBrowserLog,performanceImport};
+})();
+scoutModules["client.mjs"]=(()=>{
+
+const {isMint}=scoutModules["model.mjs"];
+function createClient({fetcher=globalThis.fetch,clock=Date.now,offline=false,protocol=globalThis.location?.protocol}={}){
+ const allowed=new Set(['radar','discover','market','intel','lookup','profile']);
+ let active=0,calls=0,bytes=0;const last=new Map();
+ return {
+  async get(route,mint=null,signal){
+   if(offline||!['https:','http:'].includes(protocol))throw Error('Offline review: no source request was made.');
+   if(!allowed.has(route)||(!['radar','discover'].includes(route)&&!isMint(mint)))throw Error('Unsupported read');
+   const id=route+':'+(mint||''),now=clock();
+   if(last.has(id)&&now-last.get(id)<10000)throw Error('Wait ten seconds before repeating this read.');
+   if(active>=2||calls>=40||bytes>=10485760)throw Error('Read budget reached. No automatic retry.');
+   if(signal?.aborted)throw Error('Canceled');
+   active++;calls++;last.set(id,now);
+   const controller=new AbortController(),abort=()=>controller.abort();
+   signal?.addEventListener('abort',abort,{once:true});
+   const timer=setTimeout(abort,35000);
+   try{
+    const response=await fetcher('/api/'+route+(mint?'?mint='+encodeURIComponent(mint):''),{method:'GET',headers:{'X-Scout':'inspect'},credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
+    if(!response.ok)throw Error(response.status===401||response.status===403?'Protected preview access required.':response.status===429?'Provider busy. Retry manually later.':'Evidence unavailable ('+response.status+').');
+    if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Expected protected JSON response.');
+    const reader=response.body.getReader(),parts=[];let size=0;
+    try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;bytes+=value.length;if(size>2097152||bytes>10485760)throw Error('Evidence response too large.');parts.push(value);}}finally{await reader.cancel().catch(()=>{});}
+    const buffer=new Uint8Array(size);let pos=0;for(const part of parts){buffer.set(part,pos);pos+=part.length;}
+    const data=JSON.parse(new TextDecoder().decode(buffer));
+    if(signal?.aborted)throw Error('Canceled');
+    if(mint&&data.mint!==mint)throw Error('Response mint mismatch.');
+    return data;
+   }finally{controller.abort();clearTimeout(timer);signal?.removeEventListener('abort',abort);active--;}
+  },
+  budget(){return {calls,bytes,active,maxCalls:40};}
+ };
+}
+
+return {createClient};
+})();
+scoutModules["local.mjs"]=(()=>{
+
+const {isMint,clean,count}=scoutModules["model.mjs"];
+const STORAGE_KEY='unfarmd.scout.v3.preferences.1';
+function createLocal(storage=null){
+ let saved=false,watch=[],recent=[],error='';
+ const valid=x=>x&&isMint(x.mint)&&typeof x.name==='string'&&typeof x.symbol==='string'&&count(x.at);
+ try{const raw=storage?.getItem(STORAGE_KEY);if(raw){if(raw.length>25000)throw Error();const d=JSON.parse(raw);if(d.version!==1||!Array.isArray(d.watch)||d.watch.length>50||!Array.isArray(d.recent)||d.recent.length>20||![...d.watch,...d.recent].every(valid))throw Error();watch=d.watch;recent=d.recent;saved=true;}}
+ catch{error='Device storage unavailable or invalid. This session stays in memory.';}
+ const minimal=x=>({mint:x.mint,name:clean(x.name),symbol:clean(x.symbol,32),at:count(x.at)?x.at:Date.now()});
+ const write=()=>{if(!saved)return;try{storage.setItem(STORAGE_KEY,JSON.stringify({version:1,watch,recent}));}catch{saved=false;error='Could not save on this device. Session only.';}};
+ return {
+  state:()=>({saved,watch:[...watch],recent:[...recent],error}),
+  enable(value){saved=!!value;if(!saved){try{storage?.removeItem(STORAGE_KEY);}catch{error='Device data could not be removed; browser settings may be needed.';}}else if(!storage){saved=false;error='Device storage unavailable.';}write();},
+  inspect(x){if(!isMint(x.mint))throw Error('Invalid recent mint');recent=[minimal(x),...recent.filter(r=>r.mint!==x.mint)].slice(0,20);write();},
+  toggle(x){if(!isMint(x.mint))throw Error('Invalid watch mint');if(watch.some(r=>r.mint===x.mint))watch=watch.filter(r=>r.mint!==x.mint);else {if(watch.length>=50)throw Error('Watchlist full at 50. Remove one first.');watch=[minimal(x),...watch];}write();},
+  clear(){watch=[];recent=[];try{storage?.removeItem(STORAGE_KEY);}catch{error='Local deletion failed.';}saved=false;}
+ };
+}
+
+return {STORAGE_KEY,createLocal};
+})();
+scoutModules["view.mjs"]=(()=>{
+
+const {reason,warnings,fresh,units,isMint}=scoutModules["model.mjs"];
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=x=>x===null||x===undefined?'Unknown':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:1}).format(x);
+const pct=x=>x===null||x===undefined?'Unknown':(x>0?'+':'')+Number(x.toFixed(2))+'%';
+const short=x=>x?x.slice(0,5)+'…'+x.slice(-5):'Unknown';
+const time=x=>x&&Number.isFinite(new Date(x).getTime())?new Date(x).toISOString().replace('T',' ').replace('.000Z',' UTC'):'Time unknown';
+function ago(t,now){if(!Number.isFinite(t)||t>now)return 'Time unknown';const m=Math.floor((now-t)/60000);return m<1?'just now':m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':Math.floor(m/1440)+'d ago';}
+const fact=(label,value,cls='')=>'<div class="fact '+cls+'"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
+const notice=(text,cls='unknown')=>'<p class="'+cls+'">'+esc(text)+'</p>';
+const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
+function identity(r,synthetic){
+ return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(r.name)+'</small></div></div>';
+}
+function card(r,now,watch,synthetic){
+ const risks=warnings(r,now);
+ return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="icon ghost watch" data-watch="'+esc(r.mint)+'" aria-pressed="'+watch+'" aria-label="'+(watch?'Unwatch ':'Watch ')+esc(r.symbol)+'">'+(watch?'Watching':'Watch')+'</button></div>'+
+ '<p class="reason">'+esc(reason(r))+'</p><dl class="metrics">'+fact('Market cap',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs===null?'Unknown':r.ageMs<3600000?Math.floor(r.ageMs/60000)+'m':Math.floor(r.ageMs/3600000)+'h')+fact('5m price',pct(r.change5m),r.change5m<0?'negative':'')+'</dl>'+
+ notice(risks[0],risks[0].includes('unknown')?'unknown':'warning')+
+ '<div class="card-foot"><small>'+esc(r.mode)+' · first seen '+esc(ago(r.firstSeen,now))+'<br>In this browser session / family</small><button data-inspect="'+esc(r.mint)+'" class="inspect">Inspect <span aria-hidden="true">→</span></button></div>'+
+ '<details><summary>Measurements &amp; source</summary><dl class="metrics">'+fact('5m volume',usd(r.volume5m))+fact('Rolling pace',r.pace===null?'Unknown':r.pace.toFixed(2)+'×')+fact('Reported traders',r.traders??'Unknown')+fact('Venue / platform',r.venue+' / unknown')+'</dl><p class="muted">Rolling 5m vs preceding 55m average; not a completed UTC hour. Venue does not establish launch platform.</p><code>'+esc(r.mint)+'</code><button class="ghost" data-copy="'+esc(r.mint)+'">Copy CA</button><p>'+esc(time(r.observedAt))+'</p>'+(!synthetic?link('https://dexscreener.com/solana/'+r.pair,'Selected pair evidence'):'<p>SYNTHETIC — no real transaction or market link</p>')+'</details></article>';
+}
+function filterPanel(state,venues){
+ const v=k=>esc(state.filters[k]||'');
+ return '<details id="filters"><summary>Refine shortlist</summary><form id="filter-form"><div class="form-grid"><label>Sort<select name="sort"><option value="earliest" '+(state.sort==='earliest'?'selected':'')+'>Earliest detected here</option><option value="pace" '+(state.sort==='pace'?'selected':'')+'>Strongest acceleration</option></select></label><label>Signal family<select name="family"><option value="">All loaded families</option><option value="radar-pilot-1" '+(state.filters.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.filters.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></label>'+
+ ['capMin','capMax','liqMin','liqMax','ageMax'].map((k,i)=>'<label>'+['Min market cap · USD','Max market cap · USD','Min liquidity · USD','Max liquidity · USD','Max token age · hours'][i]+'<input inputmode="decimal" type="number" min="0" step="any" name="'+k+'" value="'+v(k)+'"></label>').join('')+
+ '<label>DEX venue<select name="venue"><option value="">All venues</option>'+venues.map(x=>'<option '+(state.filters.venue===x?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label></div><p class="muted">Launch-platform filtering is unavailable: the current contract does not establish origin. Active numeric filters exclude unknown values.</p><button>Apply filters</button><button type="button" class="ghost" data-reset-filters>Reset</button><p id="filter-error" role="alert"></p></form></details>';
+}
+function references(refs){
+ return '<details><summary>Source receipts</summary>'+(!refs?.length?'<p>Original receipt unavailable.</p>':refs.map(r=>'<div class="receipt"><strong>'+esc(r.source)+'</strong><p>'+esc(time(r.utc))+'</p><code>'+esc(r.sha256||'Response hash unavailable')+'</code></div>').join(''))+'</details>';
+}
+function detail(r,{wallet,fees,market,profile,errors={},loading=false,now,synthetic=false,previousSeen=false}){
+ const mint=r.mint;const moving=market?{...r,...market}:r;
+ const result='<div class="detail-top"><button data-back class="ghost">← Back</button><button data-copy="'+esc(mint)+'" class="ghost">Copy CA</button></div>'+
+ identity({...r,name:market?.name||r.name,symbol:market?.symbol||r.symbol,logo:market?.logo||r.logo},synthetic)+
+ '<p class="muted">'+(synthetic?'DEMO / SYNTHETIC':loading?'Reading evidence…':'Manual snapshot; no background monitoring')+'</p>'+
+ '<div class="detail-actions"><button data-refresh-detail '+(loading?'disabled':'')+'>Refresh evidence</button><button class="ghost" data-watch="'+esc(mint)+'">Watch / unwatch</button><button class="ghost" data-share="'+esc(mint)+'">Copy lookup link</button></div>'+
+ Object.entries(errors).map(([k,v])=>notice(k+': '+v,'warning')).join('')+
+ '<section class="question"><h2>Why is this moving?</h2><p class="reason">'+esc(r.family?reason(r):'No Radar detection is established for this manual lookup.')+'</p>'+
+ '<dl class="metrics">'+fact('Market cap',usd(moving.marketCap))+fact('Liquidity',usd(moving.liquidity))+fact('5m price',pct(moving.change5m))+fact('5m volume',usd(moving.volume5m))+'</dl>'+
+ notice(!fresh(market?.fetched??r.observedAt,now)?'Stale or unavailable market snapshot. Current movement is unknown.':'DEX Screener pair snapshot; price response is not a cause or an executable quote.')+
+ '<details><summary>Detection &amp; market evidence</summary><p>'+esc(r.family||'Manual lookup · outside Radar population')+'</p><p>'+esc(r.observedAt?time(r.observedAt):'No detection time')+'</p><p>First seen '+esc(r.firstSeen?time(r.firstSeen):'unknown')+' in this browser session / family.</p><p>Token age '+esc(profile?.createdAt?ago(profile.createdAt,now):r.ageMs!==null&&r.ageMs!==undefined?Math.floor(r.ageMs/3600000)+'h at detection':'unknown')+'</p>'+
+ (!synthetic&&isMint(moving.pair)?link('https://dexscreener.com/solana/'+moving.pair,'Original selected pair'):'<p>Pair evidence unavailable.</p>')+'</details></section>'+
+ '<section class="question"><h2>Who is buying?</h2>'+
+ (wallet?.facts?.length?wallet.facts.slice(0,3).map(x=>'<div class="line"><span>'+esc(x.label)+'</span><strong>'+esc(x.value??'Unknown')+'</strong></div>').join(''):notice('Participation evidence unavailable.'))+
+ notice('Provider counts describe addresses/activity, not independent people. '+(wallet?.status==='STALE'?'This wallet snapshot is stale.':''))+
+ (wallet?.change?'<p class="change">Since your previous snapshot: '+esc(wallet.change.holders!==undefined?(wallet.change.holders>=0?'+':'')+wallet.change.holders+' reported holders.':'')+' '+esc(wallet.change.balanceBaseUnitDelta!==undefined?'Listed-address balance changed by '+wallet.change.balanceBaseUnitDelta+' base units; this is not a sale.':'')+'</p>':'')+
+ '<details><summary>Wallet findings &amp; missing proof</summary>'+ (wallet?.change?'<p class="muted">Snapshot interval: '+esc(time(wallet.change.from))+' → '+esc(time(wallet.change.to))+(wallet.change.fromSlot?' · slots '+esc(wallet.change.fromSlot)+' → '+esc(wallet.change.toSlot):'')+'</p>':'')+ (wallet?.facts||[]).map(x=>'<article class="finding"><div class="line"><span>'+esc(x.label)+'</span><strong>'+esc(x.value??'Unknown')+(x.value!==null&&(x.label.includes('change')||x.label.includes('supply'))?'%':'')+'</strong></div><p class="muted">'+esc(x.status)+' · '+esc(x.scope)+'</p></article>').join('')+
+ (wallet?.unknowns||[]).map(x=>'<p class="unknown"><strong>'+esc(x.label)+': UNKNOWN</strong><br>'+esc(x.scope)+'</p>').join('')+
+ '<p>Source time: '+esc(time(wallet?.updatedAt))+'<br>Retrieved: '+esc(time(wallet?.fetched))+'</p>'+
+ (!synthetic&&wallet?.dev?link('https://explorer.solana.com/address/'+wallet.dev,'Jupiter-listed address'):'')+references(wallet?.refs)+'</details></section>'+
+ '<section class="question"><h2>Who is benefiting?</h2>'+
+ (fees?.recipients?.length?fees.recipients.map(x=>'<div class="line"><span>'+esc(short(x.address))+'</span><strong>'+esc(x.bps/100)+'% allocated</strong></div>').join(''):notice(fees?.unknown||'Fee routing unavailable.'))+
+ (fees?.admin?notice(fees.admin,fees.admin.includes('editable')?'warning':'unknown'):'')+
+ '<dl class="metrics">'+fact('Accrued · SOL',fees?.accrued?.SOL??'Unknown')+fact('Accrued · WSOL',fees?.accrued?.WSOL??'Unknown')+'</dl>'+
+ notice(fees?.state==='STALE'?'Fee snapshot is stale; current routing and balances are unknown.':'Accrued fees are not verified distributions.')+
+ '<details><summary>Allocation, distributions &amp; receipts</summary>'+
+ (fees?.recipients||[]).map(x=>'<code>'+esc(x.address)+'</code>').join('')+
+ (fees?.history?'<p>'+esc(fees.history.scope)+'</p>'+fees.history.rows.map(x=>'<p>'+esc(units(x.exactAmountBaseUnits))+' '+esc(x.asset)+' → '+esc(short(x.destinationAccount))+'</p>'+(!synthetic?link('https://explorer.solana.com/tx/'+x.transactionSignature,'Distribution transaction'):'')).join(''):'<p>Verified distribution ledger unavailable. The separate #307 reader has not been integrated or live-accepted.</p>')+
+ (fees?.processor?'<h3>'+esc(fees.processor.name)+'</h3><p>Processor-reported net USD '+esc(fees.processor.netUSD??'unknown')+'</p><p>Donation relay counter SOL '+esc(fees.processor.relaySOL??'unknown')+'</p><p>'+esc(fees.processor.scope)+'</p>':'')+
+ notice('Final beneficiary receipt and endorsement: UNKNOWN.')+references(fees?.refs)+'</details></section>'+
+ '<section class="question"><h2>What could go wrong?</h2>'+warnings({...r,liquidity:moving.liquidity??null,change5m:moving.change5m??null},now).map((s,i)=>notice(s,i===0?'warning':'unknown')).join('')+
+ notice('Mint/freeze authority, LP controls, buyer concentration and confirmed creator sales are not established by these endpoints.')+'</section>'+
+ '<details><summary>Exact CA</summary><code>'+esc(mint)+'</code>'+(!synthetic?link('https://explorer.solana.com/address/'+mint,'Mint evidence'):'<p>Synthetic mint identifier only.</p>')+'</details>';
+ return result;
+}
+function performance(p,h='5m'){
+ if(!p)return '<div class="empty"><h2>Measure before believing.</h2><p>No performance report loaded. Signals and returns are unknown.</p><p>Hosted monitoring is inactive in this prototype.</p></div>';
+ const r=p.rows.find(x=>x.h===h)||p.rows[0],bw=p.bestWorst?.[r.h];
+ return '<p class="eyebrow">'+esc(p.mode==='synthetic'?'DEMO / SYNTHETIC':p.mode==='browser-local-import'?'BROWSER-LOCAL OBSERVATIONS':'IMPORTED LOCAL WORKER REPORT')+'</p>'+
+ '<p class="unknown">Hosted monitoring inactive · incomplete cohorts remain visible</p>'+
+ '<dl class="metrics">'+fact('Signals observed',p.signals)+fact('Matured · '+r.h,r.signals.matured)+fact('Observed median · '+r.h,pct(r.signals.medianPct))+fact('Missing outcomes',r.signals.missed)+'</dl>'+
+ '<label>Outcome horizon<select id="horizon">'+p.rows.map(x=>'<option '+(x.h===r.h?'selected':'')+'>'+esc(x.h)+'</option>').join('')+'</select></label>'+
+ '<p class="muted">'+r.signals.observed+' observed · '+r.signals.missed+' missed · '+r.signals.pending+' pending. Matured = observed + missed, not complete coverage.</p>'+
+ '<section class="question"><h2>Against controls</h2><div class="line"><span>Control median</span><strong>'+esc(r.controls?pct(r.controls.medianPct):'Unavailable')+'</strong></div><div class="line"><span>Paired median spread</span><strong>'+esc(r.spread===null?'Unknown':r.spread.toFixed(2)+' pp')+'</strong></div><p class="muted">'+esc(r.paired===null?'Browser observations have no matched controls.':r.paired+' jointly observed pairs. Observational comparison, not causal evidence.')+'</p></section>'+
+ '<details><summary>Best / worst observed · '+esc(r.h)+'</summary>'+(bw?'<p>Best '+esc(short(bw.best.mint))+' · '+esc(pct(bw.best.pct))+'</p><code>'+esc(bw.best.mint)+'</code><p>Worst '+esc(short(bw.worst.mint))+' · '+esc(pct(bw.worst.pct))+'</p><code>'+esc(bw.worst.mint)+'</code>':'<p>Detailed records unavailable. No extrema inferred from a median.</p>')+'</details>'+
+ '<details><summary>Signal family &amp; monitoring health</summary><p>'+esc(p.family)+' only. Families are never pooled.</p><p>Report generated '+esc(time(p.asOf))+'</p><p>Last scan: unknown. '+esc(p.monitoring.reason)+'</p></details>'+notice(p.limitation);
+}
+
+return {esc,usd,pct,short,time,ago,card,filterPanel,detail,performance};
+})();
+scoutModules["fixtures.mjs"]=(()=>{
+
+const DEMO_TIME=Date.UTC(2031,0,7,12,0);
+const mint1='4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi',mint2='8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR';
+// Fictional base58 identifiers from repeated bytes, never fetched. No actual token claim.
+function demoScan(quiet=false){
+ const row={version:'radar-discovery-2',baselineEligible:false,mint:mint1,pair:mint2,name:'Fictional Paper Fox',symbol:'DEMO FOX',
+  marketCap:146000,liquidity:18200,ageMs:5*3600000,change5m:-2.4,pace:3.2,volume5m:7400,traders:28,net:1200,
+  observedAt:DEMO_TIME,jupiterAt:DEMO_TIME-30000,mode:'Accumulation',venue:'demo venue',misses:[],priceUsd:.000146,sources:['synthetic-wire'],early:false};
+ return {version:'radar-discovery-2',asOf:DEMO_TIME,universe:40,screened:12,checked:8,passed:quiet?0:2,failedBatches:0,feeds:[{source:'SYNTHETIC',failed:false}],
+  matches:quiet?[]:[row,{...row,mint:mint2,pair:mint1,name:'Fictional Glass Bird',symbol:'DEMO BIRD',marketCap:92000,liquidity:35000,ageMs:1200000,pace:null,change5m:5.3,mode:'Ignition',early:true}]};
+}
+function demoIntel(mint=mint1){
+ return {mint,source:'Jupiter',fetched:DEMO_TIME,updatedAt:new Date(DEMO_TIME-30000).toISOString(),stale:false,
+ dev:mint2,devMints:3,devMigrations:1,holders:247,topHoldersPct:37.2,holdings:{owner:mint2,slot:1000,accounts:1,raw:'1500000000',decimals:6},
+ windows:{m5:{traders:28,netBuyers:11,holderChangePct:4.2}},trace:{jupiter:{utc:new Date(DEMO_TIME).toISOString(),sha256:'SYNTHETIC-NOT-A-HASH'}}};
+}
+function demoFees(mint=mint1){return {mint,kind:'split',fetched:new Date(DEMO_TIME).toISOString(),slot:1000,adminRevoked:false,
+ recipients:[{address:mint1,bps:1000},{address:mint2,bps:9000}],sol:'0',wrapped:null,trace:{synthetic:{utc:new Date(DEMO_TIME).toISOString(),sha256:'SYNTHETIC'}}};}
+function demoPerformance(){
+ const horizons=['5m','15m','30m','1h','3h','6h','12h','24h','48h'];
+ const group=(observed,missed,pending,medianPct)=>({total:3,observed,missed,pending,medianPct});
+ return {version:'radar-pilot-1',asOf:DEMO_TIME,signals:3,controls:3,unmatched:0,scans:2,
+ score:Object.fromEntries(horizons.map((h,i)=>[h,{signals:i===0?group(2,1,0,-4):group(0,0,3,null),controls:i===0?group(2,1,0,-1):group(0,0,3,null),paired:i===0?2:0,medianSpreadPoints:i===0?-3:null}]))};
+}
+
+return {DEMO_TIME,demoScan,demoIntel,demoFees,demoPerformance};
+})();
+scoutModules["relationships.mjs"]=(()=>{
+
+// Public finalized SOL transfer relationships only. This is NOT a swap/sale classifier.
+const {isMint,count}=scoutModules["model.mjs"];
+const SYSTEM='11111111111111111111111111111111',B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function decode58(s,max=1232){
+ if(typeof s!=='string'||s.length>max*2)throw Error('Invalid base58 data');
+ let n=0n;for(const c of s){const i=B58.indexOf(c);if(i<0)throw Error('Invalid base58');n=n*58n+BigInt(i);}
+ const a=[];while(n){a.push(Number(n&255n));n>>=8n;}
+ const out=[...Array(s.match(/^1*/)[0].length).fill(0),...a.reverse()];if(out.length>max)throw Error('Oversized instruction');return out;
+}
+function nativeRelationships(envelope,owner){
+ const result={version:'scout-wallet-relations/1',owner,movements:[],missing:[],saleConclusion:'UNKNOWN',controlConclusion:'UNKNOWN'};
+ try{
+  if(!isMint(owner)||envelope.commitment!=='finalized'||!count(envelope.ceiling)||envelope.ceiling<=0)throw Error('Finalized context required');
+  const t=envelope.transaction;
+  if(!t||!count(t.slot)||t.slot<=0||t.slot>envelope.ceiling||t.transaction?.signatures?.[0]!==envelope.signature||decode58(envelope.signature,64).length!==64)throw Error('Transaction binding failed');
+  if(!t.meta||!Object.hasOwn(t.meta,'err'))throw Error('Failure status unknown');
+  if(t.meta.err!==null)return {...result,failed:true};
+  if(!['legacy',0,undefined].includes(t.version))throw Error('Unsupported transaction version');
+  const m=t.transaction.message;
+  if(!Array.isArray(m?.accountKeys)||!m.accountKeys.every(isMint))throw Error('Raw account keys required');
+  if(m.addressTableLookups?.length&&(!Array.isArray(t.meta.loadedAddresses?.writable)||!Array.isArray(t.meta.loadedAddresses?.readonly)))throw Error('Loaded addresses missing');
+  const keys=[...m.accountKeys,...(t.meta.loadedAddresses?.writable||[]),...(t.meta.loadedAddresses?.readonly||[])];
+  if(keys.length>256||!keys.every(isMint))throw Error('Invalid key table');
+  const nodes=(m.instructions||[]).map((ix,i)=>({ix,id:i+':outer'}));
+  for(const group of t.meta.innerInstructions||[]){
+   if(!count(group.index)||group.index>=(m.instructions||[]).length)throw Error('Orphan CPI group');
+   for(const [i,ix] of (group.instructions||[]).entries())nodes.push({ix,id:group.index+':'+i});
+  }
+  if(nodes.length>512)throw Error('Instruction limit');
+  const seen=new Set();
+  for(const {ix,id} of nodes){
+   if(seen.has(id))throw Error('Duplicate instruction position');seen.add(id);
+   if(keys[ix.programIdIndex]!==SYSTEM)continue;
+   if(!Array.isArray(ix.accounts)||ix.accounts.some(i=>!count(i)||!keys[i]))throw Error('Invalid account index');
+   const b=decode58(ix.data);
+   if(b.length!==12||b[0]!==2||b[1]||b[2]||b[3]||ix.accounts.length!==2)continue;
+   const from=keys[ix.accounts[0]],to=keys[ix.accounts[1]];
+   if(from!==owner&&to!==owner)continue;
+   let amount=0n;for(let i=11;i>=4;i--)amount=(amount<<8n)+BigInt(b[i]);
+   result.movements.push({signature:envelope.signature,slot:t.slot,blockTimeUTC:count(t.blockTime)?new Date(t.blockTime*1000).toISOString():null,
+    instruction:id,from,to,asset:'SOL',amountBaseUnits:amount.toString(),
+    scope:'Explicit successful System transfer involving the address; not proof of source of funds, common control, token purchase or sale.',
+    evidence:{responseSha256:envelope.responseSha256||null,commitment:'finalized'},status:envelope.synthetic?'SYNTHETIC':'RPC_REPORTED_FINALIZED'});
+  }
+ }catch(e){result.movements=[];result.missing.push(e.message);}
+ return result;
+}
+
+return {decode58,nativeRelationships};
+})();
+scoutModules["app.mjs"]=(()=>{
+
+const {normalizeScan,selectRows,isMint,parseMintInput,fresh,clean}=scoutModules["model.mjs"];
+const {walletView}=scoutModules["wallet.mjs"];
+const {feeView}=scoutModules["fees.mjs"];
+const {adaptWorkerReport,performanceImport}=scoutModules["performance.mjs"];
+const {createClient}=scoutModules["client.mjs"];
+const {createLocal}=scoutModules["local.mjs"];
+const {esc,card,filterPanel,detail,performance,time,short,ago}=scoutModules["view.mjs"];
+const {demoScan,demoIntel,demoFees,demoPerformance,DEMO_TIME}=scoutModules["fixtures.mjs"];
+const $=s=>document.querySelector(s),root=$('#screen');
+const offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
+const client=createClient({offline});
+let storage=null;try{storage=localStorage;}catch{}
+const local=createLocal(storage),demoLocal=createLocal();
+const state={page:'radar',family:'radar-pilot-1',filters:{},sort:'earliest',scans:{},first:{},selected:null,detail:null,radarY:0,priorPage:'radar',
+ mode:'public',loading:false,error:'',performance:null,horizon:'5m',lookup:'',watchOnly:false};
+const cache=new Map();
+let controller=null,epoch=0,toastTimer;
+const now=()=>state.mode==='synthetic'?DEMO_TIME:Date.now();
+const list=()=>state.mode==='synthetic'?demoLocal:local;
+const all=()=>Object.values(state.scans).flatMap(s=>s.rows);
+function toast(message){$('#toast').textContent=message;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4500);}
+function cancel(){epoch++;controller?.abort();controller=null;state.loading=false;}
+function header(){
+ $('#demo-banner').hidden=state.mode!=='synthetic';
+ $('#mode-label').textContent=state.mode==='synthetic'?'Offline fixtures':offline?'Offline review':'Private · manual reads';
+ for(const b of document.querySelectorAll('[data-nav]'))b.setAttribute('aria-current',b.dataset.nav===state.page?'page':'false');
+}
+function rowButton(r){return '<div class="list-row"><button data-local-inspect="'+esc(r.mint)+'"><strong>'+esc(r.symbol||short(r.mint))+'</strong><small>'+esc(r.name||'Saved CA')+' · saved '+esc(time(r.at))+'</small></button></div>';}
+function localPanel(){
+ const s=list().state();
+ return '<details><summary>Watchlist · '+s.watch.length+' / Recent · '+s.recent.length+'</summary>'+
+ (s.watch.length?s.watch.map(r=>rowButton(r)+(all().some(x=>x.mint===r.mint)?'':'<p class="unknown">Not in loaded Radar results. Last saved observation retained; current status unknown.</p>')).join(''):'<p class="muted">No watched tokens yet.</p>')+
+ '<h3>Recently inspected</h3>'+s.recent.map(rowButton).join('')+
+ (state.mode==='synthetic'?'<p class="muted">Synthetic watch and recent lists stay in memory, separate from real entries.</p>':'<label><input id="save-device" type="checkbox" '+(s.saved?'checked':'')+'> Save watchlist and recent CAs on this device</label><p class="muted">Only names, CAs and saved times. No wallet records, tracking or hosted writes.</p>')+
+ (s.error?'<p class="warning">'+esc(s.error)+'</p>':'')+'<button class="ghost" data-clear-local>Clear this list</button></details>';
+}
+function renderRadar(){
+ const scans=Object.values(state.scans),rows=selectRows(all(),state.filters,state.sort);
+ root.innerHTML='<div class="page-title"><div><p class="eyebrow">SEE THE CHANGE</p><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
+ '<p class="status">'+(state.loading?'One bounded scan. No automatic retries.':scans.length?scans.map(s=>(fresh(s.asOf,now())?'Observed':'Stale')+' '+time(s.asOf)).join(' · '):'No scan loaded · manual reads only')+'</p>'+
+ '<div class="scan-controls"><label>Discovery source<select id="scan-family"><option value="radar-pilot-1" '+(state.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></label></div>'+
+ (state.error?'<p class="warning" role="alert">'+esc(state.error)+(scans.length?' Last results retained with original clocks.':'')+'</p>':'')+
+ (scans.length?'<details class="coverage"><summary>'+scans.map(s=>s.checked+'/'+s.universe+' evaluated · '+s.passed+' qualified'+(s.partial?' · PARTIAL':'')).join(' / ')+'</summary>'+scans.map(s=>'<p>'+esc(s.family)+' · '+s.screened+' in range · '+s.incomplete+' incomplete · '+s.rows.length+' returned of '+s.passed+' passing. Independent source times; not market-wide coverage.</p>').join('')+'</details>':'')+
+ filterPanel(state,[...new Set(all().map(x=>x.venue))])+
+ '<div id="cards">'+(rows.length?rows.map(r=>card(r,now(),list().state().watch.some(w=>w.mint===r.mint),state.mode==='synthetic')).join(''):
+ '<div class="empty"><h2>'+(scans.length?'Quiet is a result.':'What’s waking up?')+'</h2><p>'+(scans.length?(all().length?'No loaded candidates match these filters.':scans.every(s=>s.checked>0)?'Nothing qualified in the evaluated subset. No recommendation manufactured.':'Insufficient complete evidence to evaluate candidates.'):'Run a scan or paste a CA in Lookup. No wallet needed.')+'</p></div>')+'</div>'+localPanel()+
+ '<p class="muted">Research signals, not recommendations. No background monitoring.</p>';
+}
+function renderLookup(){
+ if(state.selected){
+  const d=state.detail||{};
+  root.innerHTML='<div class="detail-body">'+detail(state.selected,{...d,loading:state.loading,now:now(),synthetic:state.mode==='synthetic'})+'</div>';
+ }else{
+  root.innerHTML='<div class="page-title"><div><p class="eyebrow">FOLLOW THE EVIDENCE</p><h1 tabindex="-1">Lookup</h1></div></div>'+
+   '<p class="muted">One CA. Four questions. No wallet connection.</p><form class="lookup-form" id="lookup-form"><label for="mint-input">Solana token contract address</label><input id="mint-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a token CA" value="'+esc(state.lookup)+'" aria-describedby="lookup-help"><div class="lookup-actions"><button>Check token</button><button type="button" class="ghost" data-paste>Paste</button></div><p id="lookup-help" class="muted">CA or supported Pump.fun coin link. A shared link fills this field; it never auto-queries.</p><p id="lookup-error" role="alert"></p></form>'+localPanel();
+ }
+}
+function renderPerformance(){
+ root.innerHTML='<div class="page-title"><div><p class="eyebrow">OBSERVE. THEN EVALUATE.</p><h1 tabindex="-1">Performance</h1></div></div>'+performance(state.performance,state.horizon)+
+ '<details><summary>Load a local report</summary><label for="report-file">B’s V1 worker report or existing browser · JSON<input type="file" id="report-file" accept=".json,application/json"></label><p class="muted">Read only in this tab, maximum 1 MiB. Not uploaded or persisted. Browser cohorts remain separate. A future B contract needs an explicit version adapter.</p><p id="report-error" role="alert"></p><button class="ghost" data-clear-report>Clear report</button></details>';
+}
+function render(){
+ const active=document.activeElement,owned=root.contains(active);
+ const focus=owned?{id:active.id,tag:active.tagName,text:active.tagName==='SUMMARY'?active.textContent:null,data:Object.entries(active.dataset||{})}:null;
+ const opened=[...root.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent);
+ if(state.detail?.wallet&&!fresh(state.detail.wallet.updatedAt,now())){
+  state.detail.wallet.status='STALE';for(const x of state.detail.wallet.facts||[])if(x.value!==null)x.status='STALE';
+ }
+ if(state.detail?.fees&&!fresh(state.detail.fees.fetched,now()))state.detail.fees.state='STALE';
+ header();if(state.page==='radar')renderRadar();else if(state.page==='lookup')renderLookup();else renderPerformance();
+ for(const d of root.querySelectorAll('details'))if(opened.includes(d.querySelector('summary')?.textContent))d.open=true;
+ if(focus){
+  const next=[...root.querySelectorAll('button,input,select,summary,a')].find(n=>
+   focus.id?n.id===focus.id:focus.tag===n.tagName&&(focus.text?n.textContent===focus.text:focus.data.length&&focus.data.every(([k,v])=>n.dataset[k]===v)));
+  next?.focus({preventScroll:true});
+ }
+}
+function go(page,{preserve=false}={}){
+ if(state.page==='radar')state.radarY=scrollY;
+ cancel();state.page=page;if(page==='lookup'&&!preserve){state.selected=null;state.detail=null;}
+ render();history.replaceState(null,'','#'+page);
+ requestAnimationFrame(()=>{if(page==='radar')scrollTo(0,state.radarY);else{scrollTo(0,0);root.querySelector('h1,button')?.focus({preventScroll:true});}});
+}
+function putScan(raw){
+ const scan=normalizeScan(raw,state.first,state.mode);
+ for(const r of scan.rows)state.first[r.family+':'+r.mint]??=r.firstSeen;
+ state.scans[scan.family]=scan;state.family=scan.family;
+}
+async function scan(){
+ cancel();state.error='';state.loading=true;render();
+ const ticket=epoch,ctrl=controller=new AbortController();
+ try{
+  const r=state.mode==='synthetic'?demoScan():await client.get(state.family==='radar-pilot-1'?'radar':'discover',null,ctrl.signal);
+  if(ticket!==epoch)return;putScan(r);
+ }catch(e){if(ticket===epoch)state.error=e.message;}
+ finally{if(ticket===epoch){state.loading=false;render();}}
+}
+function remember(r){list().inspect({mint:r.mint,name:r.name,symbol:r.symbol,at:r.observedAt||now()});}
+async function inspect(mint,{refresh=false}={}){
+ if(!isMint(mint)){toast('Check the exact Solana mint.');return;}
+ if(state.page==='radar'){state.radarY=scrollY;state.priorPage='radar';}else if(!state.selected)state.priorPage='lookup';
+ const row=all().find(r=>r.mint===mint)||{mint,name:'Token lookup',symbol:short(mint),ageMs:null,marketCap:null,liquidity:null,change5m:null,pace:null,observedAt:null};
+ const old=cache.get(state.mode+':'+mint);
+ cancel();const ticket=epoch,ctrl=controller=new AbortController();
+ state.selected=row;state.page='lookup';state.detail={wallet:walletView(null,mint),fees:null,errors:{}};state.loading=true;
+ remember(row);render();scrollTo(0,0);root.querySelector('[data-back]')?.focus({preventScroll:true});
+ history.replaceState(null,'','#lookup='+mint);
+ if(state.mode==='synthetic'){
+  const raw=demoIntel(mint);
+  state.detail={wallet:walletView(raw,mint,old?.intel,DEMO_TIME),fees:feeView(demoFees(mint),mint,null,DEMO_TIME),market:{...row,fetched:DEMO_TIME},errors:{}};
+  cache.set('synthetic:'+mint,{intel:raw});state.loading=false;render();return;
+ }
+ const errors={},out={};state.detail.errors=errors;
+ async function read(route){
+  try{const value=await client.get(route,mint,ctrl.signal);if(ticket!==epoch)return;out[route]=value;
+   if(route==='intel')state.detail.wallet=walletView(value,mint,old?.intel,now());
+   else if(route==='lookup')state.detail.fees=feeView(value,mint,null,now());
+   else if(route==='market'){state.detail.market=value;state.selected={...state.selected,name:clean(value.name)||row.name,symbol:clean(value.symbol,32)||row.symbol};}
+   else state.detail.profile=value;
+  }catch(e){if(ticket===epoch)errors[route]=e.message;}
+  if(ticket===epoch){const y=scrollY;render();scrollTo(0,y);}
+ }
+ await Promise.all([read('market'),read('intel')]);
+ if(ticket!==epoch)return;
+ await Promise.all([read('lookup'),read('profile')]);
+ if(ticket!==epoch)return;
+ if(out.intel){cache.set('public:'+mint,{intel:out.intel});if(cache.size>30)cache.delete(cache.keys().next().value);}
+ state.loading=false;remember(state.selected);const y=scrollY;render();scrollTo(0,y);
+}
+async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied.');}catch{toast('Copy unavailable. The exact CA is in the evidence disclosure.');}}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.nav){go(b.dataset.nav);return;}
+ if(b.hasAttribute('data-scan'))return scan();
+ if(b.dataset.inspect||b.dataset.localInspect)return inspect(b.dataset.inspect||b.dataset.localInspect);
+ if(b.hasAttribute('data-back')){state.selected=null;state.detail=null;go(state.priorPage);return;}
+ if(b.hasAttribute('data-refresh-detail'))return inspect(state.selected.mint,{refresh:true});
+ if(b.dataset.copy)return copy(b.dataset.copy);
+ if(b.dataset.share){if(offline||state.mode==='synthetic')return toast('Offline/synthetic view: no shareable live lookup link.');return copy(location.origin+location.pathname+'#lookup='+b.dataset.share);}
+ if(b.dataset.watch){
+  const r=all().find(x=>x.mint===b.dataset.watch)||state.selected;
+  if(!r)return;try{list().toggle({...r,at:r.observedAt||now()});toast(list().state().watch.some(x=>x.mint===r.mint)?'Added to local watchlist.':'Removed from watchlist.');if(state.page==='radar'){const y=scrollY;render();scrollTo(0,y);}}catch(err){toast(err.message);}return;
+ }
+ if(b.hasAttribute('data-paste')){try{$('#mint-input').value=await navigator.clipboard.readText();$('#mint-input').focus();}catch{toast('Clipboard permission unavailable. Touch and hold the CA field to paste.');$('#mint-input').focus();}return;}
+ if(b.hasAttribute('data-clear-local')){list().clear();render();toast('Watchlist and recent CAs cleared.');return;}
+ if(b.hasAttribute('data-clear-report')){state.performance=null;render();return;}
+ if(b.hasAttribute('data-reset-filters')){state.filters={};state.sort='earliest';render();return;}
+ if(b.hasAttribute('data-demo')){
+  cancel();state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());render();scrollTo(0,0);return;
+ }
+ if(b.hasAttribute('data-demo-quiet')){if(state.mode!=='synthetic')return;putScan(demoScan(true));state.page='radar';render();return;}
+ if(b.hasAttribute('data-exit-demo')){cancel();state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.page='radar';render();return;}
+});
+root.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='lookup-form'){
+  const mint=parseMintInput($('#mint-input').value);state.lookup=$('#mint-input').value;
+  if(!mint){$('#lookup-error').textContent='Enter a complete Solana token CA or supported Pump.fun coin link.';$('#mint-input').setAttribute('aria-invalid','true');$('#mint-input').focus();return;}
+  document.activeElement?.blur();inspect(mint);
+ }
+ if(e.target.id==='filter-form'){
+  const values=Object.fromEntries(new FormData(e.target).entries());
+  try{selectRows(all(),values,values.sort);state.filters=values;state.sort=values.sort;render();}
+  catch(err){$('#filter-error').textContent=err.message;}
+ }
+});
+root.addEventListener('change',async e=>{
+ if(e.target.id==='scan-family')state.family=e.target.value;
+ if(e.target.id==='save-device'){local.enable(e.target.checked);toast(local.state().error||(e.target.checked?'Saved locally on this device.':'Session-only mode.'));return;}
+ if(e.target.id==='horizon'){state.horizon=e.target.value;render();$('#horizon')?.focus();return;}
+ if(e.target.id==='report-file'){
+  const file=e.target.files?.[0];if(!file)return;
+  if(state.mode==='synthetic'){$('#report-error').textContent='Exit synthetic examples before importing a real report.';return;}
+  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());state.performance=performanceImport(data);render();}
+  catch(err){$('#report-error').textContent=err.message;}
+ }
+});
+document.addEventListener('focusin',e=>{if(e.target.matches('input,select'))document.body.classList.add('typing');});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement?.matches('input,select'))document.body.classList.remove('typing');},0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else {if(state.page==='lookup'&&state.detail){if(state.detail.wallet&&state.detail.wallet.updatedAt&&!fresh(state.detail.wallet.updatedAt,now()))state.detail.wallet.status='STALE';}render();}});
+// Clocks may become stale while reading; no requests and no DOM replacement while typing.
+setInterval(()=>{if(!document.hidden&&!document.activeElement?.matches('input,select,summary,button,a')&&!state.loading)render();},30000);
+const fragment=location.hash.slice(1);
+if(fragment.startsWith('lookup=')){state.page='lookup';const mint=fragment.slice(7);state.lookup=isMint(mint)?mint:'';}
+else if(['radar','lookup','performance'].includes(fragment))state.page=fragment;
+render();
+
+return {};
+})();
+</script></body></html>
