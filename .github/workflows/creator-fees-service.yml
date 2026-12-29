@@ -1,0 +1,59 @@
+name: Creator fees B service OFFLINE
+on:
+  pull_request:
+    branches: [research/creator-fees-v0]
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  PRODUCTION_RPC_ENABLED: 'false'
+  CREATOR_FEES_SOURCE_ENABLED: 'false'
+jobs:
+  isolated-service-security-and-package:
+    if: github.head_ref == 'service/creator-fees-private-beta' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Isolated pinned service dependencies; no lifecycle scripts
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix experiments/creator-fees/service --ignore-scripts --no-audit --no-fund
+          ln -s service/node_modules experiments/creator-fees/node_modules
+      - name: Source-OFF standalone Node package
+        run: npm run build --prefix experiments/creator-fees/service
+      - name: Original decoder tests plus new transport/security tests; external network blocked
+        run: |
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
+          node --test --test-reporter=tap experiments/creator-fees/tests/*.test.mjs experiments/creator-fees/live/*.test.mjs experiments/creator-fees/service/test/*.test.mjs
+      - name: Dependency advisory check (explicit high threshold; moderate findings remain reported)
+        run: npm audit --prefix experiments/creator-fees/service --omit=dev --audit-level=high
+      - name: Actual local synthetic HTTP timing, not live latency
+        run: NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs" npm run benchmark --prefix experiments/creator-fees/service
+  application-compatibility-source-off:
+    if: github.head_ref == 'service/creator-fees-private-beta' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Existing root regression portion that never executes SQL
+        run: NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs" bash tests/native-pilot/root-offline.sh
+      - run: npm run lint
+      - run: npx --no-install tsc --noEmit
+      - run: NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs" npm run build
+      - run: bash scripts/archive-tool.sh check ba60261a694d3b36499399ff1dc95683b09e5adf

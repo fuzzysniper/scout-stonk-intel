@@ -1,0 +1,32 @@
+{
+  "kind": "SYNTHETIC_LOCAL_ONLY",
+  "node": "v24.22.3",
+  "genuineLookupSamples": 0,
+  "actualProviderCalls": 0,
+  "syntheticProviderReads": 350,
+  "cold": {
+    "n": 50,
+    "minMs": 6.000543000000107,
+    "medianMs": 12.703237999999942,
+    "p95Ms": 38.631394,
+    "maxMs": 59.05984699999999
+  },
+  "warm": {
+    "n": 50,
+    "minMs": 0.04188099999987571,
+    "medianMs": 0.05067500000018299,
+    "p95Ms": 0.9731030000000374,
+    "maxMs": 1.328895999999986
+  },
+  "loopbackHttp": {
+    "n": 20,
+    "minMs": 11.065454999999929,
+    "medianMs": 19.308520000000044,
+    "p95Ms": 26.301173999999946,
+    "maxMs": 56.1215729999999
+  },
+  "limitations": [
+    "No WAN, Vercel cold start, real authentication, real rate service or provider latency included",
+    "Not a hosted capacity/load test"
+  ]
+}
