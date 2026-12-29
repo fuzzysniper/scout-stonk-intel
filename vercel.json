@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
+      "research/second-wave-b-v1": false,
       "service/radar-observation-v2": false,
       "research/radar-discovery-and-tracking": false,
       "research/scout-radar-pilot": false,
