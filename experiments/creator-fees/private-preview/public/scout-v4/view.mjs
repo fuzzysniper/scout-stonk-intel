@@ -10,7 +10,7 @@ const fact=(label,value,cls='')=>'<div class="fact '+cls+'"><dt>'+esc(label)+'</
 const notice=(text,cls='unknown')=>'<p class="'+cls+'">'+esc(text)+'</p>';
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
 function identity(r,synthetic,heading=false){
- return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
+ return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&typeof r.logo==='string'&&/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/[\w-]{1,128}(?:\?width=128&height=128&quality=90&format=auto)?$/.test(r.logo)?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
 }
 export function card(r,now,watch,synthetic){
  const risks=warnings(r,now);

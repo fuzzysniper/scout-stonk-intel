@@ -53,7 +53,7 @@ export function projectWave(packet,mint,now,{synthetic=false}={}){
   const stale=!fresh(s.asOf,now)||!current(e.stateEvidenceIds),eligible=links(e.stateEvidenceIds)&&!!s.pool&&!!s.quoteMint;
   const texts=(x,max=6)=>Array.isArray(x)?x.slice(0,max).map(t=>clean(t,220)).filter(Boolean):[];
   const state=eligible&&!stale?e.state:'INSUFFICIENT EVIDENCE';
-  return {...out,state,lastState:eligible?e.state:null,asOf:s.asOf,status:!eligible?'UNKNOWN':stale?'STALE':'OBSERVED',
+  return {...out,state,lastState:eligible?e.state:null,asOf:s.asOf,status:!eligible?'UNKNOWN':stale?'STALE':e.stateEvidenceIds.some(id=>refs.get(id)?.kind==='provider')?'REPORTED':'OBSERVED',
    summary:state==='INSUFFICIENT EVIDENCE'?(stale&&eligible?'Last observation is stale. Current direction is unknown.':'Not enough linked evidence to establish a wave.'):clean(e.summary,220)||'Read the linked observations; no cause is inferred.',
    findings,risks:texts(e.risks),unknowns:[...texts(e.unknowns),'Addresses do not establish independent people or common control.'],
    invalidation:texts(e.invalidation),evidence:receipts,coverage:s.coverage,pool:s.pool,quoteMint:s.quoteMint};

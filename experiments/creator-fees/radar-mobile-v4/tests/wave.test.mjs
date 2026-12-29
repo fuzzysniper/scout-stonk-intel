@@ -27,7 +27,7 @@ test('synthetic packets never become public results; unbacked public claims rema
 });
 test('provider-only findings are reported, never upgraded to observed independently',()=>{
  const p=demoWave(mint);p.evaluation.findings[0].status='OBSERVED';
- assert.equal(project(p).findings[0].status,'REPORTED');
+ assert.equal(project(p).findings[0].status,'REPORTED');assert.equal(project(p).status,'REPORTED');
 });
 test('invalid numeric dimensions and unresolved references are withheld',()=>{
  const p=demoWave(mint);p.evaluation.findings[0].value=-150;p.evaluation.findings[1].value=.5;p.evaluation.findings[2].evidenceIds=['absent'];

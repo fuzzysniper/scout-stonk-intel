@@ -3,7 +3,7 @@ on:
   push:
     branches: [research/scout-radar-v4-mobile]
   pull_request:
-    branches: [research/scout-radar-mobile-v4]
+    branches: [research/scout-radar-mobile-v3]
     paths:
       - 'experiments/creator-fees/private-preview/public/scout-v4/**'
       - 'experiments/creator-fees/radar-mobile-v4/**'

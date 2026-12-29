@@ -364,7 +364,7 @@ const fact=(label,value,cls='')=>'<div class="fact '+cls+'"><dt>'+esc(label)+'</
 const notice=(text,cls='unknown')=>'<p class="'+cls+'">'+esc(text)+'</p>';
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
 function identity(r,synthetic,heading=false){
- return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
+ return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&typeof r.logo==='string'&&/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/[\w-]{1,128}(?:\?width=128&height=128&quality=90&format=auto)?$/.test(r.logo)?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
 }
 function card(r,now,watch,synthetic){
  const risks=warnings(r,now);
@@ -571,7 +571,7 @@ function projectWave(packet,mint,now,{synthetic=false}={}){
   const stale=!fresh(s.asOf,now)||!current(e.stateEvidenceIds),eligible=links(e.stateEvidenceIds)&&!!s.pool&&!!s.quoteMint;
   const texts=(x,max=6)=>Array.isArray(x)?x.slice(0,max).map(t=>clean(t,220)).filter(Boolean):[];
   const state=eligible&&!stale?e.state:'INSUFFICIENT EVIDENCE';
-  return {...out,state,lastState:eligible?e.state:null,asOf:s.asOf,status:!eligible?'UNKNOWN':stale?'STALE':'OBSERVED',
+  return {...out,state,lastState:eligible?e.state:null,asOf:s.asOf,status:!eligible?'UNKNOWN':stale?'STALE':e.stateEvidenceIds.some(id=>refs.get(id)?.kind==='provider')?'REPORTED':'OBSERVED',
    summary:state==='INSUFFICIENT EVIDENCE'?(stale&&eligible?'Last observation is stale. Current direction is unknown.':'Not enough linked evidence to establish a wave.'):clean(e.summary,220)||'Read the linked observations; no cause is inferred.',
    findings,risks:texts(e.risks),unknowns:[...texts(e.unknowns),'Addresses do not establish independent people or common control.'],
    invalidation:texts(e.invalidation),evidence:receipts,coverage:s.coverage,pool:s.pool,quoteMint:s.quoteMint};
@@ -669,7 +669,7 @@ function waveCard(r,w,now,watched,synthetic){
  const live=w.asOf&&fresh(w.asOf,now),shown=live?w:{...w,findings:[]};
  const risks=[...w.risks,...warnings(r,now).filter(s=>/^(Thin|Price|Already)/.test(s))];
  return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Watching ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Watching':'Watch')+'</button></div>'+
- '<div class="state-line">'+tag(w,now)+'<small>'+esc(w.asOf?ago(w.asOf,now):'Wave not checked')+'</small></div>'+
+ '<div class="state-line">'+tag(w,now)+'<small>'+esc(w.asOf?(w.status==='REPORTED'?'Reported · ':'')+ago(w.asOf,now):'Wave not checked')+'</small></div>'+
  '<p class="reason">'+esc(live?w.summary:w.asOf?'Last wave observation is stale. Check again manually.':'Wave evidence unavailable; discovery alone does not establish a second wave.')+'</p>'+
  '<dl class="metrics wave-metrics">'+fact('MCAP',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs==null?'Unknown':Math.floor(r.ageMs/3600000)+'h')+
  fact('Observed drawdown',val(shown,'drawdown'))+fact('Repeat buyers',val(shown,'repeatAccumulators'))+fact('Sell volume Δ',val(shown,'sellPressureChange'))+'</dl>'+

@@ -74,7 +74,7 @@ test('SYNTHETIC wire: arbitrary low-cap mint, manual persistent checkpoints and 
   const u=new URL(route.request().url()),m=u.searchParams.get('mint'),name=u.pathname.split('/').at(-1),at=DEMO_TIME+phase*60000;
   let data;
   if(name==='wave'){data=demoWave(m,phase?'ACCUMULATING':'RESET',at);data.mode='public';delete data.snapshot.evidence[0].sourceType;data.snapshot.evidence[0].source='SYNTHETIC TEST WIRE';data.snapshot.evidence[0].sha256='a'.repeat(64);}
-  else if(name==='market')data={mint:m,pair:other,marketCap:phase?2400:2000,liquidity:1200,fetched:at,name:'SYNTHETIC LOW CAP',symbol:'TEST',volume5m:35,change5m:null};
+  else if(name==='market')data={mint:m,pair:other,marketCap:phase?2400:2000,liquidity:1200,fetched:at,name:'SYNTHETIC LOW CAP',symbol:'TEST',logo:'https://example.invalid/untrusted-pixel',volume5m:35,change5m:null};
   else if(name==='intel')data={...demoIntel(m),fetched:at,updatedAt:new Date(at).toISOString()};
   else if(name==='lookup')data={...demoFees(m),fetched:new Date(at).toISOString()};
   else data={mint:m,createdAt:at-86400000};
