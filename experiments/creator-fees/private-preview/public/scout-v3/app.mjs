@@ -14,7 +14,7 @@ let storage=null;try{storage=localStorage;}catch{}
 const local=createLocal(storage),demoLocal=createLocal();
 const state={page:'radar',family:'radar-pilot-1',filters:{},sort:'earliest',scans:{},first:{},selected:null,detail:null,radarY:0,priorPage:'radar',
  mode:'public',loading:false,error:'',performance:null,horizon:'5m',lookup:'',watchOnly:false};
-const cache=new Map();
+const cache=new Map(),disclosures={};
 let controller=null,epoch=0,toastTimer;
 const now=()=>state.mode==='synthetic'?DEMO_TIME:Date.now();
 const list=()=>state.mode==='synthetic'?demoLocal:local;
@@ -64,12 +64,15 @@ function render(){
  const active=document.activeElement,owned=root.contains(active);
  const focus=owned?{id:active.id,tag:active.tagName,text:active.tagName==='SUMMARY'?active.textContent:null,data:Object.entries(active.dataset||{})}:null;
  const opened=[...root.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent);
+ if(root.dataset.page)disclosures[root.dataset.page]=opened;
+ const reopen=root.dataset.page===state.page?opened:(disclosures[state.page]||[]);
  if(state.detail?.wallet?.updatedAt&&!fresh(state.detail.wallet.updatedAt,now())){
   state.detail.wallet.status='STALE';for(const x of state.detail.wallet.facts||[])if(x.value!==null)x.status='STALE';
  }
  if(state.detail?.fees&&!fresh(state.detail.fees.fetched,now()))state.detail.fees.state='STALE';
  header();if(state.page==='radar')renderRadar();else if(state.page==='lookup')renderLookup();else renderPerformance();
- for(const d of root.querySelectorAll('details'))if(opened.includes(d.querySelector('summary')?.textContent))d.open=true;
+ root.dataset.page=state.page;
+ for(const d of root.querySelectorAll('details'))if(reopen.includes(d.querySelector('summary')?.textContent))d.open=true;
  if(focus){
   const next=[...root.querySelectorAll('button,input,select,summary,a')].find(n=>
    focus.id?n.id===focus.id:focus.tag===n.tagName&&(focus.text?n.textContent===focus.text:focus.data.length&&focus.data.every(([k,v])=>n.dataset[k]===v)));
@@ -150,7 +153,7 @@ document.addEventListener('click',async e=>{
   cancel();state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());render();scrollTo(0,0);return;
  }
  if(b.hasAttribute('data-demo-quiet')){if(state.mode!=='synthetic')return;putScan(demoScan(true));state.page='radar';render();return;}
- if(b.hasAttribute('data-exit-demo')){cancel();state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.page='radar';render();return;}
+ if(b.hasAttribute('data-exit-demo')){cancel();state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.filters={};state.sort='earliest';state.family='radar-pilot-1';state.page='radar';render();return;}
 });
 root.addEventListener('submit',e=>{
  e.preventDefault();

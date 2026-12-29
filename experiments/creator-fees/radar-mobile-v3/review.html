@@ -5,6 +5,8 @@
 .candidate .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.candidate .fact dd{font-size:1rem}.scan-controls{margin:8px 0}.scan-controls select{font-size:.8125rem;min-height:44px}.page-title h1{line-height:1.15}.page-title{margin-top:12px}.coverage{margin-top:16px}@media(max-width:350px){.candidate .fact dd{font-size:.875rem}.candidate .fact dt{font-size:.625rem}}
 
 .bottom-nav button{min-width:0;overflow-wrap:anywhere}.page-title{flex-wrap:wrap}input,select{min-width:0}
+
+.token-id h1{font-size:1.5rem;letter-spacing:-.035em;margin:0;line-height:1.2;overflow-wrap:anywhere}
 </style></head><body><a class="skip-link" href="#screen">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · Not live data</div><header class="masthead"><div class="wordmark">UNFARMD <span>/ SCOUT</span></div><small id="mode-label">Manual reads only</small></header><main id="screen" tabindex="-1"></main><aside class="offline-tools"><details><summary>Review examples · offline only</summary><p class="muted">No observations are invented in the normal research view.</p><button data-demo>Open synthetic examples</button><button class="ghost" data-demo-quiet>Quiet synthetic scan</button><button class="ghost" data-exit-demo>Exit examples</button></details></aside><nav class="bottom-nav" aria-label="Primary"><button data-nav="radar" aria-current="page">RADAR</button><button data-nav="lookup">LOOKUP</button><button data-nav="performance">PERFORMANCE</button></nav><div class="toast" id="toast" role="status" aria-live="polite"></div><script>globalThis.SCOUT_OFFLINE=true;
 const scoutModules={};
 scoutModules["model.mjs"]=(()=>{
@@ -306,14 +308,14 @@ function ago(t,now){if(!Number.isFinite(t)||t>now)return 'Time unknown';const m=
 const fact=(label,value,cls='')=>'<div class="fact '+cls+'"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
 const notice=(text,cls='unknown')=>'<p class="'+cls+'">'+esc(text)+'</p>';
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
-function identity(r,synthetic){
- return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(r.name)+'</small></div></div>';
+function identity(r,synthetic,heading=false){
+ return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
 }
 function card(r,now,watch,synthetic){
  const risks=warnings(r,now);
  return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="icon ghost watch" data-watch="'+esc(r.mint)+'" aria-pressed="'+watch+'" aria-label="'+(watch?'Unwatch ':'Watch ')+esc(r.symbol)+'">'+(watch?'Watching':'Watch')+'</button></div>'+
  '<p class="reason">'+esc(reason(r))+'</p><dl class="metrics">'+fact('Market cap',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs===null?'Unknown':r.ageMs<3600000?Math.floor(r.ageMs/60000)+'m':Math.floor(r.ageMs/3600000)+'h')+fact('5m price',pct(r.change5m),r.change5m<0?'negative':'')+'</dl>'+
- notice(risks[0],risks[0].includes('unknown')?'unknown':'warning')+
+ notice(risks[0],/^(Thin|Price|Already)/.test(risks[0])?'warning':'unknown')+
  '<div class="card-foot"><small>'+esc(r.mode)+' · first seen '+esc(ago(r.firstSeen,now))+'<br>In this browser session / family</small><button data-inspect="'+esc(r.mint)+'" class="inspect">Inspect <span aria-hidden="true">→</span></button></div>'+
  '<details><summary>Measurements &amp; source</summary><dl class="metrics">'+fact('5m volume',usd(r.volume5m))+fact('Rolling pace',r.pace===null?'Unknown':r.pace.toFixed(2)+'×')+fact('Reported traders',r.traders??'Unknown')+fact('Venue / platform',r.venue+' / unknown')+'</dl><p class="muted">Rolling 5m vs preceding 55m average; not a completed UTC hour. Venue does not establish launch platform.</p><code>'+esc(r.mint)+'</code><button class="ghost" data-copy="'+esc(r.mint)+'">Copy CA</button><p>'+esc(time(r.observedAt))+'</p>'+(!synthetic?link('https://dexscreener.com/solana/'+r.pair,'Selected pair evidence'):'<p>SYNTHETIC — no real transaction or market link</p>')+'</details></article>';
 }
@@ -329,7 +331,7 @@ function references(refs){
 function detail(r,{wallet,fees,market,profile,errors={},loading=false,now,synthetic=false,previousSeen=false}){
  const mint=r.mint;const moving=market?{...r,...market}:r;
  const result='<div class="detail-top"><button data-back class="ghost">← Back</button><button data-copy="'+esc(mint)+'" class="ghost">Copy CA</button></div>'+
- identity({...r,name:market?.name||r.name,symbol:market?.symbol||r.symbol,logo:market?.logo||r.logo},synthetic)+
+ identity({...r,name:market?.name||r.name,symbol:market?.symbol||r.symbol,logo:market?.logo||r.logo},synthetic,true)+
  '<p class="muted">'+(synthetic?'DEMO / SYNTHETIC':loading?'Reading evidence…':'Manual snapshot; no background monitoring')+'</p>'+
  '<div class="detail-actions"><button data-refresh-detail '+(loading?'disabled':'')+'>Refresh evidence</button><button class="ghost" data-watch="'+esc(mint)+'">Watch / unwatch</button><button class="ghost" data-share="'+esc(mint)+'">Copy lookup link</button></div>'+
  Object.entries(errors).map(([k,v])=>notice(k+': '+v,'warning')).join('')+
@@ -473,7 +475,7 @@ let storage=null;try{storage=localStorage;}catch{}
 const local=createLocal(storage),demoLocal=createLocal();
 const state={page:'radar',family:'radar-pilot-1',filters:{},sort:'earliest',scans:{},first:{},selected:null,detail:null,radarY:0,priorPage:'radar',
  mode:'public',loading:false,error:'',performance:null,horizon:'5m',lookup:'',watchOnly:false};
-const cache=new Map();
+const cache=new Map(),disclosures={};
 let controller=null,epoch=0,toastTimer;
 const now=()=>state.mode==='synthetic'?DEMO_TIME:Date.now();
 const list=()=>state.mode==='synthetic'?demoLocal:local;
@@ -523,12 +525,15 @@ function render(){
  const active=document.activeElement,owned=root.contains(active);
  const focus=owned?{id:active.id,tag:active.tagName,text:active.tagName==='SUMMARY'?active.textContent:null,data:Object.entries(active.dataset||{})}:null;
  const opened=[...root.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent);
+ if(root.dataset.page)disclosures[root.dataset.page]=opened;
+ const reopen=root.dataset.page===state.page?opened:(disclosures[state.page]||[]);
  if(state.detail?.wallet?.updatedAt&&!fresh(state.detail.wallet.updatedAt,now())){
   state.detail.wallet.status='STALE';for(const x of state.detail.wallet.facts||[])if(x.value!==null)x.status='STALE';
  }
  if(state.detail?.fees&&!fresh(state.detail.fees.fetched,now()))state.detail.fees.state='STALE';
  header();if(state.page==='radar')renderRadar();else if(state.page==='lookup')renderLookup();else renderPerformance();
- for(const d of root.querySelectorAll('details'))if(opened.includes(d.querySelector('summary')?.textContent))d.open=true;
+ root.dataset.page=state.page;
+ for(const d of root.querySelectorAll('details'))if(reopen.includes(d.querySelector('summary')?.textContent))d.open=true;
  if(focus){
   const next=[...root.querySelectorAll('button,input,select,summary,a')].find(n=>
    focus.id?n.id===focus.id:focus.tag===n.tagName&&(focus.text?n.textContent===focus.text:focus.data.length&&focus.data.every(([k,v])=>n.dataset[k]===v)));
@@ -609,7 +614,7 @@ document.addEventListener('click',async e=>{
   cancel();state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());render();scrollTo(0,0);return;
  }
  if(b.hasAttribute('data-demo-quiet')){if(state.mode!=='synthetic')return;putScan(demoScan(true));state.page='radar';render();return;}
- if(b.hasAttribute('data-exit-demo')){cancel();state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.page='radar';render();return;}
+ if(b.hasAttribute('data-exit-demo')){cancel();state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.filters={};state.sort='earliest';state.family='radar-pilot-1';state.page='radar';render();return;}
 });
 root.addEventListener('submit',e=>{
  e.preventDefault();

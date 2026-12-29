@@ -9,14 +9,14 @@ export function ago(t,now){if(!Number.isFinite(t)||t>now)return 'Time unknown';c
 const fact=(label,value,cls='')=>'<div class="fact '+cls+'"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
 const notice=(text,cls='unknown')=>'<p class="'+cls+'">'+esc(text)+'</p>';
 const link=(url,label)=>'<a target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="'+esc(url)+'">'+esc(label)+' ↗</a>';
-function identity(r,synthetic){
- return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(r.name)+'</small></div></div>';
+function identity(r,synthetic,heading=false){
+ return '<div class="token-id"><span class="avatar" aria-hidden="true">'+(!synthetic&&r.logo?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1)))+'</span><div><'+(heading?'h1':'strong')+'>'+esc(r.symbol)+'</'+(heading?'h1':'strong')+'><small>'+esc(r.name)+'</small></div></div>';
 }
 export function card(r,now,watch,synthetic){
  const risks=warnings(r,now);
  return '<article class="candidate" data-mint="'+esc(r.mint)+'"><div class="card-top">'+identity(r,synthetic)+'<button class="icon ghost watch" data-watch="'+esc(r.mint)+'" aria-pressed="'+watch+'" aria-label="'+(watch?'Unwatch ':'Watch ')+esc(r.symbol)+'">'+(watch?'Watching':'Watch')+'</button></div>'+
  '<p class="reason">'+esc(reason(r))+'</p><dl class="metrics">'+fact('Market cap',usd(r.marketCap))+fact('Liquidity',usd(r.liquidity))+fact('Token age',r.ageMs===null?'Unknown':r.ageMs<3600000?Math.floor(r.ageMs/60000)+'m':Math.floor(r.ageMs/3600000)+'h')+fact('5m price',pct(r.change5m),r.change5m<0?'negative':'')+'</dl>'+
- notice(risks[0],risks[0].includes('unknown')?'unknown':'warning')+
+ notice(risks[0],/^(Thin|Price|Already)/.test(risks[0])?'warning':'unknown')+
  '<div class="card-foot"><small>'+esc(r.mode)+' · first seen '+esc(ago(r.firstSeen,now))+'<br>In this browser session / family</small><button data-inspect="'+esc(r.mint)+'" class="inspect">Inspect <span aria-hidden="true">→</span></button></div>'+
  '<details><summary>Measurements &amp; source</summary><dl class="metrics">'+fact('5m volume',usd(r.volume5m))+fact('Rolling pace',r.pace===null?'Unknown':r.pace.toFixed(2)+'×')+fact('Reported traders',r.traders??'Unknown')+fact('Venue / platform',r.venue+' / unknown')+'</dl><p class="muted">Rolling 5m vs preceding 55m average; not a completed UTC hour. Venue does not establish launch platform.</p><code>'+esc(r.mint)+'</code><button class="ghost" data-copy="'+esc(r.mint)+'">Copy CA</button><p>'+esc(time(r.observedAt))+'</p>'+(!synthetic?link('https://dexscreener.com/solana/'+r.pair,'Selected pair evidence'):'<p>SYNTHETIC — no real transaction or market link</p>')+'</details></article>';
 }
@@ -32,7 +32,7 @@ function references(refs){
 export function detail(r,{wallet,fees,market,profile,errors={},loading=false,now,synthetic=false,previousSeen=false}){
  const mint=r.mint;const moving=market?{...r,...market}:r;
  const result='<div class="detail-top"><button data-back class="ghost">← Back</button><button data-copy="'+esc(mint)+'" class="ghost">Copy CA</button></div>'+
- identity({...r,name:market?.name||r.name,symbol:market?.symbol||r.symbol,logo:market?.logo||r.logo},synthetic)+
+ identity({...r,name:market?.name||r.name,symbol:market?.symbol||r.symbol,logo:market?.logo||r.logo},synthetic,true)+
  '<p class="muted">'+(synthetic?'DEMO / SYNTHETIC':loading?'Reading evidence…':'Manual snapshot; no background monitoring')+'</p>'+
  '<div class="detail-actions"><button data-refresh-detail '+(loading?'disabled':'')+'>Refresh evidence</button><button class="ghost" data-watch="'+esc(mint)+'">Watch / unwatch</button><button class="ghost" data-share="'+esc(mint)+'">Copy lookup link</button></div>'+
  Object.entries(errors).map(([k,v])=>notice(k+': '+v,'warning')).join('')+

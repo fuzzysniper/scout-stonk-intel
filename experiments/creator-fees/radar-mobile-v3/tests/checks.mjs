@@ -44,7 +44,7 @@ export async function checks(m){
  test('late quotes cannot masquerade as horizon',()=>{const d=copy(browser);d.log[0].checkpoints['5m'].observedAt=t+500000;throws(()=>m.adaptBrowserLog(d));});
  test('stored return mismatch rejected',()=>{const d=copy(browser);d.log[0].checkpoints['5m'].returnPct=20;throws(()=>m.adaptBrowserLog(d));});
  test('cohort family mixing rejected',()=>{const d=copy(browser);d.log[0].version='radar-discovery-2';throws(()=>m.adaptBrowserLog(d));});
- test('synthetic card has no genuine market link or image',()=>{const html=m.card(row,t,false,true);yes(!html.includes('href="https://'));yes(!html.includes('<img'));});
+ test('synthetic card keeps material risk red without genuine market links',()=>{const html=m.card(row,t,false,true);yes(!html.includes('href="https://'));yes(!html.includes('<img'));yes(html.includes('class="warning"'));});
  test('untrusted name escaped',()=>yes(!m.card({...row,name:'<script>run()</script>'},t,false,true).includes('<script>')));
  test('detail has all four questions',()=>{const h=m.detail(row,{wallet:m.walletView(m.demoIntel(),mint,null,t),fees:m.feeView(m.demoFees(),mint,null,t),now:t,synthetic:true});for(const x of ['Why is this moving?','Who is buying?','Who is benefiting?','What could go wrong?'])yes(h.includes(x));});
  test('performance never turns empty into zero returns',()=>yes(m.performance(null).includes('returns are unknown')));

@@ -5,3 +5,5 @@
 .candidate .metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.candidate .fact dd{font-size:1rem}.scan-controls{margin:8px 0}.scan-controls select{font-size:.8125rem;min-height:44px}.page-title h1{line-height:1.15}.page-title{margin-top:12px}.coverage{margin-top:16px}@media(max-width:350px){.candidate .fact dd{font-size:.875rem}.candidate .fact dt{font-size:.625rem}}
 
 .bottom-nav button{min-width:0;overflow-wrap:anywhere}.page-title{flex-wrap:wrap}input,select{min-width:0}
+
+.token-id h1{font-size:1.5rem;letter-spacing:-.035em;margin:0;line-height:1.2;overflow-wrap:anywhere}
