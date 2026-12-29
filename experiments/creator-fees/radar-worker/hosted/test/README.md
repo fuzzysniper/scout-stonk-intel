@@ -1,0 +1,5 @@
+All fixtures are synthetic. No public URLs are fetched by tests. Unit tests inject an in-memory protocol double (not a production durability claim). Real PostgreSQL tests use a brand-new PG18.6 cluster in an OS network namespace with no routes except loopback and an empty/sanitized environment. Installer is non-superuser CREATEROLE database owner. Runtime tests use native TLS and actual SCRAM-PLUS. No hosted DSN accepted by this harness. Historical test permissions and original test files remain unchanged.
+
+`npm ci --ignore-scripts`; `node --test experiments/creator-fees/radar-worker/hosted/test/{unit,build,tls}.test.mjs`; existing `radar-worker/journal.test.mjs`.
+
+Actual DB suite (Linux CI only where sudo/unshare available): existing pinned `tests/v4-neon-durability/build-pg18.sh`, then `bash experiments/creator-fees/radar-worker/hosted/test/pg18.sh`. The new workflow runs both jobs on the PR's exact HEAD, not GitHub's merge ref. No dispatch, environment secrets, deployments, artifact publication or Actions schedules.

@@ -1,0 +1,21 @@
+-- UNAPPLIED template. Owner independently approves exact final deployment + canonical manifest.
+-- Execute only after schema review, installation, role/TLS verification and protection verification.
+-- Replace every placeholder with reviewed nonsecret values; never use a runtime login.
+BEGIN;
+SET LOCAL synchronous_commit=on;
+SET LOCAL lock_timeout='2s';
+SET LOCAL statement_timeout='5s';
+DO $approval$
+DECLARE m jsonb:='REPLACE_WITH_CANONICAL_MANIFEST_JSON'; b text:='REPLACE_WITH_64_HEX_MANIFEST_HASH'; n bigint:=(extract(epoch FROM clock_timestamp())*1000)::bigint; changed int;
+BEGIN
+ IF current_database()<>'scout_radar' OR m->>'schema'<>'scout-radar-observation/2' OR b !~ '^[a-f0-9]{64}$'
+ OR n<(m->>'startsAt')::bigint OR n>=(m->>'endsAt')::bigint OR (m->>'endsAt')::bigint-(m->>'startsAt')::bigint>604800000 THEN RAISE EXCEPTION 'approval mismatch';END IF;
+ -- Hash must also be independently recomputed with contract.mjs canonical(), not jsonb::text.
+ UPDATE scout_radar_v2.control SET enabled=true,binding=b,policy=m,
+ approved_deployment='REPLACE_WITH_VERIFIED_dpl_ID',approved_origin='REPLACE_WITH_VERIFIED_UNIQUE_HTTPS_HOST'
+ WHERE id AND NOT enabled AND NOT stopped AND binding IS NULL AND spent=0 AND enrolled=0 AND fence=0 AND last_tick IS NULL;
+ GET DIAGNOSTICS changed=ROW_COUNT;IF changed<>1 THEN RAISE EXCEPTION 'prior state / authorization mismatch; no reset';END IF;
+END $approval$;
+COMMIT;
+-- STOP/rollback: runtime STOP-only endpoint or separately approved owner call
+-- SELECT scout_radar_v2.stop(); Never UPDATE stopped=false; never clear history.

@@ -1,0 +1,63 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {randomUUID} from 'node:crypto';
+import {fixture} from './pg-fixture.mjs';import {policy,runtime,scan,M,P} from './fixtures.mjs';import {hash} from '../contract.mjs';
+import {storeFromClient,attest} from '../postgres.mjs';import {StrictRadarClient,strictBindingEstablished} from '../native-tls.mjs';import {transport} from '../source.mjs';
+test('real isolated PG18 installation / TLS PLUS / durable worker state',async t=>{
+ const f=await fixture(),p=policy(),binding=hash(p);let lease;
+ const store=role=>storeFromClient({policy:p,role,runtime,open:()=>f.open('scout_radar_'+role+'_login','scout_radar',true),verify:async c=>{assert.equal(strictBindingEstablished(c),true);await attest(c,role,p,false);const q=await c.query("SELECT current_setting('fsync')='on' AND current_setting('synchronous_commit')='on' ok");assert.equal(q.rows[0].ok,true)}});
+ const writer=store('writer'),reader=store('reader'),stopper=store('stopper');
+ const ctl=async()=> (await f.query('SELECT * FROM scout_radar_v2.control')).rows[0];
+ try{
+  await t.test('NOLOGIN roles, non-superuser installer and pristine disabled state; no reinstall/reset',async()=>{
+   const roles=(await f.query("SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole FROM pg_roles WHERE rolname LIKE 'scout_radar_%' AND rolname NOT LIKE '%_login' ORDER BY rolname")).rows;assert.equal(roles.length,4);assert(roles.every(r=>!r.rolcanlogin&&!r.rolsuper&&!r.rolcreatedb&&!r.rolcreaterole));
+   assert.equal((await ctl()).enabled,false);assert.equal((await writer.step('claim',{})).status,'inactive');
+   const i=await f.open('radar_installer');await assert.rejects(i.query(fs.readFileSync(new URL('../schema.sql',import.meta.url),'utf8')),/already installed/);await i.query('ROLLBACK');await i.end();
+  });
+  await t.test('actual mandatory TLS PLUS, least privilege roles and fingerprint attestation',async()=>{
+   for(const role of ['writer','reader','stopper']){const c=await f.open('scout_radar_'+role+'_login','scout_radar',true);assert(strictBindingEstablished(c));await attest(c,role,p,false);await assert.rejects(c.query('SELECT * FROM scout_radar_v2.control'),/permission/);await assert.rejects(c.query('CREATE TEMP TABLE leak(x int)'),/permission/);await assert.rejects(c.query('SET ROLE scout_radar_owner'),/permission/);await c.end()}
+   const read=await f.open('scout_radar_reader_login','scout_radar',true);await assert.rejects(read.query("SELECT scout_radar_v2.step('claim',$1,'{}')",[binding]),/permission/);await assert.rejects(read.query('SELECT scout_radar_v2.stop()'),/permission/);await read.end();
+   const bad=new StrictRadarClient({...f.config('scout_radar_writer_login'),ssl:{...f.config('scout_radar_writer_login').ssl,ca:'SYNTHETIC INVALID CA'}});await assert.rejects(bad.connect());await bad.end().catch(()=>{});
+   assert.throws(()=>new StrictRadarClient({...f.config('scout_radar_writer_login'),enableChannelBinding:false}));
+  });
+  // Test-only database owner approval in the fresh isolated cluster. No runtime bootstrap method exists.
+  await f.query('UPDATE scout_radar_v2.control SET enabled=true,binding=$1,policy=$2,approved_deployment=$3,approved_origin=$4',[binding,p,runtime.deployment,runtime.origin]);
+  await t.test('wrong deployment, null slot and function drift fail closed',async()=>{
+   const c=await f.open('scout_radar_writer_login','scout_radar',true);assert.equal((await c.query("SELECT scout_radar_v2.step('claim',$1,$2) result",[binding,{...runtime,deployment:'wrong'}])).rows[0].result.status,'identity_denied');await assert.rejects(writer.step('claim',{worker:randomUUID()}));await c.end();
+   const c2=await f.open('scout_radar_writer_login','scout_radar',true);await f.query('ALTER FUNCTION scout_radar_v2.read_view() SET search_path=public');await assert.rejects(attest(c2,'writer',p,false));await f.query('ALTER FUNCTION scout_radar_v2.read_view() SET search_path=pg_catalog');await c2.end();
+  });
+  await t.test('eight concurrent claims, one fenced owner, duplicate tick cannot run twice',async()=>{
+   const slot=Math.floor(Date.now()/60000)*60000;const results=await Promise.all(Array.from({length:8},async()=>{const worker=randomUUID();return {worker,result:await writer.step('claim',{slot,worker})}}));
+   assert.equal(results.filter(x=>x.result.status==='claimed').length,1);const winner=results.find(x=>x.result.status==='claimed');lease={slot,worker:winner.worker,fence:winner.result.fence,leaseUntil:winner.result.leaseUntil};assert(results.filter(x=>x!==winner).every(x=>x.result.status==='duplicate'));
+  });
+  await t.test('concurrent duplicate reservations debit exactly once; lost acknowledgement never authorizes fetch',async()=>{
+   const id=hash('one');const result=await Promise.all(Array.from({length:8},()=>writer.step('reserve',{...lease,id,provider:'dexscreener'})));assert.equal(result.filter(x=>x.status==='reserved').length,1);assert.equal(Number((await ctl()).spent),1);
+   let calls=0;const broken={step:async(op,input)=>{await writer.step(op,input);throw Error('SYNTHETIC_LOST_ACK')}};
+   await assert.rejects(transport({store:broken,lease,fetchImpl:async()=>{calls++;throw Error()},signal:new AbortController().signal}).read('profiles'));assert.equal(calls,0);assert.equal(Number((await ctl()).spent),2);assert.equal(Number((await reader.view()).requests.uncertain),2);
+  });
+  await t.test('transaction rollback leaves no half scan; immutable first events and nine tasks',async()=>{
+   const s=scan(Date.now()),invalid=structuredClone(s);invalid.entries[1].mint='invalid';await assert.rejects(writer.step('scan',{...lease,scan:invalid,sha:hash(invalid)}));assert.equal((await reader.view()).entries.length,0);
+   const saved=await writer.step('scan',{...lease,scan:s,sha:hash(s)});assert.equal(saved.enrolled,2);assert.equal((await writer.step('scan',{...lease,scan:s,sha:hash(s)})).status,'duplicate');await assert.rejects(writer.step('scan',{...lease,scan:s,sha:hash('different')}));
+   assert.equal(Number((await f.query('SELECT count(*) n FROM scout_radar_v2.tasks')).rows[0].n),18);
+   await assert.rejects(f.query("UPDATE scout_radar_v2.entries SET payload='{}'"),/immutable/);
+  });
+  await t.test('exact mint/pair/window; observed zero liquidity, missed horizon cannot be favorably replaced',async()=>{
+   const entries=(await reader.view()).entries,entry=entries.find(e=>e.role==='signal'),at=Date.now();
+   await f.query("UPDATE scout_radar_v2.tasks SET due=$1 WHERE entry=$2 AND h='5m'",[at-100,entry.id]);await f.query("UPDATE scout_radar_v2.tasks SET due=$1 WHERE entry=$2 AND h='15m'",[at-180001,entry.id]);
+   await writer.step('observe',{...lease,quotes:[{mint:M,pair:P,priceUsd:5,liquidity:0,observedAt:at,sourceAt:null}],coverage:{requested:1}});
+   let v=await reader.view();assert.equal(v.outcomes.find(o=>o.h==='5m').payload.liquidity,0);assert.equal(v.outcomes.find(o=>o.h==='15m').state,'missing');
+   await writer.step('observe',{...lease,quotes:[{mint:M,pair:P,priceUsd:500,observedAt:Date.now()}],coverage:{requested:1}});v=await reader.view();assert.equal(v.outcomes.find(o=>o.h==='5m').payload.priceUsd,5);assert.equal(v.outcomes.find(o=>o.h==='15m').state,'missing');
+  });
+  await t.test('durable 429 backoff and immutable receipt, no refund',async()=>{
+   const id=hash('rate');await writer.step('reserve',{...lease,id,provider:'gecko'});await writer.step('receipt',{...lease,id,receipt:{state:'failed',reason:'rate_limited',retryAfterMs:60000}});assert.equal((await writer.step('receipt',{...lease,id,receipt:{state:'received'}})).status,'receipt_conflict');assert.equal((await writer.step('reserve',{...lease,id:hash('blocked'),provider:'gecko'})).status,'backoff');
+  });
+  await t.test('atomic shared lifetime budget, rollbacks never refund uncertain requests',async()=>{
+   const n=Number((await ctl()).spent);await f.query("UPDATE scout_radar_v2.control SET policy=jsonb_set(policy,'{totalRequests}',to_jsonb($1::bigint))",[n+2]);const r=await Promise.all(Array.from({length:6},(_,i)=>writer.step('reserve',{...lease,id:hash('cap'+i),provider:'dexscreener'})));assert.equal(r.filter(x=>x.status==='reserved').length,2);assert.equal(Number((await ctl()).spent),n+2);
+  });
+  await t.test('stale fence rejected; expired lease never permits receipt/completion',async()=>{
+   assert.equal((await writer.step('finish',{...lease,fence:lease.fence-1,summary:{}})).status,'fenced');await f.query('UPDATE scout_radar_v2.control SET lease_until=0');assert.equal((await writer.step('finish',{...lease,summary:{}})).status,'fenced');
+  });
+  await t.test('clock rollback commits permanent STOP, including after restart/outage',async()=>{
+   const spent=Number((await ctl()).spent);await f.query('UPDATE scout_radar_v2.control SET last_clock=$1',[Date.now()+100000]);assert.equal((await writer.step('reserve',{...lease,id:hash('never'),provider:'jupiter'})).status,'stopped');assert.equal((await ctl()).stopped,true);assert.equal(Number((await ctl()).spent),spent);
+   f.stop();await assert.rejects(reader.view(),e=>e.message==='RADAR_DATABASE_UNAVAILABLE');f.start();assert.equal((await ctl()).stopped,true);assert.equal(Number((await ctl()).spent),spent);assert.equal((await writer.step('claim',{slot:Math.floor(Date.now()/60000)*60000,worker:randomUUID()})).status,'stopped');assert.equal((await stopper.stop()).status,'stopped');
+  });
+ }finally{f.close()}
+});
