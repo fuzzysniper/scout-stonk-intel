@@ -1,0 +1,19 @@
+UNFARMD / SCOUT — FOLLOW THE FEES
+DEMO / SYNTHETIC — fictional evidence
+DEMO TOKEN — Fictional token and values
+Mint: 11111111111111111111111111111112
+State: DEMO / SYNTHETIC · fictional snapshot
+10% → DEMO Harbor Fund [11111111111111111111111111111117]
+90% → Unidentified wallet [11111111111111111111111111111119]
+Creator administration revoked.
+Observed: 2030-01-02 09:00:00 UTC
+Retrieved: 2030-01-02 09:00:05 UTC
+Slot: 4242
+Source: Solana public RPC · finalized requested; Donate.gg beneficiary / settlement
+Only 10% reaches this relay: The remaining 90% is allocated to other wallets.
+Beneficiary bank receipt unknown.
+Official endorsement unknown.
+Complete lifetime fee history unverified.
+Allocation ≠ processor settlement ≠ beneficiary bank receipt.
+Snapshot allocation only. Relay counter is not a complete lifetime ledger. Processor settlement is not a bank receipt.
+No official endorsement or investment recommendation.

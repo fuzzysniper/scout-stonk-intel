@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>UNFARMD · Creator fee intelligence · Offline</title>
+<style>:root{color-scheme:dark;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eef2ef;background:#0c1012;font-size:16px;line-height:1.45}
+*{box-sizing:border-box}body{margin:0}main{width:min(100%,690px);margin:auto;padding:18px 18px 48px}button,input,select{font:inherit}button,a,summary,input,select{-webkit-tap-highlight-color:transparent}button,summary,select{min-height:44px}button{border:1px solid #43514a;border-radius:10px;background:#cce5d5;color:#101712;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:transparent;color:#e3ece6}button:hover{filter:brightness(1.13)}input,select{width:100%;min-width:0;border:1px solid #69786f;background:#151d19;color:#f1f6f2;border-radius:9px;padding:11px 12px;min-height:46px}input{font-size:16px}label{display:block;margin:10px 0 6px;font-weight:600}h1,h2,h3,p{margin:0}h1{font-size:1.55rem;font-weight:650;letter-spacing:-.035em}h2{font-size:1.6rem;letter-spacing:-.04em}h3{font-size:1.1rem;line-height:1.3}p{margin-top:6px}header{display:flex;align-items:center;gap:10px;margin-bottom:14px}header svg{width:30px;height:30px;fill:#d0dfd5;flex:none}.wordmark{font-size:.7rem;letter-spacing:.16em;font-weight:750}.subtle{color:#b6c1bb;font-size:.875rem}.mode{position:sticky;top:0;z-index:2;background:#26312b;color:#eef4eb;border-bottom:1px solid #718073;padding:9px 14px;font-size:.75rem;font-weight:750;text-align:center;overflow-wrap:anywhere}.intro{margin:10px 0 18px;color:#c1ccc4}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions>*{flex:1}a{color:#d7eadf;text-underline-offset:4px;overflow-wrap:anywhere;display:inline-block;padding:10px 0;min-height:44px}:focus-visible{outline:3px solid #efdc9c;outline-offset:4px}summary{cursor:pointer;padding:13px 0;font-weight:650;display:list-item}summary::marker{color:#c4d8cb}.disclosure{border-top:1px solid #35423a;margin-top:12px}.disclosure[open]{padding-bottom:12px}.disclosure p{color:#b9c5bd;font-size:.875rem}.result-heading{margin-top:20px}.result-heading p{font-size:.8rem;color:#b7c3ba}.hero{margin-top:16px}.hero h3{font-size:1.5rem;font-weight:600;letter-spacing:-.035em}.hero>p{color:#c2cfc5}.eyebrow{font-size:.67rem;letter-spacing:.1em;font-weight:700;margin-bottom:5px}.catch,.unknown{padding:10px 12px;margin-top:12px;border-radius:8px}.catch{border-left:3px solid #ef9fa5;background:#26191d}.catch strong{color:#ffb4b8;font-size:.68rem;letter-spacing:.1em}.unknown{border-left:3px solid #83918b;background:#19201d}.unknown strong{color:#ccd3cf;font-size:.68rem;letter-spacing:.1em}.catch p,.unknown p{font-size:.9rem;margin-top:2px}.metrics{display:grid;grid-template-columns:1fr;gap:0;margin:14px 0 0}.metric{padding:12px 0;border-bottom:1px solid #2d3a32}.metric dt{font-size:.8rem;color:#b9c7bd}.metric dd{margin:2px 0;font-size:1.65rem;font-weight:600;letter-spacing:-.04em;overflow-wrap:anywhere}.metric dd small{font-size:.8rem;font-weight:500;letter-spacing:0}.metric p{font-size:.78rem;color:#b3c0b7}.badge{font-size:.65rem;font-weight:800;letter-spacing:.06em;display:inline-block;border:1px solid #758078;border-radius:4px;padding:3px 5px;margin-right:4px;vertical-align:middle;color:#ccd4cf}.badge.contradicted{color:#ffb4b8;border-color:#c28087}.badge.stale{color:#ebd5a4;border-color:#a59370}.badge.verified{color:#c9dfce;border-color:#7c9382}.claims{list-style:none;padding:0}.claim{padding:14px 0;border-bottom:1px solid #35423a}.claim h3{margin-top:6px}.text-button{background:transparent;color:#d7eadf;margin-top:10px;font-size:.875rem}.receipt{padding:14px 0;border-top:1px solid #35423a;scroll-margin-top:80px}.receipt dd{margin:0 0 7px;color:#c1cbc5;overflow-wrap:anywhere}.receipt dt{font-size:.8rem}.address,pre{overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,monospace;font-size:.75rem}pre{background:#131a16;padding:12px;border-radius:8px}#feedback{min-height:24px;font-size:.875rem;color:#e6d4a6;margin-top:8px}.empty{padding:20px 0}.empty h2{font-size:1.5rem}.empty p{color:#bbc9bf}.scenario-tools{margin:18px 0}.footer{margin-top:24px;font-size:.8rem;color:#b5c3ba}#exact-mint{font-size:.8rem;margin:8px 0}.quiet-button{font-size:.85rem} @media(min-width:700px){main{padding-top:28px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.metric dd{font-size:1.3rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}@media(max-width:340px){main{padding:14px}.hero h3{font-size:1.3rem}.actions{flex-direction:column}}
+#address-entry>summary{font-size:.875rem}#feedback:empty{display:none}.scenario-tools{margin:4px 0}.result-heading{margin-top:12px}
+
+.metric dd p{letter-spacing:normal;font-weight:400}
+.empty button.secondary{display:block;margin-top:12px;white-space:normal}
+</style>
+</head>
+<body>
+<div id="mode" class="mode" role="status">OFFLINE EXPERIMENT · NO LIVE VERIFICATION</div>
+<main>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><div><p class="wordmark">UNFARMD</p><h1>Follow the fees.</h1></div></header>
+<details id="address-entry" open><summary>Inspect a mint</summary>
+<form id="mint-form" novalidate>
+<label for="mint">Token contract address</label>
+<input id="mint" name="mint" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste Solana mint" aria-describedby="input-note feedback">
+<p id="input-note" class="subtle">Offline only. Pasting never queries a source.</p>
+<div class="actions"><button type="submit">Inspect address</button><button type="button" class="secondary" id="clear">Clear</button></div>
+</form></details>
+<p id="feedback" role="status" aria-live="polite"></p>
+<details class="scenario-tools" id="examples"><summary>Review reference & synthetic examples</summary>
+<button id="reference" class="secondary">Load FREENET historical reference</button>
+<label for="scenarios">DEMO / SYNTHETIC scenarios</label>
+<select id="scenarios"><option value="">Choose a fictional example</option><option value="A">A · Developer keeps 100%</option><option value="B">B · Charity 10% / developer 90%</option><option value="C">C · Admin can change routing</option><option value="D">D · Routing changed</option><option value="E">E · Beneficiary identity mismatch</option><option value="F">F · Evidence unavailable</option><option value="G">G · Zero is not unavailable</option><option value="H">H · Rounding remains</option><option value="I">I · Stale after a change</option><option value="J">J · Identity ≠ endorsement</option></select>
+<p class="subtle">Synthetic examples are separate from the supplied historical reference and manual mint inputs.</p>
+</details>
+<div id="content"><div class="empty"><h2>Where is the money going?</h2><p>Paste a mint to start. No live evidence is connected.</p></div></div>
+<p class="footer">Independent research prototype. No endorsement, safety verdict, wallet connection or fee claiming. Memory only; Clear removes the displayed session.</p>
+</main>
+<script>// Creator Fee Evidence v0.1 — offline-only. Never upgrades supplied references to proof.
+const CONTRACT = 'creator-fees/0.1';
+const STATUSES = ['VERIFIED', 'CONTRADICTED', 'UNKNOWN', 'STALE'];
+const WSOL = 'So11111111111111111111111111111111111111112';
+const FREENET = '4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump';
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function isMint(value) {
+  if (typeof value !== 'string' || value.length < 32 || value.length > 44) return false;
+  let n = 0n;
+  for (const ch of value) { const d = B58.indexOf(ch); if (d < 0) return false; n = n * 58n + BigInt(d); }
+  let bytes = 0; while (n > 0n) { bytes++; n >>= 8n; }
+  return bytes + (value.match(/^1*/)?.[0].length || 0) === 32;
+}
+function uint(value) {
+  if (typeof value !== 'string' || !/^(0|[1-9][0-9]*)$/.test(value)) throw Error('Unsigned integer string required');
+  return BigInt(value);
+}
+function decimal(value, places = 9) {
+  if (value === null || value === undefined) return 'Unknown';
+  const n = uint(value), base = 10n ** BigInt(places);
+  const fraction = (n % base).toString().padStart(places, '0').replace(/0+$/, '');
+  return (n / base).toString() + (fraction ? '.' + fraction : '');
+}
+function validateAllocation(recipients) {
+  if (!Array.isArray(recipients) || recipients.length < 1 || recipients.length > 10) return false;
+  const keys = new Set();
+  for (const r of recipients) {
+    if (!isMint(r.address) || keys.has(r.address) || !Number.isInteger(r.bps) || r.bps <= 0 || r.bps > 10000) return false;
+    keys.add(r.address);
+  }
+  return recipients.reduce((s,r) => s + r.bps, 0) === 10000;
+}
+function apportion(amount, recipients) {
+  if (!validateAllocation(recipients)) throw Error('Invalid shareholder allocation');
+  const total = uint(amount);
+  const shares = recipients.map(r => ({address:r.address, amount:(total * BigInt(r.bps) / 10000n).toString()}));
+  const remainder = total - shares.reduce((s,r) => s + BigInt(r.amount), 0n);
+  return {shares, remainder:remainder.toString(), scope:'Floor calculation only; no assumption about protocol remainder payout.'};
+}
+function nativeClaimable(lamports, rentExemptMinimum) {
+  if (lamports === null || rentExemptMinimum === null) return null;
+  const n = uint(lamports), rent = uint(rentExemptMinimum);
+  if (n < rent) throw Error('Balance below rent minimum');
+  return (n-rent).toString();
+}
+// Caller must supply reviewed transfer classification. Unclassified transfers make totals unavailable.
+function distributionTotal(events) {
+  const seen = new Map(); let total = 0n;
+  for (const e of events) {
+    if (!e.id || !['internal','distribution'].includes(e.kind) || e.unit !== 'lamports' || e.failed !== false) throw Error('Unclassified or unsuccessful transfer');
+    const amount = uint(e.amount);
+    const identity = JSON.stringify([e.kind,e.amount,e.unit,e.failed]);
+    if (seen.has(e.id)) { if (seen.get(e.id) !== identity) throw Error('Conflicting duplicate'); continue; }
+    seen.set(e.id,identity);
+    if (e.kind === 'distribution') total += amount;
+  }
+  return {amount:total.toString(),scope:'Observed classified transfers only; not lifetime generated fees.'};
+}
+function settlementDifference(grossCents, netCents) {
+  if (grossCents === null || netCents === null) return null;
+  const gross = uint(grossCents), net = uint(netCents);
+  if (net > gross) throw Error('Net exceeds gross');
+  return (gross-net).toString();
+}
+function validateReport(report) {
+  if (!report || report.version !== CONTRACT || !['synthetic','supplied-reference'].includes(report.mode)) throw Error('Offline evidence mode required');
+  if (!isMint(report.mint) || typeof report.name !== 'string') throw Error('Invalid identity');
+  if (!Array.isArray(report.receipts) || !Array.isArray(report.claims)) throw Error('Missing evidence lists');
+  const refs = new Map();
+  for (const r of report.receipts) {
+    if (!r.id || refs.has(r.id) || r.sourceType !== report.mode || !r.scope || !r.reference ||
+        !['date','second','unknown'].includes(r.precision) || typeof r.stale !== 'boolean') throw Error('Invalid receipt');
+    if (r.observedAt !== null && !Number.isFinite(Date.parse(r.observedAt))) throw Error('Invalid observation time');
+    if (r.slot !== null && (typeof r.slot !== 'string' || !/^[0-9]+$/.test(r.slot))) throw Error('Invalid slot');
+    if (r.expiresAt !== null && !Number.isFinite(Date.parse(r.expiresAt))) throw Error('Invalid expiry');
+    refs.set(r.id,r);
+  }
+  const claims = new Set();
+  for (const c of report.claims) {
+    if (!c.id || claims.has(c.id) || typeof c.text !== 'string' || !['supports','contradicts','unknown'].includes(c.relation) ||
+      !Array.isArray(c.receiptIds) || c.receiptIds.some(id=>!refs.has(id))) throw Error('Invalid claim evidence');
+    claims.add(c.id);
+  }
+  for (const m of report.metrics) {
+    if (!m.label || !['SOL','USD','WSOL','count'].includes(m.unit) || !Array.isArray(m.receiptIds) || m.receiptIds.some(id=>!refs.has(id))) throw Error('Invalid metric');
+    if (m.value !== null) uint(m.value);
+  }
+  return report;
+}
+function project(report, asOf) {
+  validateReport(report);
+  if (!Number.isFinite(Date.parse(asOf))) throw Error('Explicit evaluation clock required');
+  const now = Date.parse(asOf), refs = new Map(report.receipts.map(r=>[r.id,r]));
+  function stale(ids) { return ids.some(id=>{const r=refs.get(id);return r.stale || (r.expiresAt !== null && Date.parse(r.expiresAt)<=now);}); }
+  function usable(ids) { return ids.length > 0 && ids.every(id => {
+    const r=refs.get(id); return r.observedAt !== null && Date.parse(r.observedAt)<=now && r.precision!=='unknown';
+  }); }
+  const claims=report.claims.map(c=>({...c,status:stale(c.receiptIds)?'STALE':
+    report.mode==='supplied-reference' || !usable(c.receiptIds) || c.relation==='unknown' ? 'UNKNOWN':
+    c.relation==='contradicts'?'CONTRADICTED':'VERIFIED'}));
+  const priority = {CONTRADICTED:0,STALE:1,UNKNOWN:2,VERIFIED:3};
+  claims.sort((a,b)=>priority[a.status]-priority[b.status]);
+  const metrics=report.metrics.map(m=>({...m,status:stale(m.receiptIds)?'STALE':
+    m.value===null || report.mode==='supplied-reference' || !usable(m.receiptIds)?'UNKNOWN':'VERIFIED'}));
+  return {...report,claims,metrics,asOf,notice:report.mode==='synthetic'
+    ? 'DEMO / SYNTHETIC · fictional evidence, never live'
+    : report.receipts.length===0 ? 'MANUAL INPUT · NO LIVE VERIFICATION'
+    : 'SUPPLIED HISTORICAL REFERENCE · not independently verified · not current'};
+}
+
+const ACCOUNTS = Object.freeze({
+  sharing:'2hBvGpTKgn67fbwubkvg3Ddu3pdKdjxEw6qq3JA6NcJc',
+  swap:'U68FoR37p54RSRfQDhcJkshCmRBG9xt4uAD46ULvkx7',
+  bonding:'8FbZcERpU9DJmX97ZNULWzk3AaCMBaGTduQZEtZdF4G1',
+  donation:'8HEfeMa18qbNWDTDu3ficfCmYeLTD8YuwDwpBfcQRH7D',
+  donateConfig:'DvQ2iKCzSbrc7fySnhWwQ1vzJbfdAdkuSKRLqNHhZmvb'
+});
+const ref=(id,scope,observations,account=null)=>({id,sourceType:'supplied-reference',
+  reference:'Founder-supplied historical reference, 2026-12-28; original bytes and transactions not supplied.',
+  observedAt:'2026-12-28',precision:'date',slot:null,expiresAt:null,stale:false,scope,observations,account,transaction:null});
+const claim=(id,text,relation,receiptIds,limit)=>({id,text,relation,receiptIds,limit});
+const metric=(label,value,unit,receiptIds,note)=>({label,value,unit,receiptIds,note});
+const benchmark={
+  version:CONTRACT,mode:'supplied-reference',name:'FREENET',mint:FREENET,
+  headline:'100% allocated to Freenet Project Inc.',
+  subhead:'Creator administration revoked.',
+  qualification:'Reported in the supplied historical snapshot. Neither statement is independently reproduced here.',
+  catch:'Final nonprofit bank receipt is unknown.',
+  missing:'Recipient wallet-to-beneficiary binding and original settlement transactions are not supplied.',
+  receipts:[
+    ref('routing','Current-at-reference sharing configuration; not allocation history.',
+      {active:true,version:2,shareholders:1,bps:10000,adminRevoked:true,recipientAddress:null},ACCOUNTS.sharing),
+    ref('swap','PumpSwap vault balance only; total unclaimed across all vaults unknown.',
+      {wsol:'22.40054672',rentReserve:null},ACCOUNTS.swap),
+    ref('bonding','Account reference only. Balance and rent minimum not provided.',{balance:null},ACCOUNTS.bonding),
+    ref('donation','Address supplied; owner, seeds and decoder not independently verified.',{},ACCOUNTS.donation),
+    ref('beneficiary','Reported beneficiary; legal identity and wallet binding not independently verified.',
+      {name:'Freenet Project Inc.',ein:'95-4864038',bankReceipt:null,endorsement:null},ACCOUNTS.donateConfig),
+    ref('distributions','Supplied gross historical total; no signatures, full period or transfer classification supplied.',
+      {sol:'397.63725744',lastDistribution:null}),
+    ref('settlements','Supplied processor aggregates; NOT nonprofit bank receipt.',
+      {count:43,grossUsd:'23862.50',netUsd:'19090.00',currency:'USD'})
+  ],
+  claims:[
+    claim('allocation','100% allocated to Freenet Project Inc.','supports',['routing','beneficiary'],'Allocation is supplied. Recipient address and independent identity binding are missing.'),
+    claim('admin','Creator administration revoked','supports',['routing'],'Revocation does not prove legitimacy or exclude other program-level controls.'),
+    claim('bank','Nonprofit received the funds in its bank account','unknown',[],'Processor settlement is not a bank receipt.'),
+    claim('endorsement','Official beneficiary endorsement','unknown',[],'Funding does not establish endorsement.'),
+    claim('history','Current routing held for all historical distributions','unknown',[],'No configuration timeline supplied.')
+  ],
+  metrics:[
+    metric('Unclaimed · PumpSwap only','22400546720','WSOL',['swap'],'Reported vault amount; not independently decoded. Other vault balances unknown.'),
+    metric('Lifetime distributed · reported','397637257440','SOL',['distributions'],'Historical gross total supplied; lifetime coverage unverified. Do not add internal sweeps.'),
+    metric('Net settled · processor','1909000','USD',['settlements'],'Reported processor net, not confirmed bank receipt.'),
+    metric('Gross settled · processor','2386250','USD',['settlements'],'USD aggregate, not a conversion of the SOL total.'),
+    metric('Gross–net difference','477250','USD',['settlements'],'Arithmetic difference only; deduction type/rate unverified.'),
+    metric('Settled donations','43','count',['settlements'],'No transaction signatures supplied.'),
+    metric('Gross creator fees generated',null,'SOL',[],'Cannot infer generated fees by adding unclaimed and distributed snapshots.'),
+    metric('Bonding vault unclaimed',null,'SOL',[],'Balance and rent evidence missing.'),
+    metric('Confirmed bank receipt',null,'USD',[],'No bank proof supplied.')
+  ],
+  lastDistribution:null,asOf:'2026-12-28T00:00:00Z'
+};
+const syntheticMint='11111111111111111111111111111112';
+const receipt=(id,observations,extra={})=>({id,sourceType:'synthetic',reference:'DEMO fixture '+id+'; fictional values and clocks.',
+  observedAt:'2030-01-02T09:00:00Z',precision:'second',slot:'4242',expiresAt:'2030-01-02T09:15:00Z',
+  stale:false,scope:'Synthetic offline scenario only; no chain observation.',observations,account:null,transaction:null,...extra});
+function scenario(id,label,headline,catchText,claims,receipts,extra={}) {
+  return {version:CONTRACT,mode:'synthetic',id,label,name:'DEMO '+id+' · Paper Grove',mint:syntheticMint,
+    headline,subhead:'Fictional routing. No live verification.',qualification:'DEMO / SYNTHETIC · all names, values and clocks are fictional.',
+    catch:catchText,missing:'Independent beneficiary receipt and official endorsement are not established.',
+    claims:[...claims,claim('bank','Beneficiary bank receipt','unknown',[],'No bank evidence.'),
+      claim('endorsement','Official endorsement','unknown',[],'Do not infer endorsement from funding.')],
+    receipts,metrics:[metric('Unclaimed fees',null,'SOL',[],'Unavailable; never assumed zero.')],
+    lastDistribution:null,asOf:'2030-01-02T09:05:00Z',...extra};
+}
+const scenarios=[
+ scenario('A','A · Developer keeps 100%','100% goes to the developer.','Charity routing claim conflicts with the allocation.',
+   [claim('allocation','Charity receives all creator fees','contradicts',['routing'],'This tests routing, not criminal intent.')],
+   [receipt('routing',{developerBps:10000,charityBps:0,claimedCharityBps:10000})]),
+ scenario('B','B · Charity 10% / developer 90%','10% charity. 90% developer.','“All fees to charity” is contradicted.',
+   [claim('allocation','Charity receives all creator fees','contradicts',['routing'],'Only 10% is allocated in this fixture.')],
+   [receipt('routing',{developerBps:9000,charityBps:1000,claimedCharityBps:10000})]),
+ scenario('C','C · Admin can change routing','100% charity, but routing can change.','Creator administration is still active.',
+   [claim('admin','Creator administration revoked','contradicts',['routing'],'Active administration is not proof of malicious intent.'),
+    claim('allocation','100% charity allocation in this snapshot','supports',['routing'],'Does not prove past or future allocation.')],
+   [receipt('routing',{charityBps:10000,adminRevoked:false})]),
+ scenario('D','D · Routing changed','Charity routing was replaced.','The earlier charity allocation is no longer current.',
+   [claim('allocation','Fees still go to charity','contradicts',['prior','routing'],'Contradiction uses both dated observations, not the current snapshot alone.')],
+   [receipt('prior',{charityBps:10000},{observedAt:'2030-01-01T09:00:00Z',expiresAt:null}),
+    receipt('routing',{charityBps:0,developerBps:10000})]),
+ scenario('E','E · Beneficiary identity mismatch','Revoked admin. Wrong beneficiary.','The claimed identity conflicts with the beneficiary record.',
+   [claim('identity','Recipient is the claimed charity','contradicts',['identity'],'Fictional explicit identity mismatch; revocation never proves identity.'),
+    claim('admin','Creator administration revoked','supports',['routing'],'No legitimacy conclusion.')],
+   [receipt('identity',{claimedEin:'DEMO-111',recordEin:'DEMO-222',binding:'different legal entity'}),
+    receipt('routing',{adminRevoked:true,charityBps:10000})]),
+ scenario('F','F · Evidence unavailable','Routing cannot be established.','Account evidence is unavailable.',
+   [claim('allocation','Charity receives creator fees','unknown',[],'Missing evidence is not a contradiction or fraud finding.')],[]),
+ scenario('G','G · Zero is not unavailable','One vault is zero. One is unknown.','A zero balance says nothing about previous distributions.',
+   [claim('balance','Observed vault holds zero fees','supports',['balance'],'Only the named synthetic vault was observed.')],
+   [receipt('balance',{vault:'synthetic WSOL vault',amount:'0',otherVault:null})],
+   {metrics:[metric('Observed vault unclaimed','0','WSOL',['balance'],'Explicit observed zero.'),
+     metric('Other vault unclaimed',null,'SOL',[],'Unavailable, not zero.')]}),
+ scenario('H','H · Rounding remains','The allocation totals 100%. Dust remains.','Whole-unit rounding leaves one lamport unallocated in this calculation.',
+   [claim('allocation','Every lamport is apportioned by flooring','contradicts',['rounding'],'Do not invent a recipient for the remainder.')],
+   [receipt('rounding',{bps:[3333,3333,3334],amountLamports:'10',floorShares:['3','3','3'],remainder:'1'})]),
+ scenario('I','I · Stale after a change','Earlier charity routing is stale.','Do not rely on the old allocation.',
+   [claim('allocation','The previous charity allocation is current','supports',['routing'],'Configuration change notice invalidates the earlier conclusion; new allocation unavailable.')],
+   [receipt('routing',{charityBps:10000,changedAt:'2030-01-02T09:04:00Z',newAllocation:null},{stale:true})]),
+ scenario('J','J · Identity ≠ endorsement','Beneficiary matched. Endorsement unknown.','A genuine beneficiary does not imply official backing.',
+   [claim('identity','Recipient matches the stated beneficiary','supports',['identity'],'Fixture identity proof only. No safety or endorsement conclusion.')],
+   [receipt('identity',{entity:'DEMO Grove Trust',binding:'matched fictional record'})])
+];
+function manualReport(mint) {
+ return {version:CONTRACT,mode:'supplied-reference',name:'Manual candidate',mint,
+   headline:'No fee evidence loaded.',subhead:'Nothing was queried.',qualification:'MANUAL INPUT · address only · no current verification',
+   catch:'Recipient, allocation and administration are unknown.',missing:'Original account bytes, balances, provenance and settlement records.',
+   receipts:[],claims:[claim('allocation','Creator-fee recipients established','unknown',[],'Pasting an address does not acquire evidence.')],
+   metrics:[],lastDistribution:null,asOf:'2026-12-28T00:00:00Z'};
+}
+
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge=s=>'<span class="badge '+s.toLowerCase()+'">'+esc(s)+'</span>';
+function renderReport(r) {
+ if(r.mode==='supplied-reference' && !r.receipts.length) {
+   return '<section aria-labelledby="result-title" class="empty"><h2 id="result-title" tabindex="-1">No fee evidence loaded.</h2>'+
+    '<p>Only the address format was checked. The mint, recipients and balances are unverified.</p>'+
+    '<label for="exact-mint">Entered address</label><input id="exact-mint" readonly value="'+esc(r.mint)+'"><button data-copy>Copy mint</button></section>';
+ }
+ const stale=r.claims.some(c=>c.status==='STALE');
+ const historical=r.mode==='supplied-reference';
+ const metrics=r.metrics.map(m=>'<div class="metric"><dt>'+esc(m.label)+'</dt><dd>'+esc(decimal(m.value,m.unit==='count'?0:m.unit==='USD'?2:9))+
+   (m.value!==null?' <small>'+esc(m.unit)+'</small>':'')+'<p>'+badge(m.status)+' '+esc(m.note)+'</p></dd></div>');
+ const receiptCards=r.receipts.map(x=>'<article class="receipt" id="receipt-'+esc(x.id)+'"><h3>'+esc(x.id)+'</h3><p>'+esc(x.reference)+'</p>'+
+   '<dl><dt>Observed</dt><dd>'+esc(x.observedAt??'Unknown')+' · '+esc(x.precision)+' precision</dd><dt>Slot</dt><dd>'+esc(x.slot??'Unknown')+
+   '</dd><dt>Expiry</dt><dd>'+esc(x.expiresAt??'Not supplied')+'</dd><dt>Scope</dt><dd>'+esc(x.scope)+'</dd></dl>'+
+   (x.account&&isMint(x.account)?'<a href="https://explorer.solana.com/address/'+esc(x.account)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open supplied account in explorer ↗</a><p class="address">'+esc(x.account)+'</p>':'')+
+   '<pre>'+esc(JSON.stringify(x.observations,null,2))+'</pre></article>').join('');
+ const claims=r.claims.map(c=>'<li class="claim '+c.status.toLowerCase()+'">'+badge(c.status)+'<h3>'+esc(c.text)+'</h3><p>'+esc(c.limit)+'</p>'+
+   (c.receiptIds.length?'<button class="text-button" data-evidence="'+esc(c.receiptIds.join(','))+'">Evidence for '+esc(c.id)+'</button>':'<p>No supporting receipt supplied.</p>')+'</li>').join('');
+ return '<section aria-labelledby="result-title"><div class="result-heading"><h2 id="result-title" tabindex="-1">'+esc(r.name)+'</h2><p>'+esc(r.qualification)+'</p></div>'+
+  '<div class="hero"><p class="eyebrow">'+(historical?'SUPPLIED REFERENCE · '+esc(r.receipts[0].observedAt??'Date unknown'):'SYNTHETIC OUTCOME')+'</p><h3>'+esc(stale?'Evidence is stale. Current routing unknown.':r.headline)+'</h3>'+
+  '<p>'+esc(stale?'Previous conclusions are retained only as historical evidence.':r.subhead)+'</p></div>'+
+  '<div class="catch"><strong>'+(stale?'STALE':'THE CATCH')+'</strong><p>'+esc(r.catch)+'</p></div>'+
+  '<div class="unknown"><strong>UNKNOWN</strong><p>'+esc(r.missing)+'</p></div>'+
+  '<details class="disclosure" id="identity"><summary>Exact mint & observation time</summary><label for="exact-mint">Exact mint</label>'+
+  '<input id="exact-mint" readonly value="'+esc(r.mint)+'" spellcheck="false"><button data-copy>Copy mint</button>'+
+  '<p>Observation: '+esc(r.receipts[0]?.observedAt??'Unknown')+'. '+(historical?'Date precision only for supplied reference. No live clock.':'Fictional clock, fixed for reproducibility.')+'</p>'+
+  '<p>Evaluation clock: '+esc(r.asOf)+'</p></details>'+
+  '<dl class="metrics">'+metrics.slice(0,3).join('')+'</dl>'+
+  '<details class="disclosure"><summary>Full money trail</summary><dl class="metrics">'+metrics.slice(3).join('')+'</dl>'+
+  '<p>Last distribution: '+esc(r.lastDistribution??'Unknown — timestamp and signature not supplied')+'</p>'+
+  '<p>Separate units and periods. These totals must not be added together. Rent, internal sweeps and bank receipt are separate.</p></details>'+
+  '<details class="disclosure" id="claims"><summary>Verify each claim · '+r.claims.length+'</summary><p>VERIFIED means supported within the labeled fixture scope, never independently live-verified here. Supplied reference claims remain UNKNOWN.</p><ul class="claims">'+claims+'</ul></details>'+
+  '<details class="disclosure" id="receipts"><summary>Original verification receipts · '+r.receipts.length+'</summary>'+
+  '<p>Explorer links open externally only when tapped. They are references, not proof fetched by this prototype.</p>'+ (receiptCards||'<p>No evidence loaded. No network request was made.</p>')+'</details></section>';
+}
+
+const content=document.querySelector('#content'), feedback=document.querySelector('#feedback'), mode=document.querySelector('#mode');
+function show(report) {
+  const view=project(report,report.asOf);
+  document.querySelector('#scenarios').value=report.id??'';
+  const input=document.querySelector('#mint');
+  input.removeAttribute('aria-invalid');
+  input.value=report.receipts.length?'':report.mint;
+  mode.textContent=view.notice;
+  content.innerHTML=renderReport(view);
+  if(!report.receipts.length && report.mode==='supplied-reference' && report.mint===FREENET){
+    const open=document.createElement('button');
+    open.textContent='View Freenet snapshot · Dec 28, 2026';
+    open.className='secondary';
+    open.addEventListener('click',()=>show(benchmark));
+    content.querySelector('section').append(open);
+  }
+  document.querySelector('#address-entry').open=false;
+  document.querySelector('#examples').open=false;
+  feedback.textContent='';
+  window.scrollTo(0,0);
+  document.querySelector('#result-title').focus({preventScroll:true});
+}
+document.querySelector('#reference').addEventListener('click',()=>show(benchmark));
+document.querySelector('#scenarios').addEventListener('change',event=>{
+ const selected=scenarios.find(r=>r.id===event.target.value);
+ if(selected)show(selected);
+});
+document.querySelector('#mint-form').addEventListener('submit',event=>{
+ event.preventDefault();const input=document.querySelector('#mint');const mint=input.value.trim();
+ if(!isMint(mint)){feedback.textContent='Enter a valid 32-byte Solana mint address. Nothing was queried.';input.setAttribute('aria-invalid','true');input.focus();return;}
+ input.removeAttribute('aria-invalid');
+ show(manualReport(mint));
+ feedback.textContent=mint===FREENET?'Offline match found. Open the dated snapshot below.':'Address accepted. No original evidence is available offline.';
+});
+document.querySelector('#clear').addEventListener('click',()=>{
+ content.innerHTML='<div class="empty"><h2>Where is the money going?</h2><p>Paste a mint to start. No live evidence is connected.</p></div>';
+ document.querySelector('#mint').value='';document.querySelector('#mint').removeAttribute('aria-invalid');document.querySelector('#scenarios').value='';
+ document.querySelector('#address-entry').open=true;
+ mode.textContent='OFFLINE EXPERIMENT · NO LIVE VERIFICATION';feedback.textContent='Session cleared.';document.querySelector('#mint').focus();
+});
+content.addEventListener('click',async event=>{
+ const button=event.target.closest('button');if(!button)return;
+ if(button.hasAttribute('data-copy')){
+  const input=document.querySelector('#exact-mint');
+  try {if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(input.value);feedback.textContent='Mint copied.';}
+  catch {input.focus();input.select();feedback.textContent='Mint selected. Use your device’s Copy action.';}
+ }
+ if(button.dataset.evidence){
+  const details=document.querySelector('#receipts');details.open=true;
+  const target=document.getElementById('receipt-'+button.dataset.evidence.split(',')[0]);if(target){target.tabIndex=-1;target.focus();target.scrollIntoView({block:'center'});}
+ }
+});
+</script>
+</body>
+</html>
