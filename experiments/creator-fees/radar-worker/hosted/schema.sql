@@ -49,7 +49,7 @@ BEGIN
  RETURN jsonb_build_object('status','stopped','activate',false);
 END $fn$;
 CREATE FUNCTION scout_radar_v2.step(op text,binding_arg text,p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $fn$
-DECLARE c scout_radar_v2.control; n bigint; s bigint; d bigint; k text; v jsonb; e jsonb; q jsonb; t record; found_q jsonb; attempt_count int; prior record; enrolled_count int:=0; suppressed int:=0;
+DECLARE c scout_radar_v2.control; n bigint; s bigint; d bigint; k text; v jsonb; e jsonb; q jsonb; task_row record; found_q jsonb; attempt_count int; prior record; enrolled_count int:=0; suppressed int:=0;
 BEGIN
  PERFORM set_config('synchronous_commit','on',true);
  SELECT * INTO c FROM scout_radar_v2.control WHERE id FOR UPDATE;
@@ -118,10 +118,10 @@ BEGIN
   RETURN jsonb_build_object('status','recorded','enrolled',enrolled_count,'suppressed',suppressed);
  ELSIF op='observe' THEN
   IF jsonb_typeof(p->'quotes') IS DISTINCT FROM 'array' OR jsonb_array_length(p->'quotes')>200 THEN RAISE EXCEPTION 'quote bound'; END IF;
-  FOR t IN SELECT t.*,e.mint,e.pair FROM scout_radar_v2.tasks t JOIN scout_radar_v2.entries e ON e.id=t.entry LEFT JOIN scout_radar_v2.outcomes o USING(entry,h) WHERE o.entry IS NULL AND t.due<=n ORDER BY t.due,t.entry LIMIT 45000 LOOP
-   SELECT value INTO found_q FROM jsonb_array_elements(p->'quotes') WHERE value->>'mint'=t.mint AND value->>'pair'=t.pair AND (value->>'observedAt')::bigint>=t.due AND (value->>'observedAt')::bigint<=least(n,t.due+180000) AND (value->>'priceUsd')::numeric>0 ORDER BY (value->>'observedAt')::bigint LIMIT 1;
-   IF found_q IS NOT NULL THEN INSERT INTO scout_radar_v2.outcomes VALUES(t.entry,t.h,(found_q->>'observedAt')::bigint,'observed',NULL,found_q);
-   ELSIF n>t.due+180000 THEN INSERT INTO scout_radar_v2.outcomes VALUES(t.entry,t.h,NULL,'missing','window_missed',NULL); END IF;
+  FOR task_row IN SELECT pending.*,enr.mint,enr.pair FROM scout_radar_v2.tasks pending JOIN scout_radar_v2.entries enr ON enr.id=pending.entry LEFT JOIN scout_radar_v2.outcomes scored USING(entry,h) WHERE scored.entry IS NULL AND pending.due<=n ORDER BY pending.due,pending.entry LIMIT 45000 LOOP
+   SELECT value INTO found_q FROM jsonb_array_elements(p->'quotes') WHERE value->>'mint'=task_row.mint AND value->>'pair'=task_row.pair AND (value->>'observedAt')::bigint>=task_row.due AND (value->>'observedAt')::bigint<=least(n,task_row.due+180000) AND (value->>'priceUsd')::numeric>0 ORDER BY (value->>'observedAt')::bigint LIMIT 1;
+   IF found_q IS NOT NULL THEN INSERT INTO scout_radar_v2.outcomes VALUES(task_row.entry,task_row.h,(found_q->>'observedAt')::bigint,'observed',NULL,found_q);
+   ELSIF n>task_row.due+180000 THEN INSERT INTO scout_radar_v2.outcomes VALUES(task_row.entry,task_row.h,NULL,'missing','window_missed',NULL); END IF;
   END LOOP;
   INSERT INTO scout_radar_v2.gaps VALUES(n,'follow',p->'coverage');
   RETURN jsonb_build_object('status','recorded');

@@ -48,3 +48,5 @@ test('approved Cron ingress alias remains distinct from immutable runtime identi
  for(const origin of ['https://unapproved.vercel.app','http://scout-stonk-intel.vercel.app','https://scout-stonk-intel.vercel.app:444'])assert.equal((await handler(req(origin))).status,400);
  assert.equal(count,1);assert.equal(configuration({...e,VERCEL_ENV:'preview'}),null);
 });
+test('cold-start latency is not clock rollback; DB clock must fall within the bounded request/receipt interval',async()=>{const {claimClockValid}=await import('../worker.mjs');assert.equal(claimClockValid(TIME,TIME+2200,TIME+2100),true);for(const times of [[TIME,TIME-1,TIME],[TIME,TIME+100,TIME+1101],[TIME,TIME+100,TIME-1001]])assert.equal(claimClockValid(...times),false)});
+test('never-started active scheduler and expired running lease report missing/uncertain rather than healthy',()=>{const v=view();v.control.last_tick=null;v.control.last_success=null;v.policy.startsAt=TIME-300000;assert.equal(health(v,TIME).state,'missed_runs');v.control.last_tick=TIME;v.control.lease_until=TIME-1;v.runs=[{status:'running'}];assert.equal(health(v,TIME).state,'uncertain')});

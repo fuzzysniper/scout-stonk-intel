@@ -51,10 +51,10 @@ export function executionScenario(entry,exit,size){
   scenarioFullExitLossPct:100*(-size-entry.transactionCostUsd-exit.transactionCostUsd)/size,warning:'Quote availability is not a fill; taxes, route, price movement, failure and opportunity costs can differ',synthetic:entry.synthetic||exit.synthetic};
 }
 export function health(view,now){const c=view.control,p=view.policy,last=Number(c.last_tick)||null;
- const overdue=last?Math.max(0,Math.floor((now-last)/60000)-1):0;const recent=view.runs[0];
+ const overdue=Math.max(0,Math.floor((now-(last??p?.startsAt??now))/60000)-1);const recent=view.runs[0];
  const staleScan=!c.last_success||now-Number(c.last_success)>2*(p?.scanSeconds??300)*1000;
  const outcomes=new Map(view.outcomes.map(o=>[o.entry+':'+o.h,o]));let matured=0,missing=0,observed=0;for(const e of view.entries)for(const [h,m] of Object.entries(HORIZONS)){const due=Number(e.at)+m*60000;if(due<=now){matured++;const o=outcomes.get(e.id+':'+h);if(o?.state==='observed')observed++;else if(o?.state==='missing'||now>due+180000)missing++}}
- const state=c.stopped?'stopped':!c.enabled||!p||now<p.startsAt||now>=p.endsAt?'inactive':overdue>=2?'missed_runs':recent?.status==='uncertain'?'uncertain':recent?.summary?.errors?.length||staleScan?'degraded':'observing';
+ const state=c.stopped?'stopped':!c.enabled||!p||now<p.startsAt||now>=p.endsAt?'inactive':overdue>=2?'missed_runs':recent?.status==='uncertain'||recent?.status==='running'&&now>Number(c.lease_until)?'uncertain':recent?.summary?.errors?.length||staleScan?'degraded':'observing';
  return {state,asOf:now,lastSuccessfulScan:Number(c.last_success)||null,nextScheduledTick:state==='inactive'||state==='stopped'?null:(Math.floor(now/60000)+1)*60000,
   nextScheduledScan:p&&state!=='inactive'&&state!=='stopped'?(Math.floor(now/(p.scanSeconds*1000))+1)*p.scanSeconds*1000:null,
   missedRuns:Number(c.missed_runs)+overdue,spentRequests:Number(c.spent),uncertainRequests:Number(view.requests.uncertain),failedRequests:Number(view.requests.failed),
