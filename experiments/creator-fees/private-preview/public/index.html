@@ -29,7 +29,7 @@ main{padding-top:16px}h1{margin:20px 0 14px}input{color-scheme:dark}#token:not(:
 #venue h3{margin-bottom:6px}#venue>a{display:inline-block;font-size:14px;margin:2px 0 8px}
 #venue small{display:block;margin-top:8px}#venue details summary{color:var(--mint)}
 </style>
-<main><header><div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg>UNFARMD <span>/ SCOUT</span></div><small>Solana · Read only</small></header>
+<main><header><div><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg>UNFARMD <span>/ SCOUT</span></div><a href="/radar.html" style="letter-spacing:0;font-size:14px">Radar ↗</a></header>
 <h1>Follow the fees.</h1>
 <form><input type="search" id="mint" aria-label="Solana mint" placeholder="Solana CA or Pump URL" autocomplete="off" spellcheck="false" autocapitalize="none" required autocorrect="off" maxlength="512" enterkeyhint="go"><button id="go">Check</button></form>
 <div class="meta"><button id="example">Try Freenet</button><button id="squeeze">Try SQUEEZE</button><span>Private</span></div>
@@ -301,4 +301,8 @@ document.querySelector('form').onsubmit=async e=>{
    msg.textContent='';show(data);
  }catch(e){if(!signal.aborted)msg.textContent=e instanceof SyntaxError?'Lookup unavailable. Retry shortly.':e.message}
 };
+const fromRadar=location.hash.slice(1);
+if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(fromRadar)){
+ field.value=fromRadar;document.querySelector('form').requestSubmit();
+}
 </script></html>
