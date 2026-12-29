@@ -297,8 +297,18 @@ scoutModules["client.mjs"]=(()=>{
 const {isMint}=scoutModules["model.mjs"];
 function createClient({fetcher=globalThis.fetch,clock=Date.now,offline=false,protocol=globalThis.location?.protocol}={}){
  const allowed=new Set(['radar','discover','market','intel','lookup','profile','wave']);
- let active=0,calls=0,bytes=0;const last=new Map();
+ let active=0,calls=0,bytes=0;const last=new Map(),idleWaiters=new Set();
  return {
+  idle(signal){
+   if(signal?.aborted)return Promise.reject(Error('Canceled'));
+   if(active===0)return Promise.resolve();
+   return new Promise((resolve,reject)=>{
+    const finish=error=>{clearTimeout(timer);idleWaiters.delete(wake);signal?.removeEventListener('abort',abort);error?reject(error):resolve();};
+    const wake=()=>finish(),abort=()=>finish(Error('Canceled'));
+    const timer=setTimeout(()=>finish(Error('Previous reads did not settle. Retry manually.')),35000);
+    idleWaiters.add(wake);signal?.addEventListener('abort',abort,{once:true});
+   });
+  },
   async get(route,mint=null,signal){
    if(offline||!['https:','http:'].includes(protocol))throw Error('Offline review: no source request was made.');
    if(!allowed.has(route)||(!['radar','discover'].includes(route)&&!isMint(mint)))throw Error('Unsupported read');
@@ -321,7 +331,7 @@ function createClient({fetcher=globalThis.fetch,clock=Date.now,offline=false,pro
     if(signal?.aborted)throw Error('Canceled');
     if(mint&&data.mint!==mint)throw Error('Response mint mismatch.');
     return data;
-   }finally{controller.abort();clearTimeout(timer);signal?.removeEventListener('abort',abort);active--;}
+   }finally{controller.abort();clearTimeout(timer);signal?.removeEventListener('abort',abort);active--;if(active===0)for(const wake of [...idleWaiters])wake();}
   },
   budget(){return {calls,bytes,active,maxCalls:40};}
  };
@@ -853,6 +863,7 @@ async function scan(){
  cancel();state.error='';state.loading=true;render();
  const ticket=epoch,ctrl=controller=new AbortController();
  try{
+  await client.idle(ctrl.signal);if(ticket!==epoch)return;
   const r=state.mode==='synthetic'?demoScan():await client.get(state.family==='radar-pilot-1'?'radar':'discover',null,ctrl.signal);
   if(ticket!==epoch)return;putScan(r);render();
   const queue=state.scans[r.version].rows.slice(0,5);
@@ -896,6 +907,8 @@ async function inspect(mint,{refresh=false}={}){
   }catch(e){if(ticket===epoch){errors[route]=e.message;if(route==='wave'){delete state.waves[mint];state.waveErrors[mint]=e.message;}}}
   if(ticket===epoch){const y=scrollY;render();scrollTo(0,y);}
  }
+ try{await client.idle(ctrl.signal);}catch(e){if(ticket===epoch){errors.transport=e.message;state.loading=false;render();}return;}
+ if(ticket!==epoch)return;
  const queue=['market','wave','intel','lookup','profile'];
  async function lane(){while(queue.length&&ticket===epoch)await read(queue.shift());}
  await Promise.all([lane(),lane()]);

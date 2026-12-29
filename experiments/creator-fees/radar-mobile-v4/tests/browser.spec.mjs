@@ -112,3 +112,26 @@ test('named live-case inputs stay manual; unavailable evidence never becomes a s
  }
  expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
 });
+
+test('SYNTHETIC canceled scan -> Investigate waits for old reads without weakening cooldowns',async({page})=>{
+ const g=await guard(page);await page.clock.install({time:DEMO_TIME});
+ await page.route('**/api/*',async route=>{
+  const u=new URL(route.request().url()),m=u.searchParams.get('mint'),name=u.pathname.split('/').at(-1);
+  let data;
+  if(name==='radar')data=demoScan();
+  else if(name==='wave'){await new Promise(resolve=>setTimeout(resolve,1000));data=demoWave(m);data.mode='public';delete data.snapshot.evidence[0].sourceType;data.snapshot.evidence[0].sha256='b'.repeat(64);}
+  else if(name==='market')data={mint:m,pair:other,marketCap:2000,liquidity:1200,fetched:DEMO_TIME,name:'SYNTHETIC MANUAL DETAIL',symbol:'DETAIL',volume5m:35,change5m:null};
+  else if(name==='intel')data=demoIntel(m);else if(name==='lookup')data=demoFees(m);else data={mint:m};
+  await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)}).catch(()=>{});
+ });
+ await page.goto('/scout-v4/');await page.getByRole('button',{name:'Scan now',exact:true}).click();
+ await expect.poll(()=>g.api.length).toBe(3);
+ await page.getByRole('button',{name:'Investigate',exact:true}).first().click();
+ await expect(page.getByRole('button',{name:'Refresh evidence',exact:true})).toBeEnabled();
+ await expect(page.getByRole('heading',{name:'DETAIL',exact:true})).toBeVisible();
+ await expect(page.locator('.wave-brief')).toContainText('INSUFFICIENT EVIDENCE');
+ await expect(page.locator('#screen')).not.toContainText('Read budget reached');
+ // A canceled source attempt still consumes its cooldown. No immediate wave retry.
+ expect(g.api.filter(url=>url.includes('/wave?'))).toHaveLength(2);
+ expect(g.api).toHaveLength(7);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});

@@ -41,3 +41,15 @@ test('pre-cancelled navigation performs no read',async()=>{
  const c=createClient({protocol:'https:',fetcher:async()=>{n++;return json();}});
  await assert.rejects(c.get('radar',null,ctrl.signal),/Canceled/);assert.equal(n,0);
 });
+
+test('canceled transport settles before a new investigation, without raising concurrency or bypassing budgets',async()=>{
+ const external=new AbortController();let started=0;
+ const client=createClient({protocol:'https:',fetcher:async(url,{signal})=>{
+  started++;if(started<=2)return new Promise((_,reject)=>signal.addEventListener('abort',()=>setTimeout(()=>reject(Error('Canceled old transport')),5),{once:true}));
+  return new Response(JSON.stringify({mint:'11111111111111111111111111111111'}),{headers:{'Content-Type':'application/json'}});
+ }});
+ const pending=[client.get('radar',null,external.signal).catch(()=>{}),client.get('discover',null,external.signal).catch(()=>{})];
+ assert.equal(client.budget().active,2);external.abort();await assert.rejects(client.get('profile','11111111111111111111111111111111'),/Read budget reached/);await client.idle();
+ assert.equal(client.budget().active,0);await Promise.all(pending);assert.equal((await client.get('profile','11111111111111111111111111111111')).mint,'11111111111111111111111111111111');
+ assert.equal(client.budget().calls,3);assert.equal(started,3);
+});

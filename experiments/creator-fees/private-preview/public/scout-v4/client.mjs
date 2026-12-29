@@ -2,8 +2,18 @@
 import {isMint} from './model.mjs';
 export function createClient({fetcher=globalThis.fetch,clock=Date.now,offline=false,protocol=globalThis.location?.protocol}={}){
  const allowed=new Set(['radar','discover','market','intel','lookup','profile','wave']);
- let active=0,calls=0,bytes=0;const last=new Map();
+ let active=0,calls=0,bytes=0;const last=new Map(),idleWaiters=new Set();
  return {
+  idle(signal){
+   if(signal?.aborted)return Promise.reject(Error('Canceled'));
+   if(active===0)return Promise.resolve();
+   return new Promise((resolve,reject)=>{
+    const finish=error=>{clearTimeout(timer);idleWaiters.delete(wake);signal?.removeEventListener('abort',abort);error?reject(error):resolve();};
+    const wake=()=>finish(),abort=()=>finish(Error('Canceled'));
+    const timer=setTimeout(()=>finish(Error('Previous reads did not settle. Retry manually.')),35000);
+    idleWaiters.add(wake);signal?.addEventListener('abort',abort,{once:true});
+   });
+  },
   async get(route,mint=null,signal){
    if(offline||!['https:','http:'].includes(protocol))throw Error('Offline review: no source request was made.');
    if(!allowed.has(route)||(!['radar','discover'].includes(route)&&!isMint(mint)))throw Error('Unsupported read');
@@ -26,7 +36,7 @@ export function createClient({fetcher=globalThis.fetch,clock=Date.now,offline=fa
     if(signal?.aborted)throw Error('Canceled');
     if(mint&&data.mint!==mint)throw Error('Response mint mismatch.');
     return data;
-   }finally{controller.abort();clearTimeout(timer);signal?.removeEventListener('abort',abort);active--;}
+   }finally{controller.abort();clearTimeout(timer);signal?.removeEventListener('abort',abort);active--;if(active===0)for(const wake of [...idleWaiters])wake();}
   },
   budget(){return {calls,bytes,active,maxCalls:40};}
  };

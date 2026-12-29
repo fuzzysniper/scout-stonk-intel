@@ -103,6 +103,7 @@ async function scan(){
  cancel();state.error='';state.loading=true;render();
  const ticket=epoch,ctrl=controller=new AbortController();
  try{
+  await client.idle(ctrl.signal);if(ticket!==epoch)return;
   const r=state.mode==='synthetic'?demoScan():await client.get(state.family==='radar-pilot-1'?'radar':'discover',null,ctrl.signal);
   if(ticket!==epoch)return;putScan(r);render();
   const queue=state.scans[r.version].rows.slice(0,5);
@@ -146,6 +147,8 @@ async function inspect(mint,{refresh=false}={}){
   }catch(e){if(ticket===epoch){errors[route]=e.message;if(route==='wave'){delete state.waves[mint];state.waveErrors[mint]=e.message;}}}
   if(ticket===epoch){const y=scrollY;render();scrollTo(0,y);}
  }
+ try{await client.idle(ctrl.signal);}catch(e){if(ticket===epoch){errors.transport=e.message;state.loading=false;render();}return;}
+ if(ticket!==epoch)return;
  const queue=['market','wave','intel','lookup','profile'];
  async function lane(){while(queue.length&&ticket===epoch)await read(queue.shift());}
  await Promise.all([lane(),lane()]);
