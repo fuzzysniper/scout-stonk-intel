@@ -1,6 +1,6 @@
 // Exploratory deterministic rules, not calibrated probabilities or validated alpha.
 export const VERSION='wave-score/1';
-export const STATES=['INSUFFICIENT EVIDENCE','DORMANT','RESET','ACCUMULATING','REAWAKENING','EXPANDING','DISTRIBUTING'];
+export const STATES=Object.freeze(['INSUFFICIENT EVIDENCE','DORMANT','RESET','ACCUMULATING','REAWAKENING','EXPANDING','DISTRIBUTING']);
 export const POLICY=Object.freeze({windowMs:900000,windows:3,consolidationMs:3600000,marketStepMs:300000,maxSnapshotLagMs:300000,maxTrades:10000,maxWallets:1000,maxHistory:2500,maxSynchronyComparisons:50000,
  expansionMultiple:2,drawdownMin:.5,drawdownMax:.9,rangeMax:.15,compressionMax:.5,liquidityRetentionMin:.5,
  inventoryExitMin:.7,remainingSellableMax:.3,flipperShareMax:.25,sellerDecayMax:.8,demandRetentionMin:.7,largeSellUsd:1000,

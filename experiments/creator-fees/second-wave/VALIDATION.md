@@ -4,7 +4,7 @@ Inspected #312 `b67c1326de305d188109bfa4315f4eb99a8b7268` and #314 `84fe3a1d41ed
 
 Actual local execution, Node24.22.3, same locked root dependencies:
 
-- **87 focused tests**: six signals/seven states, raw-unit boundary, identities/receipts, missing versus zero coverage, funding/synchrony/churn, inconsistent inventories, zero/declining liquidity, first decisions and transitions, first-receipt locking, forward outcomes/controls, exact-size execution evidence, local file append/restart/anchors, path scope and suppression.
+- **89 focused tests**: six signals/seven states, raw-unit boundary, identities/receipts, missing versus zero coverage, funding/synchrony/churn, inconsistent inventories, zero/declining liquidity, first decisions and transitions, first-receipt locking, forward outcomes/controls, exact-size execution evidence, local file append/restart/anchors, path scope and suppression.
 - **9 existing Radar V1/Discovery V2 tests**, unchanged.
 - **889 existing non-SQL root cases**, unchanged; zero failures. `tests/native-pilot/root-offline.sh` stops before SQL/scheduler suites by design. Full `npm test`, PostgreSQL and SQLite execution were **not authorized or run** in this assignment.
 - TypeScript passed. ESLint passed with **0 errors / 5 inherited warnings**. Production Next build passed, source/RPC OFF. Append-only/reproduction archive check against #314 passed. No dependency changed.
