@@ -1,5 +1,5 @@
 import {isMint} from '../lib/contract.mjs';
-import {validateSnapshot} from '../public/scout-v4/wave.mjs';
+import {validateSnapshot,WAVE_STATES} from '../public/scout-v4/wave.mjs';
 const loadModules=async()=>Promise.all([import('../lib/wave-source.mjs'),import('../lib/wave-score.mjs')]);
 export function createWaveHandler({load=loadModules,env=process.env,clock=Date.now,deadlineMs=25000}={}){
  const pending=new Map(),last=new Map();
@@ -29,7 +29,7 @@ export function createWaveHandler({load=loadModules,env=process.env,clock=Date.n
    if(snapshot.synthetic===true||snapshot.mode==='synthetic')throw Error('SYNTHETIC_SOURCE');
    // No client-supplied history, database access, invented prior state or in-memory lifetime claim.
    const evaluation=await B.evaluateWave(snapshot,[]);
-   if(evaluation?.synthetic===true||evaluation?.mode==='synthetic'||evaluation?.version!=='wave-v1'||evaluation.mint!==mint||evaluation.asOf!==snapshot.asOf)throw Error('SCORER_CONTRACT');
+   if(evaluation?.synthetic===true||evaluation?.mode==='synthetic'||evaluation?.version!=='wave-v1'||evaluation.mint!==mint||evaluation.asOf!==snapshot.asOf||!WAVE_STATES.includes(evaluation.state)||!Array.isArray(evaluation.findings)||evaluation.findings.length>32)throw Error('SCORER_CONTRACT');
    const data={version:'scout-wave-response/1',mode:'public',mint,snapshot,evaluation,historyScope:'No server-persisted history; source window only.'};
    if(Buffer.byteLength(JSON.stringify(data))>1048576)throw Error('OVERSIZED');
    return data;

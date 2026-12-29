@@ -37,7 +37,7 @@ test('missing actual modules fail visibly with no illustrative fallback',async()
  const result=await invoke(handler);assert.equal(result.status,503);assert.match(result.body.error,/integration unavailable/);assert.equal(result.body.snapshot,undefined);
 });
 test('wrong source/scorer mint, future time, synthetic marker and oversized result fail closed',async()=>{
- for(const alter of [p=>p.snapshot.mint=other,p=>p.evaluation.mint=other,p=>p.snapshot.asOf=DEMO_TIME+16000,p=>p.snapshot.synthetic=true,p=>p.evaluation.synthetic=true,p=>p.evaluation.extra='x'.repeat(1048576)]){
+ for(const alter of [p=>p.snapshot.mint=other,p=>p.evaluation.mint=other,p=>p.snapshot.asOf=DEMO_TIME+16000,p=>p.snapshot.synthetic=true,p=>p.evaluation.synthetic=true,p=>p.evaluation.state='UNREVIEWED',p=>delete p.evaluation.findings,p=>p.evaluation.extra='x'.repeat(1048576)]){
   const r=await invoke(createWaveHandler({env,clock:()=>DEMO_TIME,load:async()=>modules(alter)}));assert.equal(r.status,503);assert.equal(r.body.snapshot,undefined);
  }
 });
