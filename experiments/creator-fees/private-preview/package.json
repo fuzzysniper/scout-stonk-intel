@@ -1,0 +1,1 @@
+{"name":"unfarmd-scout-private","private":true,"type":"module","engines":{"node":"24.x"},"dependencies":{"@solana/web3.js":"1.98.4"}}

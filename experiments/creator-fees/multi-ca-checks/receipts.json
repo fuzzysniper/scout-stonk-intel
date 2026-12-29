@@ -1,0 +1,127 @@
+[
+  {
+    "mint": "4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump",
+    "slot": 487387729,
+    "blockTime": "2026-12-29T12:02:08.000Z",
+    "fetched": "2026-12-29T12:02:09.591Z",
+    "ids": {
+      "mint": "4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump",
+      "config": "2hBvGpTKgn67fbwubkvg3Ddu3pdKdjxEw6qq3JA6NcJc",
+      "bump": 255,
+      "curve": "Gb86u3nxp4KWHfsYB1peQuxtDuJm5vmB5P4LZQck6U5x",
+      "bondingVault": "8FbZcERpU9DJmX97ZNULWzk3AaCMBaGTduQZEtZdF4G1",
+      "swapAuthority": "31YAEuiXjXuao8168izgguW3kQuVEPBu6tkUJRYHEzd3",
+      "swapVault": "U68FoR37p54RSRfQDhcJkshCmRBG9xt4uAD46ULvkx7",
+      "poolCreator": "DCfxjpsWgxk3J5H57pdSsGSCduPpoJwKbWqPVUpZEop2",
+      "pool": "3RU5s2zzUJ21oZ7JPqnJajcVUfkhcV6Tb7tiEvRWFyAx"
+    },
+    "accounts": {
+      "4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump": "1176b8b7d05652c08d1743bda29d5f6465c2e76bc9f1c062600822684039a49c",
+      "2hBvGpTKgn67fbwubkvg3Ddu3pdKdjxEw6qq3JA6NcJc": "eee1f0aca43c58ac62bd378f5747520fba88acde97c45cf5d3148d6f2dd1eb33",
+      "Gb86u3nxp4KWHfsYB1peQuxtDuJm5vmB5P4LZQck6U5x": "143ffc965f5a8e5352906f5fafc744c1a70da23516f42f0546a7756f0cc63cd0",
+      "3RU5s2zzUJ21oZ7JPqnJajcVUfkhcV6Tb7tiEvRWFyAx": "fda6daebaf170af3958bc635f94c24a42f2ae06edbebf9981e903ebe38b7932c",
+      "8FbZcERpU9DJmX97ZNULWzk3AaCMBaGTduQZEtZdF4G1": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "U68FoR37p54RSRfQDhcJkshCmRBG9xt4uAD46ULvkx7": "e3cc33486c0c73ca6ab75d057f1cc7357d111926856e9608ead7650c29a889bd",
+      "8HEfeMa18qbNWDTDu3ficfCmYeLTD8YuwDwpBfcQRH7D": "fcba3cc359eba19a262144cc2b1a5bd4b36dbe802b1313389ab6ac7a1125513d"
+    },
+    "trace": {
+      "coin": {
+        "sha256": "394e22727295eb3733146263c1336188873df621bb5621706c317336ca0b675a",
+        "utc": "2026-12-29T12:02:09.499Z"
+      },
+      "charity": {
+        "sha256": "660e755da7251e758738bccd8b15186944eff000046c658ccb980f5438f4df69",
+        "utc": "2026-12-29T12:02:09.566Z"
+      },
+      "getMultipleAccounts": {
+        "sha256": "4ecee6c872de8950a10c0bf798d6d65209653e4fd6794dbaf54efa3bba8eca06",
+        "utc": "2026-12-29T12:02:09.567Z"
+      },
+      "getMinimumBalanceForRentExemption": {
+        "sha256": "1a9ccd4218098764263f2e9cfa7172b9640ad8e25ecbd817f2b30ac99dce1c04",
+        "utc": "2026-12-29T12:02:09.567Z"
+      },
+      "getBlockTime": {
+        "sha256": "f32f7821b79bb4d7c25ed6a4c2d54ce3d6346a2b342e0653e56d826bf3589d01",
+        "utc": "2026-12-29T12:02:09.585Z"
+      }
+    },
+    "kind": "split",
+    "stage": "PumpSwap"
+  },
+  {
+    "mint": "8imdYLYrBWwxMQK1NzHw2nwUAC6FfvUSbRMaRJ2Tpump",
+    "slot": 487387733,
+    "blockTime": "2026-12-29T12:02:09.000Z",
+    "fetched": "2026-12-29T12:02:10.059Z",
+    "ids": {
+      "mint": "8imdYLYrBWwxMQK1NzHw2nwUAC6FfvUSbRMaRJ2Tpump",
+      "config": "EqJwnML6nFpD57HiBd7tdJLph3qwyX3eaSoHkVpUXoNW",
+      "bump": 254,
+      "curve": "FweF2QVmNn9PsAzzAQATTe5rrK6pzPhQG99vcuCc7DvY",
+      "bondingVault": "ALfpk23sY2hzBZSDh3gRgWF3nyLfQUkGWRVRWNQXv3ZG",
+      "swapAuthority": "3a1FT1HvDDJKZGPdAQ35qqrg972g6MsvLPfBUpEmmh1A",
+      "swapVault": "GvMDpNiJVMcQDkBNuStmSnTCig48MbexfvQ1TDEG1LjV",
+      "poolCreator": "Cw54mGGmUybxPkjmq8NVDP7Ucw22kuMeN4nd2LhUArtm",
+      "pool": "6YH7TNRUaHL5HGiKMag2QjbUa5J4BS9PNF2kNMoeKM9"
+    },
+    "accounts": {
+      "8imdYLYrBWwxMQK1NzHw2nwUAC6FfvUSbRMaRJ2Tpump": "10b381996d610dedc04444692506658bf89a4d8bb6e4d5c08bc72042c7613b63",
+      "FweF2QVmNn9PsAzzAQATTe5rrK6pzPhQG99vcuCc7DvY": "792f2803b33b07d79901baf516fa9a4355bc4e02e9f4b875288047a4d242d2a8",
+      "6YH7TNRUaHL5HGiKMag2QjbUa5J4BS9PNF2kNMoeKM9": "7be7623ec2d3fb7a5efa0554288ce355d4f30fd31b8b7fd787023858f570b352"
+    },
+    "trace": {
+      "getMinimumBalanceForRentExemption": {
+        "sha256": "1a9ccd4218098764263f2e9cfa7172b9640ad8e25ecbd817f2b30ac99dce1c04",
+        "utc": "2026-12-29T12:02:10.039Z"
+      },
+      "getMultipleAccounts": {
+        "sha256": "cea97c5e993b19a9a5a31eba9112268d1e5321941f4e2836cdd1e45b8a45dfb8",
+        "utc": "2026-12-29T12:02:10.041Z"
+      },
+      "getBlockTime": {
+        "sha256": "fffc25f8d2c8c388608bdef0966d4810328d0353fb4463713dc1664e80072cfb",
+        "utc": "2026-12-29T12:02:10.055Z"
+      }
+    },
+    "kind": "unknown",
+    "stage": "PumpSwap"
+  },
+  {
+    "mint": "fPDbXeW4X6sfAgdiJRsSVt1oa333LRGmxS6jbKGpump",
+    "slot": 487387734,
+    "blockTime": "2026-12-29T12:02:09.000Z",
+    "fetched": "2026-12-29T12:02:10.343Z",
+    "ids": {
+      "mint": "fPDbXeW4X6sfAgdiJRsSVt1oa333LRGmxS6jbKGpump",
+      "config": "DgBmirsaEcStJayGydk1wwFAdgrEHCoGTHfBH9EBHVKJ",
+      "bump": 255,
+      "curve": "V1Cry54G5qVmvMbRGticzhabN6hJFmkBbvHmAHo5E2k",
+      "bondingVault": "3aRS8Qxbw4nikzy5rdy2Xisp5jqjx3yRebgZToqtiTSj",
+      "swapAuthority": "2C7GZBSUET1nMRZXAnsP9q4jh64hLSXVxCmd3gbzJKPb",
+      "swapVault": "BNCPDmwMyZXtdertfpozF2zuMWJpNZTMGeD7YV8oVGGN",
+      "poolCreator": "DrpBdFqVDEHqggCJkxKv8CAak5sv62DbSknahiUBxBm9",
+      "pool": "EtTD3h1wpQFMFWaSJ58zdAKw4MoNxtf38rFHPA4Xr2tA"
+    },
+    "accounts": {
+      "fPDbXeW4X6sfAgdiJRsSVt1oa333LRGmxS6jbKGpump": "cc8063b180d0ca1e61e5b96400e269981fc76476d9bc0e081ce11b4e126cb7f6",
+      "V1Cry54G5qVmvMbRGticzhabN6hJFmkBbvHmAHo5E2k": "9ed7e6e5a4338f21e2bd144930a6a6a04f74f25ab1deb9a3e228cb54c5f412f0"
+    },
+    "trace": {
+      "getMinimumBalanceForRentExemption": {
+        "sha256": "1a9ccd4218098764263f2e9cfa7172b9640ad8e25ecbd817f2b30ac99dce1c04",
+        "utc": "2026-12-29T12:02:10.324Z"
+      },
+      "getMultipleAccounts": {
+        "sha256": "97d4414cf69097175c4b91d98389f6159e130a20a5b322c1d688aef58e516ea1",
+        "utc": "2026-12-29T12:02:10.324Z"
+      },
+      "getBlockTime": {
+        "sha256": "fffc25f8d2c8c388608bdef0966d4810328d0353fb4463713dc1664e80072cfb",
+        "utc": "2026-12-29T12:02:10.339Z"
+      }
+    },
+    "kind": "creator",
+    "stage": "Bonding curve"
+  }
+]
