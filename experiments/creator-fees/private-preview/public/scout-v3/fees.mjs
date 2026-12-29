@@ -1,5 +1,5 @@
 
-import {isMint,count,finite,fresh,units} from './model.mjs';
+import {isMint,count,finite,fresh,units,clean} from './model.mjs';
 export function feeView(d,mint,history=null,now=Date.now()){
  if(!d)return {state:'UNAVAILABLE',recipients:[],unknown:'Fee allocation and accrued fees unavailable.',history:null};
  if(d.mint!==mint||!isMint(mint))throw Error('Fee mint mismatch');
@@ -14,10 +14,10 @@ export function feeView(d,mint,history=null,now=Date.now()){
   // Preserve Agent A decimals without recomputing claimability or summing unlike counters.
   const decimal=v=>typeof v==='string'&&/^(0|[1-9]\d{0,30})(\.\d{1,18})?$/.test(v)?v:null;
   base.accrued={SOL:decimal(d.sol),WSOL:decimal(d.wrapped)};
-  if(d.beneficiary)base.processor={name:String(d.beneficiary.name||'Processor-reported beneficiary').slice(0,100),netUSD:decimal(d.beneficiary.net),relaySOL:decimal(d.beneficiary.total),last:d.beneficiary.last,
+  if(d.beneficiary)base.processor={name:clean(d.beneficiary.name||'Processor-reported beneficiary',100),netUSD:decimal(d.beneficiary.net),relaySOL:decimal(d.beneficiary.total),last:d.beneficiary.last,
    scope:'Linked donation relay counter / processor-reported settlement. Neither is an independently verified charity bank receipt or complete distribution ledger.'};
  }else if(d.kind==='creator')base.admin='Direct creator routing reported; collection history unavailable';
- else base.unknown=String(d.reason||'Routing unsupported or unavailable').slice(0,240);
+ else base.unknown=clean(d.reason||'Routing unsupported or unavailable',240);
  if(history){
   if(history.version!=='scout-distributions/1'||history.mint!==mint||history.sourceType!=='public-rpc'||history.historyCoverage?.lifetimeComplete!==false)throw Error('History incompatible');
   const rows=history.ledger;if(!Array.isArray(rows)||rows.length>200||rows.some(r=>r.verificationStatus!=='VERIFIED_RPC_FINALIZED'||r.requestedMint!==mint))throw Error('History provenance incompatible');

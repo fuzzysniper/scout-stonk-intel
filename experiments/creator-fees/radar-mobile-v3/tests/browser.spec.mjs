@@ -27,7 +27,7 @@ test('offline first-use, three destinations, detail, watch, back position, copy 
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  await page.getByRole('button',{name:'Watch DEMO FOX',exact:true}).click();
  await expect(page.getByRole('button',{name:'Unwatch DEMO FOX',exact:true})).toHaveAttribute('aria-pressed','true');
- const inspect=page.getByRole('button',{name:'Inspect →',exact:true}).first();
+ const inspect=page.getByRole('button',{name:'Inspect',exact:true}).first();
  await inspect.scrollIntoViewIfNeeded();const y=await page.evaluate(()=>scrollY);await inspect.click();
  for(const title of ['Why is this moving?','Who is buying?','Who is benefiting?','What could go wrong?'])await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
  await expect(page.locator('#screen')).toContainText('Creator administration remains editable');
@@ -65,7 +65,7 @@ test('quiet state, stale evidence, touch targets and exact mint disclosure',asyn
  const {external,errors}=await guard(page);await page.goto('/review.html');
  await page.getByText('Review examples · offline only',{exact:true}).click();
  await page.getByRole('button',{name:'Open synthetic examples',exact:true}).click();
- const button=page.getByRole('button',{name:'Inspect →',exact:true}).first();
+ const button=page.getByRole('button',{name:'Inspect',exact:true}).first();
  if(info.project.use.hasTouch)await button.tap();else await button.click();
  await page.getByText('Exact CA',{exact:true}).click();
  await expect(page.locator('#screen')).toContainText(demoScan().matches[0].mint);
@@ -104,6 +104,11 @@ test('same-origin contract wiring, partial failures, no polling and inert deep l
  await page.screenshot({path:info.outputPath('SYNTHETIC-contract-stale.png'),fullPage:true});
  const before=calls.length;await page.getByRole('button',{name:'Refresh evidence',exact:true}).click();
  await expect(page.locator('#screen')).toContainText('Wait ten seconds');expect(calls.length).toBe(before);
+ await page.clock.install();await page.clock.fastForward(11000);intelFail=true;
+ await page.getByRole('button',{name:'Refresh evidence',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Refresh evidence',exact:true})).toBeEnabled();
+ await expect(page.locator('#screen')).toContainText('intel: Evidence unavailable (503)');
+ const afterFailure=calls.length;await page.clock.fastForward(60000);expect(calls.length).toBe(afterFailure);
  await page.getByRole('button',{name:'RADAR',exact:true}).click();
  await page.getByLabel('Discovery source').selectOption('radar-discovery-2');
  await page.getByRole('button',{name:'Scan now',exact:true}).click();

@@ -172,7 +172,8 @@ root.addEventListener('change',async e=>{
  if(e.target.id==='report-file'){
   const file=e.target.files?.[0];if(!file)return;
   if(state.mode==='synthetic'){$('#report-error').textContent='Exit synthetic examples before importing a real report.';return;}
-  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());state.performance=performanceImport(data);render();}
+  const ticket=epoch;
+  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);render();}
   catch(err){$('#report-error').textContent=err.message;}
  }
 });

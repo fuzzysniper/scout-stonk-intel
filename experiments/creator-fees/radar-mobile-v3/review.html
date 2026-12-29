@@ -132,7 +132,7 @@ return {walletView};
 })();
 scoutModules["fees.mjs"]=(()=>{
 
-const {isMint,count,finite,fresh,units}=scoutModules["model.mjs"];
+const {isMint,count,finite,fresh,units,clean}=scoutModules["model.mjs"];
 function feeView(d,mint,history=null,now=Date.now()){
  if(!d)return {state:'UNAVAILABLE',recipients:[],unknown:'Fee allocation and accrued fees unavailable.',history:null};
  if(d.mint!==mint||!isMint(mint))throw Error('Fee mint mismatch');
@@ -147,10 +147,10 @@ function feeView(d,mint,history=null,now=Date.now()){
   // Preserve Agent A decimals without recomputing claimability or summing unlike counters.
   const decimal=v=>typeof v==='string'&&/^(0|[1-9]\d{0,30})(\.\d{1,18})?$/.test(v)?v:null;
   base.accrued={SOL:decimal(d.sol),WSOL:decimal(d.wrapped)};
-  if(d.beneficiary)base.processor={name:String(d.beneficiary.name||'Processor-reported beneficiary').slice(0,100),netUSD:decimal(d.beneficiary.net),relaySOL:decimal(d.beneficiary.total),last:d.beneficiary.last,
+  if(d.beneficiary)base.processor={name:clean(d.beneficiary.name||'Processor-reported beneficiary',100),netUSD:decimal(d.beneficiary.net),relaySOL:decimal(d.beneficiary.total),last:d.beneficiary.last,
    scope:'Linked donation relay counter / processor-reported settlement. Neither is an independently verified charity bank receipt or complete distribution ledger.'};
  }else if(d.kind==='creator')base.admin='Direct creator routing reported; collection history unavailable';
- else base.unknown=String(d.reason||'Routing unsupported or unavailable').slice(0,240);
+ else base.unknown=clean(d.reason||'Routing unsupported or unavailable',240);
  if(history){
   if(history.version!=='scout-distributions/1'||history.mint!==mint||history.sourceType!=='public-rpc'||history.historyCoverage?.lifetimeComplete!==false)throw Error('History incompatible');
   const rows=history.ledger;if(!Array.isArray(rows)||rows.length>200||rows.some(r=>r.verificationStatus!=='VERIFIED_RPC_FINALIZED'||r.requestedMint!==mint))throw Error('History provenance incompatible');
@@ -627,7 +627,8 @@ root.addEventListener('change',async e=>{
  if(e.target.id==='report-file'){
   const file=e.target.files?.[0];if(!file)return;
   if(state.mode==='synthetic'){$('#report-error').textContent='Exit synthetic examples before importing a real report.';return;}
-  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());state.performance=performanceImport(data);render();}
+  const ticket=epoch;
+  try{if(file.size>1048576)throw Error('Report exceeds 1 MiB.');const data=JSON.parse(await file.text());if(ticket!==epoch||state.mode==='synthetic')return;state.performance=performanceImport(data);render();}
   catch(err){$('#report-error').textContent=err.message;}
  }
 });
