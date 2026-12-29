@@ -24,6 +24,13 @@ test('offline first-use, three destinations, detail, watch, back position, copy 
  await expect(page.locator('.candidate').first()).toContainText('Thin reported liquidity');
  await overflow(page);
  await page.screenshot({path:info.outputPath('SYNTHETIC-radar.png'),fullPage:true});
+ if(info.project.name==='390-short'){
+  await page.evaluate(()=>scrollTo(0,0));
+  const first=page.locator('.candidate').first();
+  expect(await first.locator('.warning').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThanOrEqual(584);
+  const shot=await page.screenshot({path:info.outputPath('SYNTHETIC-radar-viewport.png')});
+  console.log('SCOUT_SYNTHETIC_390_SCREENSHOT='+shot.toString('base64'));
+ }
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  await page.getByRole('button',{name:'Watch DEMO FOX',exact:true}).click();
  await expect(page.getByRole('button',{name:'Unwatch DEMO FOX',exact:true})).toHaveAttribute('aria-pressed','true');
@@ -86,6 +93,7 @@ test('same-origin contract wiring, partial failures, no polling and inert deep l
  await page.addInitScript(()=>{
   window.addEventListener('DOMContentLoaded',()=>{const p=document.createElement('p');p.textContent='SYNTHETIC TRANSPORT TEST — not live acceptance';p.className='demo-banner';document.body.prepend(p);});
  });
+ await page.clock.install({time:new Date()});
  const calls=[];let intelFail=false;
  await page.route('http://127.0.0.1:4177/api/**',async r=>{
   const u=new URL(r.request().url()),kind=u.pathname.split('/').at(-1);calls.push(kind);
@@ -104,10 +112,11 @@ test('same-origin contract wiring, partial failures, no polling and inert deep l
  await page.screenshot({path:info.outputPath('SYNTHETIC-contract-stale.png'),fullPage:true});
  const before=calls.length;await page.getByRole('button',{name:'Refresh evidence',exact:true}).click();
  await expect(page.locator('#screen')).toContainText('Wait ten seconds');expect(calls.length).toBe(before);
- await page.clock.install();await page.clock.fastForward(11000);intelFail=true;
+ await page.clock.fastForward(11000);intelFail=true;
  await page.getByRole('button',{name:'Refresh evidence',exact:true}).click();
  await expect(page.getByRole('button',{name:'Refresh evidence',exact:true})).toBeEnabled();
  await expect(page.locator('#screen')).toContainText('intel: Evidence unavailable (503)');
+ await expect(page.locator('#screen')).not.toContainText('wallet snapshot is stale');
  const afterFailure=calls.length;await page.clock.fastForward(60000);expect(calls.length).toBe(afterFailure);
  await page.getByRole('button',{name:'RADAR',exact:true}).click();
  await page.getByLabel('Discovery source').selectOption('radar-discovery-2');

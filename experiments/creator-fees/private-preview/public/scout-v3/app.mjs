@@ -37,14 +37,14 @@ function localPanel(){
 }
 function renderRadar(){
  const scans=Object.values(state.scans),rows=selectRows(all(),state.filters,state.sort);
- root.innerHTML='<div class="page-title"><div><p class="eyebrow">SEE THE CHANGE</p><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
+ root.innerHTML='<div class="page-title"><div><h1 tabindex="-1">Radar</h1></div><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
  '<p class="status">'+(state.loading?'One bounded scan. No automatic retries.':scans.length?scans.map(s=>(fresh(s.asOf,now())?'Observed':'Stale')+' '+time(s.asOf)).join(' · '):'No scan loaded · manual reads only')+'</p>'+
- '<div class="scan-controls"><label>Discovery source<select id="scan-family"><option value="radar-pilot-1" '+(state.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></label></div>'+
+ '<div class="scan-controls"><select id="scan-family" aria-label="Discovery source"><option value="radar-pilot-1" '+(state.family==='radar-pilot-1'?'selected':'')+'>Shortlist V1</option><option value="radar-discovery-2" '+(state.family==='radar-discovery-2'?'selected':'')+'>Discovery V2</option></select></div>'+
  (state.error?'<p class="warning" role="alert">'+esc(state.error)+(scans.length?' Last results retained with original clocks.':'')+'</p>':'')+
- (scans.length?'<details class="coverage"><summary>'+scans.map(s=>s.checked+'/'+s.universe+' evaluated · '+s.passed+' qualified'+(s.partial?' · PARTIAL':'')).join(' / ')+'</summary>'+scans.map(s=>'<p>'+esc(s.family)+' · '+s.screened+' in range · '+s.incomplete+' incomplete · '+s.rows.length+' returned of '+s.passed+' passing. Independent source times; not market-wide coverage.</p>').join('')+'</details>':'')+
+
  filterPanel(state,[...new Set(all().map(x=>x.venue))])+
  '<div id="cards">'+(rows.length?rows.map(r=>card(r,now(),list().state().watch.some(w=>w.mint===r.mint),state.mode==='synthetic')).join(''):
- '<div class="empty"><h2>'+(scans.length?'Quiet is a result.':'What’s waking up?')+'</h2><p>'+(scans.length?(all().length?'No loaded candidates match these filters.':scans.every(s=>s.checked>0)?'Nothing qualified in the evaluated subset. No recommendation manufactured.':'Insufficient complete evidence to evaluate candidates.'):'Run a scan or paste a CA in Lookup. No wallet needed.')+'</p></div>')+'</div>'+localPanel()+
+ '<div class="empty"><h2>'+(scans.length?'Quiet is a result.':'What’s waking up?')+'</h2><p>'+(scans.length?(all().length?'No loaded candidates match these filters.':scans.every(s=>s.checked>0)?'Nothing qualified in the evaluated subset. No recommendation manufactured.':'Insufficient complete evidence to evaluate candidates.'):'Run a scan or paste a CA in Lookup. No wallet needed.')+'</p></div>')+'</div>'+ (scans.length?'<details class="coverage"><summary>'+scans.map(s=>s.checked+'/'+s.universe+' evaluated · '+s.passed+' qualified'+(s.partial?' · PARTIAL':'')).join(' / ')+'</summary>'+scans.map(s=>'<p>'+esc(s.family)+' · '+s.screened+' in range · '+s.incomplete+' incomplete · '+s.rows.length+' returned of '+s.passed+' passing. Independent source times; not market-wide coverage.</p>').join('')+'</details>':'') +localPanel()+
  '<p class="muted">Research signals, not recommendations. No background monitoring.</p>';
 }
 function renderLookup(){
@@ -64,7 +64,7 @@ function render(){
  const active=document.activeElement,owned=root.contains(active);
  const focus=owned?{id:active.id,tag:active.tagName,text:active.tagName==='SUMMARY'?active.textContent:null,data:Object.entries(active.dataset||{})}:null;
  const opened=[...root.querySelectorAll('details[open]')].map(d=>d.querySelector('summary')?.textContent);
- if(state.detail?.wallet&&!fresh(state.detail.wallet.updatedAt,now())){
+ if(state.detail?.wallet?.updatedAt&&!fresh(state.detail.wallet.updatedAt,now())){
   state.detail.wallet.status='STALE';for(const x of state.detail.wallet.facts||[])if(x.value!==null)x.status='STALE';
  }
  if(state.detail?.fees&&!fresh(state.detail.fees.fetched,now()))state.detail.fees.state='STALE';
@@ -186,3 +186,5 @@ const fragment=location.hash.slice(1);
 if(fragment.startsWith('lookup=')){state.page='lookup';const mint=fragment.slice(7);state.lookup=isMint(mint)?mint:'';}
 else if(['radar','lookup','performance'].includes(fragment))state.page=fragment;
 render();
+
+root.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const avatar=e.target.parentElement;avatar.textContent=avatar.closest('.token-id')?.querySelector('strong')?.textContent?.slice(0,1)||'◇';}},true);
