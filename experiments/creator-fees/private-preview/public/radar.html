@@ -15,6 +15,11 @@ h1{font-size:clamp(30px,8vw,39px);letter-spacing:-.055em;margin:0;line-height:1.
 p,small,summary,.muted{color:var(--muted);font-size:12px}p{margin:5px 0 10px}small{display:block}
 #clock{font-size:12px}#clock:before{content:'';width:7px;height:7px;background:var(--green);border-radius:50%;display:inline-block;margin-right:6px}
 #clock.off:before{background:var(--gold)}.note{color:var(--gold);font-size:12px;margin:6px 0;overflow-wrap:anywhere}
+#history>.flex{margin-top:14px;font-weight:650}
+#cohort{background:#15241f;color:var(--green);font:inherit;border:1px solid var(--line);padding:8px;border-radius:9px;min-height:42px}
+.past .numbers{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.past .numbers b{font-size:11px}
+@media(max-width:350px){.past .numbers b{font-size:10px}}
 nav{justify-content:flex-start;border-bottom:1px solid var(--line);gap:18px;margin-top:6px}
 nav button,#pause,#export{padding:0 2px;border-radius:0;color:var(--muted);background:none;font-size:13px}
 nav [aria-pressed=true]{color:var(--green);box-shadow:inset 0 -2px var(--green)}
@@ -34,12 +39,28 @@ summary::-webkit-details-marker{display:none}
 li{margin:6px 0;color:var(--muted);font-size:13px}ul{padding-left:18px}.empty{padding:15px;border-radius:13px;background:#121d19}
 footer{margin-top:23px;font-size:12px;color:var(--muted)}
 [hidden]{display:none!important}
+.card{padding:0;overflow:hidden}
+.card .open{display:block;color:inherit;text-decoration:none;padding:12px 13px 9px}
+.card .tools{padding:0 13px 2px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.card .tools a,.tools button{min-height:40px;color:var(--green);font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.tools button{padding:0;background:none}.tools small{font-size:11px}
+.matchmode{color:var(--green);margin:0 0 7px;font-size:11px}
+dialog{background:#101b18;border:1px solid #31463d;border-radius:20px;color:#f2f6f3;width:min(94vw,460px);padding:17px;max-height:85dvh;overflow-y:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#020907c9;backdrop-filter:blur(3px)}
+dialog h2{margin:0;font-size:20px}dialog .flex{border-bottom:1px solid var(--line);padding-bottom:9px}
+dialog a{display:inline-block;margin:10px 0}#close{background:#20382e;color:var(--green)}
+dl{margin:9px 0}dl div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--muted);font-size:13px}dd{font-weight:600;margin:0;text-align:right}
+#summary{font-size:13px;margin:11px 0 16px}.score{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.score td,.score th{text-align:right;padding:8px 0;border-bottom:1px solid var(--line);font-size:12px}
+.score th{font-size:11px;color:var(--muted);font-weight:500}.score :is(th,td):first-child{text-align:left}
+@media(max-width:365px){nav{gap:11px}nav button,#export{font-size:12px}.speed{font-size:16px}}
 </style></head>
 <body><main>
 <header><b>UNFARMD <em>/ SCOUT</em></b><a href="/">CA lookup</a></header>
 <div class="flex title"><h1>Radar</h1><button id="refresh">Scan now</button></div>
 <div class="flex"><small id="clock" role="status">Preparing scan…</small><button id="pause">Pause</button></div>
-<nav><button id="listTab" aria-pressed="true">Shortlist</button><button id="logTab" aria-pressed="false">Log · 0</button><button id="export" hidden>Export ↓</button></nav>
+<nav><button id="listTab" aria-pressed="true">Shortlist</button><button id="discoverTab" aria-pressed="false">Discovery</button><button id="logTab" aria-pressed="false">Log · 0</button><button id="export" hidden>Export ↓</button></nav>
 <div class="note" id="warn" role="status"></div><div class="note" id="storage"></div>
 <section id="live">
 <div id="coverage"></div>
@@ -56,7 +77,17 @@ footer{margin-top:23px;font-size:12px;color:var(--muted)}
 </details>
 <div id="picks"></div>
 </section>
-<section id="history" hidden><p>First observation per mint per 24h. Uses the same pool’s USD price within 3 minutes after each checkpoint. Returns exclude trading costs and slippage. Missed checks stay missing.</p>
+<section id="discovery" hidden>
+<div class="flex"><h2>Beyond trending</h2><button id="find">Find tokens</button></div>
+<p>Experimental · Matches have a separate scorecard in Log. Scans recent listings and new pools on demand. Some tokens can appear on both screens.</p>
+<div id="discoverStatus" role="status" class="muted"></div>
+<div id="ideas"></div>
+<details><summary>What the labels mean</summary>
+<p>Accumulation · Buying demand with limited price movement. Ignition · Accelerating activity or an active new pair. Extended · A larger move has already occurred.</p>
+<p>Under one hour old, pairs lack a complete baseline. DEX Screener measures pair volume. Jupiter estimates token-wide buying and traders. Classifications describe current conditions only.</p>
+</details></section>
+<dialog id="inspector" aria-labelledby="inspectTitle"><div class="flex"><h2 id="inspectTitle">Participation</h2><button id="close">Done</button></div><div id="readout" aria-live="polite"></div></dialog>
+<section id="history" hidden><div class="flex"><label for="cohort">Performance</label><select id="cohort"><option value="radar-pilot-1">Shortlist</option><option value="radar-discovery-2">Discovery</option></select></div><p> First observation per mint per screen every 24h. Uses the same pool’s USD price within 3 minutes after each checkpoint. Returns exclude trading costs and slippage. Missed checks stay missing.</p>
 <div id="summary"></div><div id="records"></div></section>
 <footer>Private pilot · Scans every minute while this page is visible. Keep Radar open for follow-ups. Use one tab. This browser and preview URL only. Export before switching previews. No background alerts or trades.</footer>
 </main>
