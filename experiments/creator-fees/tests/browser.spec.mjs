@@ -71,3 +71,29 @@ test('mobile touch actions',async({page},testInfo)=>{
 async function noOverflow(page){
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 }
+
+test('manual entries never inherit the last example and only exact matches offer a snapshot',async({page})=>{
+ await page.goto(url);
+ const submit=async mint=>{
+  await page.locator('#mint').fill(mint);
+  await page.getByRole('button',{name:'Inspect address'}).click();
+  await expect(page.locator('#mode')).toContainText('MANUAL INPUT');
+  await expect(page.locator('#content')).not.toContainText('2026-12-28T');
+  await expect(page.locator('#content .metric')).toHaveCount(0);
+  await noOverflow(page);
+ };
+ await submit(FREENET);
+ const snapshot=page.getByRole('button',{name:/View Freenet snapshot/});
+ await expect(page.locator('#content')).not.toContainText('397.637');
+ await snapshot.click();
+ await expect(page.locator('.eyebrow')).toContainText('2026-12-28');
+ await expect(page.locator('#mint')).toHaveValue('');
+ await page.locator('#examples summary').click();
+ await page.locator('#scenarios').selectOption('A');
+ await page.locator('#address-entry summary').click();
+ await submit('So11111111111111111111111111111111111111112');
+ await expect(snapshot).toHaveCount(0);
+ await expect(page.locator('#scenarios')).toHaveValue('');
+ await expect(page.locator('#content')).not.toContainText('Paper Grove');
+ await expect(page.locator('#content')).not.toContainText('FREENET');
+});

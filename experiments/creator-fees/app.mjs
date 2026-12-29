@@ -4,11 +4,23 @@ import {renderReport} from './view.mjs';
 const content=document.querySelector('#content'), feedback=document.querySelector('#feedback'), mode=document.querySelector('#mode');
 function show(report) {
   const view=project(report,report.asOf);
+  document.querySelector('#scenarios').value=report.id??'';
+  const input=document.querySelector('#mint');
+  input.removeAttribute('aria-invalid');
+  input.value=report.receipts.length?'':report.mint;
   mode.textContent=view.notice;
   content.innerHTML=renderReport(view);
+  if(!report.receipts.length && report.mode==='supplied-reference' && report.mint===FREENET){
+    const open=document.createElement('button');
+    open.textContent='View Freenet snapshot · Dec 28, 2026';
+    open.className='secondary';
+    open.addEventListener('click',()=>show(benchmark));
+    content.querySelector('section').append(open);
+  }
   document.querySelector('#address-entry').open=false;
   document.querySelector('#examples').open=false;
   feedback.textContent='';
+  window.scrollTo(0,0);
   document.querySelector('#result-title').focus({preventScroll:true});
 }
 document.querySelector('#reference').addEventListener('click',()=>show(benchmark));
@@ -21,7 +33,7 @@ document.querySelector('#mint-form').addEventListener('submit',event=>{
  if(!isMint(mint)){feedback.textContent='Enter a valid 32-byte Solana mint address. Nothing was queried.';input.setAttribute('aria-invalid','true');input.focus();return;}
  input.removeAttribute('aria-invalid');
  show(manualReport(mint));
- feedback.textContent=mint===FREENET?'Address accepted. The historical FREENET reference is available separately; this is not a live lookup.':'Address accepted. No original evidence is available offline.';
+ feedback.textContent=mint===FREENET?'Offline match found. Open the dated snapshot below.':'Address accepted. No original evidence is available offline.';
 });
 document.querySelector('#clear').addEventListener('click',()=>{
  content.innerHTML='<div class="empty"><h2>Where is the money going?</h2><p>Paste a mint to start. No live evidence is connected.</p></div>';

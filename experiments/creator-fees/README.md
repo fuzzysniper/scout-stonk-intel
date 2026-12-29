@@ -10,7 +10,7 @@ Related research principles: #149 and #274. This experiment does not extend thei
 
 Download [standalone.html](./standalone.html) using GitHub's Download raw file control, then open as a local HTML document where the device supports interactive local HTML. No server, install or network is required by the document. iOS Files/Quick Look may not execute JavaScript: direct iPhone artifact execution is **not verified**. No hosted preview was created.
 
-The initial screen contains no token analysis. Paste a mint to see an honest unavailable state. Under **Review reference & synthetic examples**, load the supplied FREENET reference or a fictional A–J scenario. Reference mode never marks supplied claims VERIFIED. A synthetic VERIFIED badge is explicitly scoped to fictional evidence. Clear removes the displayed session; no storage, tracking or wallet APIs.
+The initial screen contains no token analysis. Pasting a mint checks its format only. An exact Freenet match offers a separate button to open the December 28 snapshot. Switching reports clears stale input and example selections. Under **Review reference & synthetic examples**, load the supplied FREENET reference or a fictional A–J scenario. Reference mode never marks supplied claims VERIFIED. A synthetic VERIFIED badge is explicitly scoped to fictional evidence. Clear removes the displayed session; no storage, tracking or wallet APIs.
 
 The file includes all styles, data and code. It uses a restrictive CSP, no external scripts/fonts, and no automatic network requests. Account explorer links are external, user-initiated navigations, never acquisition or verification.
 
@@ -18,7 +18,7 @@ The file includes all styles, data and code. It uses a restrictive CSP, no exter
 
 - contract.mjs / contract.d.ts: versioned offline evidence, amount arithmetic, receipt validation, claim states and stale projection.
 - adapters.mjs: separate sharing, bonding-curve vault, PumpSwap WSOL, donation-PDA and processor adapters. Pump raw account decoders are pinned to protocol-layouts.json. Established Solana PublicKey is injected by trusted caller code; there is no custom elliptic-curve/PDA algorithm.
-- No Solana SDK exists in the root or inspected experiment dependency graphs. No dependency was added. Real SDK derivation/ownership end-to-end checks are prepared but **blocked until a reviewed local SDK is available**.
+- No Solana SDK exists in the root or inspected experiment dependency graphs. No dependency was added. Offline SDK address derivation and synthetic owner checks passed using a scratch installation. See [test evidence](TEST-EVIDENCE.md).
 - Donation adapters deliberately return UNKNOWN: program ID, canonical seeds, owner/layout and authenticated settlement schema have not been established. Supplied addresses alone are not a decoder.
 - Raw account adapters do not acquire evidence or assert finality. The UI uses only supplied references and labeled fixtures, not the output of live decoding.
 - fixtures.mjs: supplied historical FREENET reference, all ten fictional adverse scenarios, manual no-evidence state.

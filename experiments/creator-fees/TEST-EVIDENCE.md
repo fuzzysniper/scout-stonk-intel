@@ -1,3 +1,13 @@
+# December 29 • Offline verification for #304
+
+Refs #149 and #274. Starting from 44f4d93c, all four Chromium layouts failed axe's definition-list check. Notes now live inside the associated definition. Manual input previously displayed a historical banner and a fixed evaluation date. It now shows only the entered address and evidence limits. Only the exact benchmark mint offers the separate, dated snapshot. Switching examples clears stale form state.
+
+- Node 24.24.0 ran 32/32 tests, including 56 nested pure checks. Solana web3.js 1.98.4 reproduced the supplied Pump addresses and exercised synthetic account data. No RPC.
+- Standalone rebuild and byte check passed. TypeScript 7.1.2 checked contract.d.ts with ES2022, NodeNext and Node types. The full repository checkout was unavailable, so the root production build and root typecheck remain unrun.
+- Playwright 1.64.1, axe-core/playwright 4.14.0 and Sparticuz Chromium 158.0.1 ran in scratch with the repository config and a local executable path override. 11 passed across 320×740, 390×664, 390×844 and 1280×900. Desktop touch alone was skipped by design. Includes keyboard, touch, reflow, session isolation and no network checks. No dependency or workflow changes.
+- 44 full page captures generated. First-screen crops for [Freenet](evidence/Freenet-390.png) and [synthetic scenario A](evidence/Scenario-A-390.png). Real iOS and hosted execution untested.
+- Scope remains offline. No new financial evidence. Roll back by reverting this follow-up. The original test-evidence.json and notes below describe the parent only.
+
 # Test evidence — honest execution boundary
 
 Environment 443d7fe749f88191b8427099082b5699 is unavailable. The selected executor returned "failed to query executor configuration capabilities"; a fresh shell probe on 2026-12-28 also returned unavailable. No filesystem, Node, Chromium or screenshots could be executed there.

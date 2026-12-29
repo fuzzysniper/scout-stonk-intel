@@ -104,5 +104,6 @@ export function project(report, asOf) {
     m.value===null || report.mode==='supplied-reference' || !usable(m.receiptIds)?'UNKNOWN':'VERIFIED'}));
   return {...report,claims,metrics,asOf,notice:report.mode==='synthetic'
     ? 'DEMO / SYNTHETIC · fictional evidence, never live'
+    : report.receipts.length===0 ? 'MANUAL INPUT · NO LIVE VERIFICATION'
     : 'SUPPLIED HISTORICAL REFERENCE · not independently verified · not current'};
 }
