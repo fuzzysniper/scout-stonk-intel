@@ -32,7 +32,8 @@
       "research/creator-fees-v0": false,
       "research/scout-radar-mobile-v3": false,
       "research/scout-radar-v4-mobile": false,
-      "research/scout-radar-forensics-c": false
+      "research/scout-radar-forensics-c": false,
+      "research/scout-mobile-c3": false
     }
   }
 }
