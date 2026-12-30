@@ -5,12 +5,15 @@ import {adaptConsumer,pressure} from './adapter.mjs';
 const text=(label,value)=>'<div class="answer"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
 export function resultCard(item,{now,synthetic=false,tracked=false}){
  const r=item.row,b=adaptConsumer(item.packet,r.mint,now,{synthetic}),flow=pressure(item.market,r.mint,now);
+ const change5m=item.market?.change5m;
+ const reportedChange=fresh(item.market?.fetched,now)&&typeof change5m==='number'&&Number.isFinite(change5m)&&change5m>=-100?(change5m===0?'Reported price is unchanged over 5m.':'Reported price '+(change5m>0?'rose ':'fell ')+Math.abs(Number(change5m.toFixed(2)))+'% over 5m.'):null;
+ const change=b.status==='SYNTHETIC'?b.change:reportedChange??b.change;
  const current=fresh(r.observedAt,now), caution=!current?'This snapshot is stale or undated.':b.caution;
  const logo=r.logo&&!synthetic?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc(r.symbol.slice(0,1));
  const cap=r.marketCap===null||r.marketCap===undefined?'MC unknown':usd(r.marketCap)+' MC'+(!current?' · last known':'');
  return '<article class="result" data-result="'+esc(r.mint)+'" aria-label="'+esc(r.symbol)+' result">'+
  '<div class="token"><span class="logo" aria-label="'+(r.logo&&!synthetic?'Token logo':'Logo unavailable; initial shown')+'">'+logo+'</span><div><h2>'+esc(r.symbol)+'</h2><p>'+esc(r.name)+'</p></div><strong>'+esc(cap)+'</strong></div>'+
- '<p class="change">'+esc(b.change)+'</p><p class="pressure">'+esc(flow.text)+'</p>'+
+ '<p class="change">'+esc(change)+'</p><p class="pressure">'+esc(flow.text)+'</p>'+
  '<p class="caution"><span>Caution</span> '+esc(caution)+'</p>'+
  '<div class="card-actions"><button data-track="'+esc(r.mint)+'" aria-pressed="'+tracked+'">'+(tracked?'Tracked':'Track')+'</button><details class="detail" data-details="'+esc(r.mint)+'"><summary>Details</summary>'+
  '<div class="expanded"><h3>The supply picture</h3><dl>'+text('Who is selling?',b.selling)+text('Who is buying?',b.buying)+text('Is selling slowing?',b.slowing)+text('How much remains?',b.inventory)+'</dl>'+
@@ -28,7 +31,7 @@ export function resultCard(item,{now,synthetic=false,tracked=false}){
  '<p>'+esc(b.status)+' · '+esc(time(b.at))+'</p><p>'+esc(flow.scope)+'<br>'+esc(time(flow.at))+'</p>'+
  b.receipts.map(x=>'<div class="receipt"><strong>'+esc(x.id)+'</strong><p>'+esc(x.source)+'<br>Source '+esc(time(x.sourceAt))+'<br>Received '+esc(time(x.receivedAt))+'</p><code>'+esc(x.bodySha256)+'</code></div>').join('')+
  (item.wallet?.refs||[]).concat(item.fees?.refs||[]).map(x=>'<p>'+esc(x.source)+' · '+esc(x.utc)+'<br><code>'+esc(x.sha256)+'</code></p>').join('')+
- '<p class="muted">B receipts retain hashes and clocks; original transaction locators are not supplied by this output. No link is invented.</p></details>'+
+ '<p class="muted">B receipts retain hashes and clocks. Original transaction locators are not supplied by this output. No link is invented.</p></details>'+
  '<details data-sub="limits"><summary>Limits &amp; source status</summary>'+b.limitations.map(x=>'<p>'+esc(x)+'</p>').join('')+
  Object.entries(item.errors||{}).map(([k,v])=>'<p>'+esc(k)+': '+esc(v)+'</p>').join('')+
  '<p>Genuine validated wallet samples: 0. A source authentication is pending. No verified trading performance or ownership claim. '+(synthetic?'Every illustrated claim is synthetic.':'No synthetic fallback is permitted.')+'</p></details>'+

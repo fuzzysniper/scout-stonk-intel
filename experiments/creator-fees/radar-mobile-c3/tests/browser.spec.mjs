@@ -23,7 +23,7 @@ test('before/after empty screen; one scan, one CA; no automatic API or external 
 });
 test('synthetic compact answer fits short iPhone; Track, Details, keyboard, touch and reflow',async({page},info)=>{
  const g=await guard(page);await demo(page);
- const card=page.locator('.result').first();await expect(card).toContainText('Buying continued as tracked selling eased');await expect(card).toContainText('18 buys · 7 sells / 5m');await expect(card).toContainText('Launch-linked selling continues');
+ const card=page.locator('.result').first();await expect(card).toContainText('Buyers stayed as 15m selling eased');await expect(card).toContainText('0 buys · 0 sells / 5m');await expect(card).toContainText('A tracked wallet sold in this 15m window');
  if([375,390,430].includes(info.project.use.viewport.width)){expect(await card.locator('.caution').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(664);expect(await card.locator('.detail>summary').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(664);}
  await noOverflow(page);await axe(page);
  const screenshot=await page.screenshot({path:info.outputPath('AFTER-C3-SYNTHETIC-radar.png'),fullPage:true});
@@ -92,9 +92,9 @@ test('malformed report, synthetic mode separation and quiet state',async({page})
  expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
 });
 test('keyboard validation, unavailable recovery and no automatic retry',async({page})=>{
- const g=await guard(page);let failed=true;
+ const g=await guard(page);let failed=true;await page.clock.install({time:new Date()});
  await page.route('**/api/**',r=>failed?r.fulfill({status:503,contentType:'application/json',body:'{}'}):r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...demoScan(true),asOf:Date.now()})}));
  await page.goto('/scout-mobile-c3/');await page.locator('#ca').fill('not-a-mint');await page.locator('#ca').press('Enter');await expect(page.locator('#ca')).toHaveAttribute('aria-invalid','true');expect(g.api).toEqual([]);
  await page.locator('#ca').fill('');await page.locator('#ca').press('Enter');await expect(page.locator('#results')).toContainText('Evidence unavailable');expect(g.api.length).toBe(1);
- failed=false;await page.evaluate(()=>{const clock=Date.now;Date.now=()=>clock()+11000;});await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#results')).toContainText('Nothing qualified');expect(g.api.length).toBe(2);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+ await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#alert')).toContainText('Wait ten seconds');expect(g.api.length).toBe(1);failed=false;await page.clock.fastForward(11000);await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#results')).toContainText('Nothing qualified');expect(g.api.length).toBe(2);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
 });

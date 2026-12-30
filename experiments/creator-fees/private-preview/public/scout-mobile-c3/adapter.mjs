@@ -25,6 +25,7 @@ export function adaptConsumer(packet,mint,now,{synthetic=false}={}){
   const b=adaptIntelligence(parent,mint,now,{synthetic});
   Object.assign(out,{status:b.status,at:b.at,receipts:b.receipts,limitations:b.gaps});
   need(b.status!=='UNKNOWN','Invalid parent evidence');
+  need(Number.isInteger(parent.baseDecimals)&&parent.baseDecimals>=0&&parent.baseDecimals<=18,'Unknown base precision');
   if(layers){
    need(layers.activate===false&&layers.genuineValidatedCases===0,'Layer safety mismatch');
    need(layers.mint===mint&&layers.pool===parent.pool&&layers.quoteMint===parent.quoteMint&&layers.observedAt===parent.observedAt&&layers.synthetic===synthetic,'Layer identity or cutoff mismatch');
@@ -67,18 +68,18 @@ export function adaptConsumer(packet,mint,now,{synthetic=false}={}){
    out.caution=b.status==='STALE'?'Current selling and inventory are unknown.':'Who controls the supply is not verified.';
    return out;
   }
-  out.selling=b.distributor.replace('attributed','launch-linked');
-  out.buying=b.accumulatingCount===null?'Unknown':b.accumulatingCount+' repeat buyers retained tokens in this sample.';
+  out.selling=b.distributor.startsWith('No attributed sales')?'No launch-linked sales in the covered 15 minutes.':b.distributor.startsWith('Attributed selling observed')?'Launch-linked wallet sold in the covered 15 minutes.':'Unknown';
+  out.buying=b.accumulatingCount===null?'Unknown':b.accumulatingCount+' repeat-buying wallets retained tokens in this sample.';
   out.slowing=b.trend;
   out.inventory=b.inventory===null?'Unknown':(units(b.inventory,b.decimals)??b.inventory+' base units')+' tokens in tracked sellable accounts';
   out.change=b.accumulatingCount>0?'Repeat buyers retained tokens.':'A supplied observation is available.';
-  out.caution=b.distributor.includes('selling observed')?'Launch-linked selling continues.':'Unobserved supply may still be sold.';
+  out.caution=b.distributor.includes('selling observed')?'A tracked wallet sold in this 15m window.':'Unobserved supply may still be sold.';
   if(layers){
    const m=layers.overallMarketSellers;
    out.market=({UNKNOWN:'Unknown',POSSIBLE_SELL_PRESSURE_EXHAUSTION:'Selling eased across the observed pool; exhaustion is unproven.',SELL_VOLUME_DECLINING:'Less selling in three completed 15-minute windows.',ACTIVE_MARKET_SELLING:'Market selling continues in the covered 15 minutes.',NO_SELLS_IN_COVERED_WINDOW:'No sells in the covered pool window; other venues unknown.'})[m.state];
    out.selling=layers.launchLinkedDistribution.state==='INACTIVE_IN_COVERED_WINDOW'?'No launch-linked sales in the covered 15 minutes.':layers.launchLinkedDistribution.state==='OBSERVED_SELLING'?'Launch-linked wallet sold in the covered 15 minutes.':'Unknown';
    out.slowing=m.state==='UNKNOWN'?'Unknown':m.rawDecline?'Less sold across three completed 15-minute windows.':'A sustained slowdown is not established.';
-   if(m.rawDecline&&b.accumulatingCount>0)out.change='Buying continued as tracked selling eased.';
+   if(m.rawDecline&&b.accumulatingCount>0)out.change='Buyers stayed as 15m selling eased.';
    const exits=layers.largeHolderExits.filter(x=>x.confirmedSoldRaw!=='0'&&x.classification!=='launch_linked');
    if(exits.length){out.selling+=' '+exits.length+' other tracked holder'+(exits.length===1?' sold.':'s sold.');out.caution='Other large holders are still selling.';}
    if(layers.conflicts.includes('ACCUMULATION_WITH_LIQUIDITY_DETERIORATION'))out.caution='Liquidity fell despite accumulation.';

@@ -993,6 +993,6 @@ export const layerExample={
 
 export function example(){
  const mint=layerExample.mint,at=layerExample.observedAt;
- return {mint,row:{mint,name:'Fictional Paper Fox',symbol:'DEMO FOX',marketCap:146000,liquidity:18200,observedAt:at,ageMs:18000000,logo:null},
- market:{mint,pair:layerExample.pool,fetched:at,marketCap:146000,liquidity:18200,volume5m:7400,buys:18,sells:7,change5m:-2.4},packet:structuredClone(layerExample),fees:null,wallet:null,errors:{}};
+ return {mint,row:{mint,name:'Fictional Paper Fox',symbol:'DEMO FOX',marketCap:3075000,liquidity:50000,observedAt:at,ageMs:18000000,logo:null},
+ market:{mint,pair:layerExample.pool,fetched:at,marketCap:3075000,liquidity:50000,volume5m:0,buys:0,sells:0,change5m:0.81967213114755},packet:structuredClone(layerExample),fees:null,wallet:null,errors:{}};
 }
