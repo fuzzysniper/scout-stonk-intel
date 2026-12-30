@@ -50,3 +50,5 @@ main{padding-top:8px}.scan-options{margin:4px 0}.masthead{padding-top:8px}
 @media(min-width:900px){#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}main,.masthead{max-width:1100px}.radar-tabs{max-width:520px}.detail-body{max-width:640px}.tracking-health{grid-template-columns:repeat(4,minmax(0,1fr))}.tracking-health>div:first-child{grid-column:1/-1}.tracked-entry{max-width:780px}.offline-tools{max-width:1100px}}
 @media(max-width:350px){.wordmark span{display:inline}.masthead{padding-inline:12px}.brand{gap:4px}.market-line{gap:10px}.radar-tabs button{font-size:.625rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.b-intelligence .tracking-health{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 0;margin:10px 0}.b-intelligence .tracking-health>div:first-child{grid-column:auto}.b-intelligence .take{font-size:.875rem}.b-intelligence .tracking-health dd{font-size:.75rem}

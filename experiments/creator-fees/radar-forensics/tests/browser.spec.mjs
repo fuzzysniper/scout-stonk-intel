@@ -145,6 +145,7 @@ test('deferred navigation never steals an explicitly focused CA field',async({pa
 test('actual B output mobile brief and DIDI missing historical evidence stay separated',async({page},info)=>{
  const g=await guard(page);await page.goto('/review.html');await tools(page);await page.getByRole('button',{name:'B engine synthetic example',exact:true}).click();
  await expect(page.locator('.b-intelligence')).toContainText('ABSORBING SUPPLY');await expect(page.locator('.b-intelligence')).toContainText('97900.000000 tokens');
+ if(info.project.name==='390-short'){expect(await page.locator('.b-intelligence .tracking-health').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(600);const shot=await page.screenshot({path:info.outputPath('SYNTHETIC-B319-390x664.png')});console.log('SCOUT_B319_IMAGE='+shot.toString('base64'));}
  await page.getByText('Wallet intelligence',{exact:true}).click();await expect(page.locator('.b-intelligence')).toContainText('Genuine prospective sample: 0');await noOverflow(page);
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  await page.screenshot({path:info.outputPath('SYNTHETIC-B319-wallets.png'),fullPage:true});
