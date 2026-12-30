@@ -17,7 +17,7 @@ export function compactCard(r,w,now,watched,synthetic){
  const sell=current?finding(w,'sellPressureChange'):null;
  const risk=w?.risks?.[0]||warnings(r,now).find(x=>/^(Thin|Price|Already)/.test(x));
  const logo=!synthetic&&/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/[\w-]{1,128}(?:\?width=128&height=128&quality=90&format=auto)?$/.test(r.logo||'')?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc(r.symbol?.slice(0,1)||'?');
- return '<article class="candidate compact-card" data-mint="'+esc(r.mint)+'"><div class="card-top"><div class="token-id"><span class="avatar" aria-hidden="true">'+logo+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(age(r))+' · '+esc(r.name)+'</small></div></div><button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Watching ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Saved':'Track')+'</button></div>'+
+ return '<article class="candidate compact-card" data-mint="'+esc(r.mint)+'"><div class="card-top"><div class="token-id"><span class="avatar" aria-hidden="true">'+logo+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(age(r))+' · '+esc(r.name)+'</small></div></div><button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Tracking ':'Track ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Tracking':'Track')+'</button></div>'+
  '<div class="market-line"><span><strong>'+esc(usd(r.marketCap))+'</strong> MC</span><span><strong>'+esc(usd(r.liquidity))+'</strong> liquidity</span></div>'+
  '<div class="signal-line '+(state==='DISTRIBUTING'?'adverse':state==='INSUFFICIENT EVIDENCE'?'uncertain':'')+'">'+esc(state==='INSUFFICIENT EVIDENCE'?'DIRECTION UNKNOWN':state)+'</div>'+
  '<p class="reason">'+esc(current?w.summary:reason(r))+'</p>'+
@@ -57,6 +57,7 @@ export function forensicInspect(r,options,w,s){
  return '<div class="detail-top"><button data-back class="ghost">← Back</button><button data-copy="'+esc(r.mint)+'" class="ghost">Copy CA</button></div>'+
  '<div class="inspect-identity"><div><h1 tabindex="-1">'+esc(m.symbol||r.symbol)+'</h1><p class="muted">'+esc(m.name||r.name)+'</p></div><button class="ghost" data-watch="'+esc(r.mint)+'" aria-pressed="'+options.watched+'">'+(options.watched?'Tracking':'Track')+'</button></div>'+
  '<p class="market-line"><span><strong>'+esc(usd(m.marketCap))+'</strong> MC</span><span><strong>'+esc(usd(m.liquidity))+'</strong> liquidity</span></p>'+
+ '<p class="market-clock muted">'+esc(fresh(options.market?.fetched??r.observedAt,options.now)?'Market observed '+time(options.market?.fetched??r.observedAt):(options.market?.fetched??r.observedAt)?'Stale · last market observation '+time(options.market?.fetched??r.observedAt):'Market observation time unknown')+'</p>'+
  (options.loading?'<p class="status" role="status">Reading available evidence…</p>':'')+
  supplySection(s,{synthetic})+
  '<div class="detail-actions"><button data-refresh-detail '+(options.loading?'disabled':'')+'>Refresh evidence</button><button class="ghost" data-share="'+esc(r.mint)+'">Copy lookup link</button></div>'+

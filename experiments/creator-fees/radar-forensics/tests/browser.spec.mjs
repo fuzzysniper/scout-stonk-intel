@@ -75,7 +75,7 @@ test('SYNTHETIC Inspect retains original fee, market and wallet details and retu
 });
 test('SYNTHETIC Tracking retains disappeared candidates; Performance remains secondary',async({page},info)=>{
  const g=await guard(page);await examples(page);
- await page.getByRole('button',{name:'Watch DEMO FOX',exact:true}).click();await page.getByRole('button',{name:'TRACKING',exact:true}).click();
+ await page.getByRole('button',{name:'Track DEMO FOX',exact:true}).click();await page.getByRole('button',{name:'TRACKING',exact:true}).click();
  await expect(page.locator('#screen')).toContainText('Manual only · no background collection');await expect(page.locator('#screen')).toContainText('Not scheduled');await expect(page.locator('#screen')).toContainText('Unknown · no schedule');
  await tools(page);await page.getByRole('button',{name:'Quiet synthetic scan',exact:true}).click();await page.getByRole('button',{name:'TRACKING',exact:true}).click();
  await page.locator('.tracked-entry>summary').click();await expect(page.locator('.tracked-entry')).toContainText('disappearance is not a sale or failure');
@@ -102,6 +102,7 @@ test('SYNTHETIC wire: arbitrary CA, partial evidence, manual persistence and sta
  await expect(page.locator('.supply')).toContainText('SUPPLY UNKNOWN');await expect(page.locator('#screen')).toContainText('$2K');
  await page.getByRole('button',{name:'Track',exact:true}).click();
  phase=1;await page.clock.fastForward(60001);await page.getByRole('button',{name:'Refresh evidence',exact:true}).click();await expect(page.getByRole('button',{name:'Refresh evidence',exact:true})).toBeEnabled();
+ await page.clock.fastForward(180001);await expect(page.locator('.market-clock')).toContainText('Stale · last market observation');
  await page.getByRole('button',{name:'TRACKING',exact:true}).click();await expect(page.locator('.tracked-entry')).toContainText('+20%');await expect(page.locator('#screen')).toContainText('2 in this tab');
  await page.locator('.tracked-entry>summary').click();await expect(page.locator('.tracked-entry')).toContainText('RESET → ACCUMULATING');
  await page.reload();expect(g.api).toHaveLength(10);await expect(page.locator('.tracked-entry')).toContainText('TEST');await expect(page.locator('#screen')).toContainText('0 in this tab');

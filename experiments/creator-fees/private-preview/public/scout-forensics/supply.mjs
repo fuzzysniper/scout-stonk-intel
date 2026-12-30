@@ -16,11 +16,11 @@ export function projectSupply(packet,mint,now,{synthetic=false}={}){
   need(Array.isArray(packet.evidence)&&packet.evidence.length<=64&&Array.isArray(packet.claims)&&packet.claims.length<=16,'Unbounded supply evidence.');
   const evidence=[],ids=new Set();
   for(const r of packet.evidence){
-   need(r&&text(r.id)&&!ids.has(r.id)&&['transaction','account','provider'].includes(r.kind),'Conflicting supply receipt.');
+   need(r&&typeof r.id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/.test(r.id)&&!ids.has(r.id)&&['transaction','account','provider'].includes(r.kind),'Conflicting supply receipt.');
    need(count(r.observedAt)&&r.observedAt>0&&r.observedAt<=packet.asOf&&text(r.source)&&text(r.scope),'Supply receipt clock or scope unavailable.');
-   need(synthetic||r.synthetic!==true,'Synthetic receipt in public evidence.');
+   need(synthetic||r.synthetic!==true&&r.sourceType!=='synthetic','Synthetic receipt in public evidence.');
    need(synthetic||signature(r.signature)||isMint(r.address),'Supply original evidence unavailable.');
-   ids.add(r.id);evidence.push({id:clean(r.id,80),kind:r.kind,source:clean(r.source),scope:clean(r.scope,300),observedAt:r.observedAt,
+   ids.add(r.id);evidence.push({id:r.id,kind:r.kind,source:clean(r.source),scope:clean(r.scope,300),observedAt:r.observedAt,
     slot:count(r.slot)?r.slot:null,signature:signature(r.signature)?r.signature:null,address:isMint(r.address)?r.address:null,synthetic});
   }
   const map=new Map(evidence.map(x=>[x.id,x])),topics=new Set();

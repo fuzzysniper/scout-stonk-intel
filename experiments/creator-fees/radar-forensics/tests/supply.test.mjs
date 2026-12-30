@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectSupply,woflReference,WOFL_MINT,SUPPLY_VERSION} from '../../private-preview/public/scout-forensics/supply.mjs';
-import {supplySection,historicalInspect,compactCard,filterRadar} from '../../private-preview/public/scout-forensics/presentation.mjs';
+import {supplySection,historicalInspect,compactCard,filterRadar,forensicInspect} from '../../private-preview/public/scout-forensics/presentation.mjs';
 import {unknownWave} from '../../private-preview/public/scout-forensics/wave.mjs';
 import {demoScan,DEMO_TIME} from '../../private-preview/public/scout-forensics/fixtures.mjs';
 import {normalizeScan} from '../../private-preview/public/scout-forensics/model.mjs';
@@ -46,4 +46,22 @@ test('Radar filters use supported state only, unknown remains in All',()=>{
 test('compact card retains evidence and does not invent wave cause from discovery',()=>{
  const r=normalizeScan(demoScan()).rows[0],html=compactCard(r,unknownWave(r.mint),now,false,true);
  assert.match(html,/DIRECTION UNKNOWN/);assert.match(html,/rolling 5m volume/);assert.match(html,/Evidence &amp; exact CA/);assert.match(html,/5m volume/);
+});
+
+test('receipt identifiers are canonical, exact and cannot collide after display cleaning',()=>{
+ for(const id of ['a'.repeat(80)+'1','a\u200b','<receipt>','']){
+  const p=packet();p.evidence[0].id=id;p.stateEvidenceIds=[id];p.claims[0].evidenceIds=[id];assert.equal(projectSupply(p,mint,now).state,'SUPPLY UNKNOWN');
+ }
+ const p=packet();p.evidence=[{...p.evidence[0],id:'a'.repeat(80)+'1'},{...p.evidence[0],id:'a'.repeat(80)+'2'}];
+ p.stateEvidenceIds=['a'.repeat(80)];p.claims[0].evidenceIds=['a'.repeat(80)];assert.equal(projectSupply(p,mint,now).state,'SUPPLY UNKNOWN');
+});
+test('explicit synthetic source type cannot cross into public supply',()=>{
+ const p=packet();p.evidence[0].sourceType='synthetic';assert.equal(projectSupply(p,mint,now).state,'SUPPLY UNKNOWN');
+});
+
+test('Inspect headline keeps stale market warning outside collapsed details',()=>{
+ const r=normalizeScan(demoScan()).rows[0];
+ const html=forensicInspect(r,{now:now+180001,synthetic:true,market:null},unknownWave(r.mint),null);
+ assert.match(html,/class="market-clock muted">Stale · last market observation/);
+ assert.ok(html.indexOf('Stale · last market observation')<html.indexOf('Supply remaining'));
 });

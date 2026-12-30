@@ -806,11 +806,11 @@ function projectSupply(packet,mint,now,{synthetic=false}={}){
   need(Array.isArray(packet.evidence)&&packet.evidence.length<=64&&Array.isArray(packet.claims)&&packet.claims.length<=16,'Unbounded supply evidence.');
   const evidence=[],ids=new Set();
   for(const r of packet.evidence){
-   need(r&&text(r.id)&&!ids.has(r.id)&&['transaction','account','provider'].includes(r.kind),'Conflicting supply receipt.');
+   need(r&&typeof r.id==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/.test(r.id)&&!ids.has(r.id)&&['transaction','account','provider'].includes(r.kind),'Conflicting supply receipt.');
    need(count(r.observedAt)&&r.observedAt>0&&r.observedAt<=packet.asOf&&text(r.source)&&text(r.scope),'Supply receipt clock or scope unavailable.');
-   need(synthetic||r.synthetic!==true,'Synthetic receipt in public evidence.');
+   need(synthetic||r.synthetic!==true&&r.sourceType!=='synthetic','Synthetic receipt in public evidence.');
    need(synthetic||signature(r.signature)||isMint(r.address),'Supply original evidence unavailable.');
-   ids.add(r.id);evidence.push({id:clean(r.id,80),kind:r.kind,source:clean(r.source),scope:clean(r.scope,300),observedAt:r.observedAt,
+   ids.add(r.id);evidence.push({id:r.id,kind:r.kind,source:clean(r.source),scope:clean(r.scope,300),observedAt:r.observedAt,
     slot:count(r.slot)?r.slot:null,signature:signature(r.signature)?r.signature:null,address:isMint(r.address)?r.address:null,synthetic});
   }
   const map=new Map(evidence.map(x=>[x.id,x])),topics=new Set();
@@ -871,7 +871,7 @@ function compactCard(r,w,now,watched,synthetic){
  const sell=current?finding(w,'sellPressureChange'):null;
  const risk=w?.risks?.[0]||warnings(r,now).find(x=>/^(Thin|Price|Already)/.test(x));
  const logo=!synthetic&&/^https:\/\/cdn\.dexscreener\.com\/cms\/images\/[\w-]{1,128}(?:\?width=128&height=128&quality=90&format=auto)?$/.test(r.logo||'')?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc(r.symbol?.slice(0,1)||'?');
- return '<article class="candidate compact-card" data-mint="'+esc(r.mint)+'"><div class="card-top"><div class="token-id"><span class="avatar" aria-hidden="true">'+logo+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(age(r))+' · '+esc(r.name)+'</small></div></div><button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Watching ':'Watch ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Saved':'Track')+'</button></div>'+
+ return '<article class="candidate compact-card" data-mint="'+esc(r.mint)+'"><div class="card-top"><div class="token-id"><span class="avatar" aria-hidden="true">'+logo+'</span><div><strong>'+esc(r.symbol)+'</strong><small>'+esc(age(r))+' · '+esc(r.name)+'</small></div></div><button class="ghost watch" data-watch="'+esc(r.mint)+'" aria-label="'+(watched?'Tracking ':'Track ')+esc(r.symbol)+'" aria-pressed="'+watched+'">'+(watched?'Tracking':'Track')+'</button></div>'+
  '<div class="market-line"><span><strong>'+esc(usd(r.marketCap))+'</strong> MC</span><span><strong>'+esc(usd(r.liquidity))+'</strong> liquidity</span></div>'+
  '<div class="signal-line '+(state==='DISTRIBUTING'?'adverse':state==='INSUFFICIENT EVIDENCE'?'uncertain':'')+'">'+esc(state==='INSUFFICIENT EVIDENCE'?'DIRECTION UNKNOWN':state)+'</div>'+
  '<p class="reason">'+esc(current?w.summary:reason(r))+'</p>'+
@@ -911,6 +911,7 @@ function forensicInspect(r,options,w,s){
  return '<div class="detail-top"><button data-back class="ghost">← Back</button><button data-copy="'+esc(r.mint)+'" class="ghost">Copy CA</button></div>'+
  '<div class="inspect-identity"><div><h1 tabindex="-1">'+esc(m.symbol||r.symbol)+'</h1><p class="muted">'+esc(m.name||r.name)+'</p></div><button class="ghost" data-watch="'+esc(r.mint)+'" aria-pressed="'+options.watched+'">'+(options.watched?'Tracking':'Track')+'</button></div>'+
  '<p class="market-line"><span><strong>'+esc(usd(m.marketCap))+'</strong> MC</span><span><strong>'+esc(usd(m.liquidity))+'</strong> liquidity</span></p>'+
+ '<p class="market-clock muted">'+esc(fresh(options.market?.fetched??r.observedAt,options.now)?'Market observed '+time(options.market?.fetched??r.observedAt):(options.market?.fetched??r.observedAt)?'Stale · last market observation '+time(options.market?.fetched??r.observedAt):'Market observation time unknown')+'</p>'+
  (options.loading?'<p class="status" role="status">Reading available evidence…</p>':'')+
  supplySection(s,{synthetic})+
  '<div class="detail-actions"><button data-refresh-detail '+(options.loading?'disabled':'')+'>Refresh evidence</button><button class="ghost" data-share="'+esc(r.mint)+'">Copy lookup link</button></div>'+
