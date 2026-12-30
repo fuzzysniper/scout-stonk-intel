@@ -141,3 +141,13 @@ test('deferred navigation never steals an explicitly focused CA field',async({pa
  await expect(page.locator('#mint-input')).toBeFocused();await page.keyboard.type('invalid');await page.keyboard.press('Enter');await expect(page.locator('#lookup-error')).toContainText('complete Solana');
  expect(g.api).toEqual([]);expect(g.errors).toEqual([]);
 });
+
+test('actual B output mobile brief and DIDI missing historical evidence stay separated',async({page},info)=>{
+ const g=await guard(page);await page.goto('/review.html');await tools(page);await page.getByRole('button',{name:'B engine synthetic example',exact:true}).click();
+ await expect(page.locator('.b-intelligence')).toContainText('ABSORBING SUPPLY');await expect(page.locator('.b-intelligence')).toContainText('97900.000000 tokens');
+ await page.getByText('Wallet intelligence',{exact:true}).click();await expect(page.locator('.b-intelligence')).toContainText('Genuine prospective sample: 0');await noOverflow(page);
+ expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+ await page.screenshot({path:info.outputPath('SYNTHETIC-B319-wallets.png'),fullPage:true});
+ await tools(page);await page.getByRole('button',{name:'DIDI historical case',exact:true}).click();await expect(page.locator('#demo-banner')).toContainText('HISTORICAL');await expect(page.locator('#screen')).toContainText('No exact mint');await expect(page.locator('#screen')).not.toContainText('97900');
+ await page.screenshot({path:info.outputPath('HISTORICAL-DIDI-unavailable.png'),fullPage:true});expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});

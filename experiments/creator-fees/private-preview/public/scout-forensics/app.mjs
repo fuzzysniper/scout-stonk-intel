@@ -1,4 +1,6 @@
 
+import {adaptIntelligence,intelligenceBrief,intelligenceCard,didiHistorical} from './intelligence.mjs';
+import {bExample} from './b-example.mjs';
 import {normalizeScan,selectRows,isMint,parseMintInput,fresh,clean} from './model.mjs';
 import {walletView} from './wallet.mjs';
 import {feeView} from './fees.mjs';
@@ -20,10 +22,10 @@ let storage=null;try{storage=localStorage;}catch{}
 const local=createLocal(storage),demoLocal=createLocal();
 const watch=createWatch(storage),demoWatch=createWatch();
 const state={page:'radar',family:'radar-pilot-1',filters:{},sort:'earliest',scans:{},first:{},selected:null,detail:null,radarY:0,priorPage:'radar',
- mode:'public',loading:false,error:'',performance:null,horizon:'5m',lookup:'',watchOnly:false,waves:{},waveErrors:{},wavePending:new Set(),sortWave:true,radarFilter:'All',historical:false,checks:[]};
+ mode:'public',loading:false,error:'',performance:null,horizon:'5m',lookup:'',watchOnly:false,waves:{},waveErrors:{},wavePending:new Set(),sortWave:true,radarFilter:'All',historical:false,checks:[],bPackets:{},bClock:null};
 const cache=new Map(),disclosures={};
 let controller=null,epoch=0,toastTimer;
-const now=()=>state.mode==='synthetic'?DEMO_TIME:Date.now();
+const now=()=>state.mode==='synthetic'?(state.bClock||DEMO_TIME):Date.now();
 const list=()=>state.mode==='synthetic'?demoLocal:local;
 const watchStore=()=>state.mode==='synthetic'?demoWatch:watch;
 const waveFor=mint=>state.waves[mint]?projectWave(state.waves[mint],mint,now(),{synthetic:state.mode==='synthetic'}):unknownWave(mint,state.waveErrors[mint]||'Wave evidence has not been collected.');
@@ -50,7 +52,7 @@ function renderRadar(){
  '<p class="status">'+(state.loading?'Reading available evidence…':scans.length?'Manual scan · '+time(Math.max(...scans.map(s=>s.asOf))):'What deserves a closer look?')+'</p>'+
  '<div class="radar-tabs" role="group" aria-label="Candidate filter">'+FILTERS.map(x=>'<button class="ghost" data-radar-filter="'+x+'" aria-pressed="'+(state.radarFilter===x)+'">'+x+'</button>').join('')+'</div>'+
  (state.error?'<p class="warning" role="alert">'+esc(state.error)+(scans.length?' Previous observations retained with original clocks.':'')+'</p>':'')+
- '<div id="cards">'+(rows.length?rows.map(r=>compactCard(r,views[r.mint],now(),watchStore().state().rows.some(w=>w.mint===r.mint),state.mode==='synthetic')).join(''):
+ '<div id="cards">'+(rows.length?rows.map(r=>state.bPackets[r.mint]?intelligenceCard(r,adaptIntelligence(state.bPackets[r.mint],r.mint,now(),{synthetic:state.mode==='synthetic'})):compactCard(r,views[r.mint],now(),watchStore().state().rows.some(w=>w.mint===r.mint),state.mode==='synthetic')).join(''):
  '<div class="empty"><h2>'+(scans.length?(all().length?'No supported matches.':'Quiet is a result.'):'See the shift. Check the evidence.')+'</h2><p>'+
  (scans.length?(all().length?'No loaded candidate has evidence for this filter. Try All to see unclassified observations.':scans.every(s=>s.checked>0)?'Nothing qualified in the evaluated subset. No recommendation manufactured.':'Insufficient complete evidence to evaluate candidates.'):'Run a manual scan or inspect any token. No wallet needed.')+
  '</p><button class="ghost" data-nav="lookup">Paste a CA</button></div>')+'</div>'+
@@ -60,10 +62,12 @@ function renderRadar(){
  filterPanel(state,[...new Set(all().map(x=>x.venue))])+'</details>'+localPanel();
 }
 function renderLookup(){
+ if(state.historical==='DIDI'){root.innerHTML=didiHistorical();return;}
  if(state.historical){root.innerHTML='<div class="detail-body">'+historicalInspect(woflReference())+'</div>';return;}
  if(state.selected){
   const d=state.detail||{};
   root.innerHTML='<div class="detail-body">'+forensicInspect(state.selected,{...d,loading:state.loading,now:now(),synthetic:state.mode==='synthetic',watched:watchStore().state().rows.some(r=>r.mint===state.selected.mint)},waveFor(state.selected.mint),projectSupply(d.supply,state.selected.mint,now(),{synthetic:state.mode==='synthetic'}))+'</div>';
+  if(state.bPackets[state.selected.mint])root.querySelector('.supply').outerHTML=intelligenceBrief(adaptIntelligence(state.bPackets[state.selected.mint],state.selected.mint,now(),{synthetic:state.mode==='synthetic'}));
  }else{
   root.innerHTML='<div class="page-title"><div><h1 tabindex="-1">Inspect</h1></div></div>'+
    '<p class="muted">Any Solana CA. No discovery minimum. No wallet connection.</p><form class="lookup-form" id="lookup-form"><label for="mint-input">Solana token contract address</label><input id="mint-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a token CA" value="'+esc(state.lookup)+'" aria-describedby="lookup-help"><div class="lookup-actions"><button>Check token</button><button type="button" class="ghost" data-paste>Paste</button></div><p id="lookup-help" class="muted">CA or supported Pump.fun coin link. A shared link fills this field; it never auto-queries.</p><p id="lookup-error" role="alert"></p></form>'+testCases()+localPanel();
@@ -149,7 +153,7 @@ async function inspect(mint){
  const errors={},out={};state.detail.errors=errors;
  async function read(route){
   try{const value=await client.get(route,mint,ctrl.signal);if(ticket!==epoch)return;out[route]=value;
-   if(route==='wave'){state.waves[mint]=value;delete state.waveErrors[mint];}
+   if(route==='wave'){if(value?.version==='wave-intelligence/2')state.bPackets[mint]=value;else if(value?.intelligence?.version==='wave-intelligence/2')state.bPackets[mint]=value.intelligence;state.waves[mint]=value;delete state.waveErrors[mint];}
    else if(route==='intel')state.detail.wallet=walletView(value,mint,old?.intel,now());
    else if(route==='lookup')state.detail.fees=feeView(value,mint,null,now());
    else if(route==='market'){state.detail.market=value;state.selected={...state.selected,name:clean(value.name)||row.name,symbol:clean(value.symbol,32)||row.symbol};}
@@ -179,6 +183,8 @@ function saveObservation(){
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copied.');}catch{toast('Copy unavailable. The exact CA is in the evidence disclosure.');}}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-b-example')){cancel();state.mode='synthetic';state.scans={};state.first={};state.waves={};state.checks=[];state.performance=null;state.performanceSource=null;state.bClock=bExample.observedAt;state.historical=false;state.bPackets={[bExample.mint]:bExample};state.page='lookup';state.selected={mint:bExample.mint,symbol:'B DEMO',name:'Actual B engine · synthetic',marketCap:null,liquidity:null,ageMs:null};state.detail={};render();scrollTo(0,0);return;}
+ if(b.hasAttribute('data-didi')){cancel();state.historical='DIDI';state.page='lookup';render();scrollTo(0,0);return;}
  if(b.hasAttribute('data-wofl')){cancel();state.historical=true;state.page='lookup';render();scrollTo(0,0);root.querySelector('h1')?.focus({preventScroll:true});return;}
  if(b.hasAttribute('data-exit-historical')){state.historical=false;go('lookup');return;}
  if(b.dataset.radarFilter){state.radarFilter=b.dataset.radarFilter;render();return;}
@@ -202,10 +208,10 @@ document.addEventListener('click',async e=>{
  if(b.hasAttribute('data-clear-report')){state.performance=null;state.performanceSource=null;render();return;}
  if(b.hasAttribute('data-reset-filters')){state.filters={};state.sort='earliest';render();return;}
  if(b.hasAttribute('data-demo')){
-  cancel();state.historical=false;state.checks=[];state.radarFilter='All';state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.waves={};state.waveErrors={};state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());for(const [i,r]of all().entries())state.waves[r.mint]=demoWave(r.mint,i?'DISTRIBUTING':'REAWAKENING');render();scrollTo(0,0);return;
+  cancel();state.bPackets={};state.bClock=null;state.historical=false;state.checks=[];state.radarFilter='All';state.mode='synthetic';state.scans={};state.first={};state.selected=null;state.detail=null;state.waves={};state.waveErrors={};state.performance=adaptWorkerReport(demoPerformance(),{synthetic:true});state.page='radar';state.filters={};state.error='';putScan(demoScan());for(const [i,r]of all().entries())state.waves[r.mint]=demoWave(r.mint,i?'DISTRIBUTING':'REAWAKENING');render();scrollTo(0,0);return;
  }
  if(b.hasAttribute('data-demo-quiet')){if(state.mode!=='synthetic')return;putScan(demoScan(true));state.page='radar';render();return;}
- if(b.hasAttribute('data-exit-demo')){cancel();state.historical=false;state.checks=[];state.radarFilter='All';state.performanceSource=null;state.waves={};state.waveErrors={};state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.filters={};state.sort='earliest';state.family='radar-pilot-1';state.page='radar';render();return;}
+ if(b.hasAttribute('data-exit-demo')){cancel();state.bPackets={};state.bClock=null;state.historical=false;state.checks=[];state.radarFilter='All';state.performanceSource=null;state.waves={};state.waveErrors={};state.mode='public';state.scans={};state.first={};state.selected=null;state.detail=null;state.performance=null;state.error='';state.filters={};state.sort='earliest';state.family='radar-pilot-1';state.page='radar';render();return;}
 });
 root.addEventListener('submit',e=>{
  e.preventDefault();

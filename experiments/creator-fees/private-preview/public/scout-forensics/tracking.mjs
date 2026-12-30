@@ -33,7 +33,7 @@ export function trackingView(store,log,now,synthetic,seenMints,report,rawReport)
  try{imported=importedHealth(rawReport,report);}catch(e){importError=e.message;}
  return '<div class="page-title"><h1 tabindex="-1">Tracking</h1><button class="ghost" data-nav="performance">Performance</button></div>'+
  '<p class="collection-status"><span aria-hidden="true">●</span> Manual only · no background collection</p>'+
- '<dl class="tracking-health">'+metric('Last successful observation',time(h.last))+metric('Next checkpoint','Not scheduled')+metric('Candidates tracked',h.tracked)+metric('Completed observations',h.completed+' in this tab')+metric('Missed checks','Unknown · no schedule')+'</dl>'+
+ '<p class="muted">Background collection: inactive in this prototype. Source: manual browser market receipts. Imported worker snapshots do not establish current collection.</p><dl class="tracking-health">'+metric('Last successful observation',time(h.last))+metric('Next checkpoint','Not scheduled')+metric('Candidates tracked',h.tracked)+metric('Completed observations',h.completed+' in this tab')+metric('Missed checks','Unknown · no schedule')+'</dl>'+
  '<p class="muted">'+(synthetic?'DEMO / SYNTHETIC · memory only':s.persistent?'Tracked tokens saved on this device':'Tracked tokens in this session only')+'. Completed = up to 100 distinct successful market observations in this tab; not all historical checkpoints.</p>'+
  (s.error?'<p class="warning">'+esc(s.error)+'</p>':'')+
  (s.rows.length?s.rows.map(r=>{

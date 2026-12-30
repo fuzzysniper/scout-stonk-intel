@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 const publicRoot=new URL('../private-preview/public/scout-forensics/',import.meta.url);
 const read=p=>readFileSync(new URL(p,publicRoot),'utf8');
 export function bundle(files){
- const ordered=['model.mjs','wallet.mjs','fees.mjs','performance.mjs','client.mjs','local.mjs','view.mjs','fixtures.mjs','relationships.mjs','wave.mjs','watch.mjs','wave-view.mjs','wave-fixtures.mjs','supply.mjs','presentation.mjs','tracking.mjs','app.mjs'];
+ const ordered=['model.mjs','wallet.mjs','fees.mjs','performance.mjs','client.mjs','local.mjs','view.mjs','fixtures.mjs','relationships.mjs','wave.mjs','watch.mjs','wave-view.mjs','wave-fixtures.mjs','supply.mjs','presentation.mjs','tracking.mjs','intelligence.mjs','b-example.mjs','app.mjs'];
  let code='globalThis.SCOUT_OFFLINE=true;\nconst scoutModules={};\n';
  for(const path of ordered){
   let source=files[path];
@@ -14,7 +14,7 @@ export function bundle(files){
  }
  return code;
 }
-const list=['model.mjs','wallet.mjs','fees.mjs','performance.mjs','client.mjs','local.mjs','view.mjs','fixtures.mjs','relationships.mjs','wave.mjs','watch.mjs','wave-view.mjs','wave-fixtures.mjs','supply.mjs','presentation.mjs','tracking.mjs','app.mjs'];
+const list=['model.mjs','wallet.mjs','fees.mjs','performance.mjs','client.mjs','local.mjs','view.mjs','fixtures.mjs','relationships.mjs','wave.mjs','watch.mjs','wave-view.mjs','wave-fixtures.mjs','supply.mjs','presentation.mjs','tracking.mjs','intelligence.mjs','b-example.mjs','app.mjs'];
 const files=Object.fromEntries(list.map(p=>[p,read(p)]));
 const template=read('index.template.html').replace('__STYLE__',read('style.css'));
 const live=template.replace('__CSP__','').replace('__SCRIPT__','<script type="module" src="./app.mjs"></script>');

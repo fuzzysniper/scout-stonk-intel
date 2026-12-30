@@ -72,6 +72,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx tsc --noEmit
       - name: New UI and tests lint without warnings
-        run: npx eslint experiments/creator-fees/private-preview/public/scout-forensics/app.mjs experiments/creator-fees/private-preview/public/scout-forensics/supply.mjs experiments/creator-fees/private-preview/public/scout-forensics/presentation.mjs experiments/creator-fees/private-preview/public/scout-forensics/tracking.mjs experiments/creator-fees/radar-forensics/tests/ --max-warnings 0
+        run: npx eslint experiments/creator-fees/private-preview/public/scout-forensics/app.mjs experiments/creator-fees/private-preview/public/scout-forensics/supply.mjs experiments/creator-fees/private-preview/public/scout-forensics/presentation.mjs experiments/creator-fees/private-preview/public/scout-forensics/tracking.mjs experiments/creator-fees/private-preview/public/scout-forensics/intelligence.mjs experiments/creator-fees/radar-forensics/tests/*.mjs --max-warnings 0
       - run: npm run lint
       - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
