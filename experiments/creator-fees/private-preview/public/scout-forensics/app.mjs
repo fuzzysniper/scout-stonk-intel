@@ -5,10 +5,9 @@ import {feeView} from './fees.mjs';
 import {adaptWorkerReport,performanceImport} from './performance.mjs';
 import {createClient} from './client.mjs';
 import {createLocal} from './local.mjs';
-import {esc,card,filterPanel,detail,performance,time,short,ago} from './view.mjs';
+import {esc,filterPanel,performance,time,short} from './view.mjs';
 import {projectWave,unknownWave,rankWaves,uniqueCandidates} from './wave.mjs';
 import {createWatch} from './watch.mjs';
-import {waveCard,investigate,watchList} from './wave-view.mjs';
 import {compactCard,filterRadar,FILTERS,forensicInspect,historicalInspect} from './presentation.mjs';
 import {projectSupply,woflReference} from './supply.mjs';
 import {trackingView,recordCheck} from './tracking.mjs';
@@ -129,7 +128,7 @@ async function scan(){
  finally{if(ticket===epoch){state.loading=false;render();}}
 }
 function remember(r){list().inspect({mint:r.mint,name:r.name,symbol:r.symbol,at:r.observedAt||now()});}
-async function inspect(mint,{refresh=false}={}){
+async function inspect(mint){
  state.historical=false;
  if(!isMint(mint)){toast('Check the exact Solana mint.');return;}
  if(state.mode==='synthetic'&&!demoScan().matches.some(r=>r.mint===mint)){toast('Exit examples before investigating a real CA. No request was made.');return;}

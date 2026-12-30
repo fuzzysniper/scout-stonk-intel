@@ -85,7 +85,7 @@ test('SYNTHETIC Tracking retains disappeared candidates; Performance remains sec
  await tools(page);await page.getByRole('button',{name:'Exit examples',exact:true}).click();await page.getByRole('button',{name:'TRACKING',exact:true}).click();await expect(page.locator('.tracked-entry')).toHaveCount(0);
  expect(await page.evaluate(()=>localStorage.getItem('unfarmd.scout.v4.watch.1'))).toBeNull();expect(g.api).toEqual([]);expect(g.errors).toEqual([]);
 });
-test('SYNTHETIC wire: arbitrary CA, partial evidence, manual persistence and stale state',async({page},info)=>{
+test('SYNTHETIC wire: arbitrary CA, partial evidence, manual persistence and stale state',async({page})=>{
  const g=await guard(page);await page.clock.install({time:DEMO_TIME});let phase=0;
  await page.route('**/api/*',async route=>{
   const u=new URL(route.request().url()),m=u.searchParams.get('mint'),name=u.pathname.split('/').at(-1),at=DEMO_TIME+phase*60000;

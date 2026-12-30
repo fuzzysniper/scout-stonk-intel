@@ -1,4 +1,4 @@
-import {esc,usd,pct,short,time,ago,detail} from './view.mjs';
+import {esc,usd,pct,time,ago,detail} from './view.mjs';
 import {fresh,isMint,reason,warnings} from './model.mjs';
 import {finding} from './wave.mjs';
 import {waveReceipts,waveBrief} from './wave-view.mjs';

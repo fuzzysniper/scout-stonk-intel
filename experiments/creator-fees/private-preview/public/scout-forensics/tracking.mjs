@@ -23,7 +23,7 @@ export function importedHealth(raw,p){
 function importedRows(raw,p){
  if(!p||p.mode!=='browser-local-import'||!Array.isArray(raw?.log))return '<p class="muted">Individual checkpoints are not supplied by this compact report. No token outcomes are invented.</p>';
  return raw.log.map(r=>'<details class="tracked-entry"><summary>'+esc(short(r.mint))+' · '+esc(time(r.observedAt))+'</summary><code>'+esc(r.mint)+'</code>'+['5m','15m','1h','6h','24h'].map(h=>{
-  const v=r.checkpoints?.[h],stats=p.rows.find(x=>x.h===h);
+  const v=r.checkpoints?.[h];
   return '<div class="line"><span>'+h+'</span><strong>'+esc(v===null?'Missed':v===undefined?'Not recorded':pct(v.returnPct))+'</strong></div>'+(v?'<small>'+esc(time(v.observedAt))+' · quoted price, before costs</small>':'<small>Missing evidence is retained; no fill-forward.</small>');
  }).join('')+'</details>').join('');
 }
