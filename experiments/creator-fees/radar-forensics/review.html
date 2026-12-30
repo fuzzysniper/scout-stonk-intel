@@ -1087,7 +1087,8 @@ function go(page,{preserve=false}={}){
  if(state.page==='radar')state.radarY=scrollY;
  cancel();state.historical=false;state.page=page;if(page==='lookup'&&!preserve){state.selected=null;state.detail=null;}
  render();history.replaceState(null,'','#'+page);
- requestAnimationFrame(()=>{if(page==='radar')scrollTo(0,state.radarY);else{scrollTo(0,0);root.querySelector('h1,button')?.focus({preventScroll:true});}});
+ const navigationEpoch=epoch;
+ requestAnimationFrame(()=>{if(epoch!==navigationEpoch||state.page!==page||root.contains(document.activeElement)&&document.activeElement?.matches('input,select,button,a,summary'))return;if(page==='radar')scrollTo(0,state.radarY);else{scrollTo(0,0);root.querySelector('h1,button')?.focus({preventScroll:true});}});
 }
 function putScan(raw){
  const scan=normalizeScan(raw,state.first,state.mode);

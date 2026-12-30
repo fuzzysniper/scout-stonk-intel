@@ -34,7 +34,7 @@ test('SYNTHETIC compact Radar, filters, keyboard/touch, axe and 200% reflow',asy
  await first.getByText('Evidence & exact CA',{exact:true}).focus();await page.keyboard.press('Enter');await expect(first.locator('code')).toContainText(mint);
  const sizes=await page.locator('button:visible,summary:visible').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().height));expect(sizes.every(h=>h>=44)).toBe(true);
  if(info.project.use.hasTouch)await page.getByRole('button',{name:'INSPECT',exact:true}).tap();else await page.getByRole('button',{name:'INSPECT',exact:true}).click();
- await page.getByLabel('Solana token contract address').focus();await expect(page.locator('body')).toHaveClass(/typing/);await page.keyboard.type('not a mint');await page.keyboard.press('Enter');await expect(page.locator('#lookup-error')).toContainText('complete Solana');
+ await page.getByLabel('Solana token contract address').focus();await expect(page.locator('body')).toHaveClass(/typing/);await page.keyboard.type('not a mint');await expect(page.locator('#mint-input')).toHaveValue('not a mint');await page.keyboard.press('Enter');await expect(page.locator('#lookup-error')).toContainText('complete Solana');
  await page.keyboard.press('Tab');await page.keyboard.press('Tab');await page.evaluate(()=>document.documentElement.style.fontSize='32px');await noOverflow(page);
  await page.screenshot({path:info.outputPath('SYNTHETIC-reflow-200.png'),fullPage:true});
  expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
@@ -131,4 +131,13 @@ test('Offline standalone denies source requests, preserves empty/error and exact
  await expect(page.getByRole('button',{name:'Refresh evidence',exact:true})).toBeEnabled();await expect(page.locator('.supply')).toContainText('SUPPLY UNKNOWN');await expect(page.locator('#screen')).not.toContainText('79.31%');
  await noOverflow(page);await page.screenshot({path:info.outputPath('OFFLINE-unavailable.png'),fullPage:true});
  expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+
+test('deferred navigation never steals an explicitly focused CA field',async({page})=>{
+ const g=await guard(page);await page.goto('/review.html');
+ await page.evaluate(()=>{window.pendingNavigation=[];window.originalRAF=window.requestAnimationFrame;window.requestAnimationFrame=cb=>{window.pendingNavigation.push(cb);return 1;};});
+ await page.getByRole('button',{name:'INSPECT',exact:true}).click();await page.locator('#mint-input').focus();
+ await page.evaluate(()=>{window.requestAnimationFrame=window.originalRAF;window.pendingNavigation.forEach(cb=>cb(performance.now()));});
+ await expect(page.locator('#mint-input')).toBeFocused();await page.keyboard.type('invalid');await page.keyboard.press('Enter');await expect(page.locator('#lookup-error')).toContainText('complete Solana');
+ expect(g.api).toEqual([]);expect(g.errors).toEqual([]);
 });
