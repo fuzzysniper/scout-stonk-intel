@@ -1,0 +1,109 @@
+{
+  "version": "scout-decision-card/1",
+  "mode": "SYNTHETIC",
+  "observedAt": 1798657200000,
+  "evaluatedAt": 1798657200000,
+  "questions": [
+    {
+      "id": "launchSelling",
+      "state": "SLOWING",
+      "summary": "Launch-linked selling declined across three equal windows.",
+      "sourceClocks": {
+        "latestReceiptAt": 1798657200000,
+        "oldestSourceAt": 1798657200000,
+        "latestSourceAt": 1798657200000,
+        "unknownSourceClocks": 0
+      },
+      "unknowns": [],
+      "invalidationConditions": [
+        "NEW_UNATTRIBUTED_SELLER",
+        "MISSING_EQUAL_WINDOW",
+        "SOURCE_REORG_OR_CLOCK_ERROR"
+      ],
+      "detailsKey": "answers.launchSelling"
+    },
+    {
+      "id": "sellableInventory",
+      "state": "REMAINING_IN_ATTRIBUTED_ACCOUNTS",
+      "summary": "Launch-linked accounts still hold sellable inventory, including covered withdrawable pool balances.",
+      "sourceClocks": {
+        "latestReceiptAt": 1798657200000,
+        "oldestSourceAt": 1798657200000,
+        "latestSourceAt": 1798657200000,
+        "unknownSourceClocks": 0
+      },
+      "unknowns": [],
+      "invalidationConditions": [
+        "NEW_CONTROLLED_ACCOUNT",
+        "INVENTORY_REFILL",
+        "UNKNOWN_WITHDRAWAL_OR_TRANSFER_RESTRICTION"
+      ],
+      "detailsKey": "answers.sellableInventory"
+    },
+    {
+      "id": "independentLargeBuyers",
+      "state": "OBSERVED_REPEAT_RETAINING_LARGE_BUYERS",
+      "summary": "4 large wallets repeatedly bought and retained purchases in the covered trailing windows; independent ownership is not proven.",
+      "sourceClocks": {
+        "latestReceiptAt": 1798657200000,
+        "oldestSourceAt": 1798657200000,
+        "latestSourceAt": 1798657200000,
+        "unknownSourceClocks": 0
+      },
+      "unknowns": [
+        "MISSING_6H"
+      ],
+      "invalidationConditions": [
+        "NEW_DEPENDENCE_LINK",
+        "LARGE_HOLDER_SELL_OR_TRANSFER",
+        "MISSING_MOVEMENT_HISTORY"
+      ],
+      "detailsKey": "answers.independentLargeBuyers"
+    },
+    {
+      "id": "buyerBreadth",
+      "state": "PASSES_OBSERVED_REMOVAL_TEST",
+      "summary": "Observed retained buying still covers observed selling after removing each accumulator in turn. This arithmetic test cannot predict price survival.",
+      "sourceClocks": {
+        "latestReceiptAt": 1798657200000,
+        "oldestSourceAt": 1798654561000,
+        "latestSourceAt": 1798657200000,
+        "unknownSourceClocks": 0
+      },
+      "unknowns": [],
+      "invalidationConditions": [
+        "DOMINANT_BUYER_REMOVED",
+        "PRICE_OR_LIQUIDITY_DETERIORATION",
+        "UNKNOWN_BUYER_RELATIONSHIPS"
+      ],
+      "detailsKey": "answers.buyerBreadth"
+    },
+    {
+      "id": "walletHistory",
+      "state": "NOT_ESTABLISHED",
+      "summary": "Repeatable performance is unestablished; 6 required wallet histories are unavailable.",
+      "sourceClocks": {
+        "latestReceiptAt": null,
+        "oldestSourceAt": null,
+        "latestSourceAt": null,
+        "unknownSourceClocks": 0
+      },
+      "unknowns": [
+        "MISSING_WALLET_HISTORY"
+      ],
+      "invalidationConditions": [
+        "MISSING_FEES_OR_CLOSED_ACCOUNTS",
+        "OPEN_EXPOSURE_MISTAKEN_FOR_REALIZED",
+        "OUTCOME_SELECTED_OR_OVERLAPPING_HISTORY"
+      ],
+      "detailsKey": "answers.walletHistory"
+    }
+  ],
+  "researchWallets": [
+    "F8G737omdDwqPRW1rJ66TgKh21EiCFgZxbvACwNsTRf",
+    "BwRFwsE1bURRcLwdQbo9M7A1GRTUgkAswXHo7EeH7pFx"
+  ],
+  "notice": "Synthetic research demonstration. No verified wallet performance or prediction.",
+  "genuineValidatedPositions": 0,
+  "activate": false
+}
