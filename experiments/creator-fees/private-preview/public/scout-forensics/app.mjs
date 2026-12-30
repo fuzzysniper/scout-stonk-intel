@@ -46,7 +46,7 @@ function localPanel(){
  '<button class="ghost" data-clear-local>Clear recent CAs</button></details>';
 }
 function renderRadar(){
- const scans=Object.values(state.scans),filtered=uniqueCandidates(selectRows(all(),state.filters,state.sort)),views=Object.fromEntries(filtered.map(r=>[r.mint,waveFor(r.mint)]));
+ const scans=Object.values(state.scans),filtered=uniqueCandidates(selectRows(all(),state.filters,state.sort)),views=Object.fromEntries(filtered.map(r=>[r.mint,state.bPackets[r.mint]?{...waveFor(r.mint),state:adaptIntelligence(state.bPackets[r.mint],r.mint,now(),{synthetic:state.mode==='synthetic'}).state}:waveFor(r.mint)]));
  const ranked=state.sortWave?rankWaves(filtered,views,now()):filtered,rows=filterRadar(ranked,views,state.radarFilter);
  root.innerHTML='<div class="page-title"><h1 tabindex="-1">Radar</h1><button data-scan '+(state.loading?'disabled':'')+'>'+(state.loading?'Scanning…':'Scan now')+'</button></div>'+
  '<p class="status">'+(state.loading?'Reading available evidence…':scans.length?'Manual scan · '+time(Math.max(...scans.map(s=>s.asOf))):'What deserves a closer look?')+'</p>'+
@@ -123,7 +123,7 @@ async function scan(){
   async function enrich(){while(queue.length&&ticket===epoch){
    const row=queue.shift();
    try{const packet=state.mode==='synthetic'?demoWave(row.mint):await client.get('wave',row.mint,ctrl.signal);
-    if(ticket!==epoch)return;state.waves[row.mint]=packet;delete state.waveErrors[row.mint];
+    if(ticket!==epoch)return;if(packet?.version==='wave-intelligence/2')state.bPackets[row.mint]=packet;else if(packet?.intelligence?.version==='wave-intelligence/2')state.bPackets[row.mint]=packet.intelligence;state.waves[row.mint]=packet;delete state.waveErrors[row.mint];
    }catch(e){if(ticket===epoch){delete state.waves[row.mint];state.waveErrors[row.mint]=e.message;}}
    if(ticket===epoch){watchStore().observe(row.mint,checkpoint(row));const y=scrollY;render();scrollTo(0,y);}
   }}

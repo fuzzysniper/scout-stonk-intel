@@ -10,7 +10,7 @@ const age=r=>r.ageMs==null?'Age unknown':r.ageMs<3600000?Math.floor(r.ageMs/6000
 export const FILTERS=['Second Wave','Accumulating','Distribution','All'];
 export function filterRadar(rows,views,filter='All'){
  if(!FILTERS.includes(filter))return [];
- return rows.filter(r=>filter==='All'||(filter==='Second Wave'?['RESET','REAWAKENING','EXPANDING']:filter==='Accumulating'?['ACCUMULATING']:['DISTRIBUTING']).includes(views[r.mint]?.state));
+ return rows.filter(r=>filter==='All'||(filter==='Second Wave'?['RESET','REAWAKENING','EXPANDING','ABSORBING SUPPLY','DISTRIBUTION SLOWING','POSSIBLE EXHAUSTION','EXPANSION']:filter==='Accumulating'?['ACCUMULATING','INDEPENDENT ACCUMULATION']:['DISTRIBUTING','ACTIVE DISTRIBUTION','FAILED RECOVERY']).includes(views[r.mint]?.state));
 }
 export function compactCard(r,w,now,watched,synthetic){
  const current=fresh(w?.asOf,now),state=current?w.state:'INSUFFICIENT EVIDENCE';
