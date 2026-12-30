@@ -33,7 +33,8 @@
       "fix/native-preview-union": false,
       "research/creator-fees-v0": false,
       "research/second-wave-b-v2": false,
-      "research/wallet-intelligence-b2": false
+      "research/wallet-intelligence-b2": false,
+      "research/second-wave-decisions-b3": false
     }
   }
 }
