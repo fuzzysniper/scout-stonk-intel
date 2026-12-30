@@ -1,0 +1,45 @@
+name: Second Wave intelligence B SOURCE OFF
+on:
+  pull_request:
+    branches: [research/second-wave-b-v1]
+permissions:
+  contents: read
+concurrency:
+  group: second-wave-intelligence-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  intelligence-offline-build:
+    if: github.head_ref == 'research/second-wave-b-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: New analytics and exact frozen previous engine; no source or database calls
+        run: |
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
+          node --test --test-isolation=none experiments/creator-fees/second-wave-v2/test/*.test.mjs
+          node experiments/creator-fees/second-wave-v2/demo.mjs >/dev/null
+          wave_replay=$(mktemp -d)
+          git worktree add --detach "$wave_replay/frozen" 0a86d1c6da53c5e01a3eb61fb72fd350dd1f45b2
+          ln -s "$PWD/node_modules" "$wave_replay/frozen/node_modules"
+          (cd "$wave_replay/frozen" && node --test --test-isolation=none experiments/creator-fees/second-wave/test/*.test.mjs)
+          node --test --test-isolation=none experiments/creator-fees/multi-ca-checks/radar.test.mjs experiments/creator-fees/multi-ca-checks/discover.test.mjs
+          bash tests/native-pilot/root-offline.sh
+      - run: npx --no-install tsc --noEmit
+      - run: npm run lint
+      - name: Production build and archive validation; source OFF
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+          PRODUCTION_RPC_ENABLED: 'false'
+        run: |
+          export NODE_OPTIONS="--import=$PWD/tests/security114/local-only.mjs --import=$PWD/tests/native-postgres/no-database.mjs"
+          npm run build
+          bash scripts/archive-tool.sh check 0a86d1c6da53c5e01a3eb61fb72fd350dd1f45b2

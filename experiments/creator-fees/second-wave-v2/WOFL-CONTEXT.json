@@ -1,0 +1,51 @@
+{
+  "version": "wofl-context/1",
+  "synthetic": false,
+  "mint": "EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX",
+  "provider": "DEX Screener",
+  "endpoint": "https://api.dexscreener.com/tokens/v1/solana/EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX",
+  "httpStatus": 200,
+  "bodySha256": "8258745d35cc6e951ad8ea75ab8962855543e554fbee4de863da362d85029574",
+  "bytes": 1427,
+  "requestStartedAt": "2026-12-30T14:23:08.410Z",
+  "receivedAt": "2026-12-30T14:23:08.830Z",
+  "sourceGeneratedAt": null,
+  "exactMintWsolPairAddresses": [],
+  "canonicalPoolVerified": false,
+  "finalizedTransactionsVerified": 0,
+  "genuineProspectiveSamples": 0,
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "client_proxy_unreachable",
+      "httpStatus": null,
+      "providerResponseObserved": false
+    },
+    {
+      "attempt": 2,
+      "status": "received",
+      "httpStatus": 200,
+      "providerResponseObserved": true
+    }
+  ],
+  "limits": {
+    "deadlineSeconds": 12,
+    "bodyCapBytes": 1048576,
+    "followRedirects": false,
+    "recurring": false
+  },
+  "rights": "No redistribution license inferred. No raw body or financial figures published; source context only.",
+  "limitations": [
+    "Provider-reported pool identities are not chain-verified account ownership or withdrawal rights.",
+    "No withdrawal-to-sell sequence, funding independence, controlled inventory or historical completeness is established.",
+    "Reported source generation time unknown. Not an executable quote or an enrolled prospective sample.",
+    "The returned quote mint is not WSOL. No quote denomination, USD peg, owner identity or canonical pool is inferred."
+  ],
+  "activate": false,
+  "exactMintReportedPairs": [
+    {
+      "pair": "DFVc4dG3WQBKntweaRRVfZNCkqxJHwUn55CYscbfW3ot",
+      "quoteMint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+    }
+  ]
+}
