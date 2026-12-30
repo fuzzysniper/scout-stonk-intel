@@ -62,7 +62,7 @@ test('WOFL supplied historical illustration stays outside discovery and genuine 
 });
 test('SYNTHETIC Inspect retains original fee, market and wallet details and returns to Radar position',async({page},info)=>{
  const g=await guard(page);await examples(page);
- const last=page.getByRole('button',{name:'Inspect',exact:true}).last();await last.scrollIntoViewIfNeeded();const y=await page.evaluate(()=>scrollY);await last.click();
+ const last=page.getByRole('button',{name:'Inspect',exact:true}).last();await last.scrollIntoViewIfNeeded();await page.evaluate(()=>document.addEventListener('click',()=>{window.departureScrollY=scrollY;},{capture:true,once:true}));await last.click();const y=await page.evaluate(()=>window.departureScrollY);
  await expect(page.locator('.supply')).toContainText('SUPPLY UNKNOWN');
  for(const label of ['Market & detection','Wallet participation','Creator fees & beneficiaries','Other risks & missing proof']){
   await page.getByText(label,{exact:true}).click();
