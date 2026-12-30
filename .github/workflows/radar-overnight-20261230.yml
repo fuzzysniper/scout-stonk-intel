@@ -1,0 +1,67 @@
+name: Radar overnight public observations 2026-12-30
+on:
+  push:
+    branches: ['research/radar-overnight-20261230']
+permissions:
+  contents: read
+concurrency:
+  group: radar-overnight-20261230
+  cancel-in-progress: false
+jobs:
+  collect1:
+    if: github.run_attempt == 1 && github.event.created && github.repository == 'fuzzysniper/scout-stonk-intel'
+    runs-on: ubuntu-latest
+    timeout-minutes: 285
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test experiments/creator-fees/radar-worker/journal.test.mjs
+      - name: Collect until 04:29 UTC
+        run: bash experiments/creator-fees/radar-worker/overnight.sh 2026-12-30T04:29:00Z
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-first
+          path: observations/
+          retention-days: 5
+          if-no-files-found: error
+      - name: Collect until 08:30 UTC
+        run: bash experiments/creator-fees/radar-worker/overnight.sh 2026-12-30T08:30:00Z
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-half
+          path: observations/
+          retention-days: 5
+          if-no-files-found: error
+  collect2:
+    if: github.run_attempt == 1 && github.event.created && github.repository == 'fuzzysniper/scout-stonk-intel'
+    needs: collect1
+    runs-on: ubuntu-latest
+    timeout-minutes: 285
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test experiments/creator-fees/radar-worker/journal.test.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: radar-half
+          path: observations
+      - run: test -s observations/radar.sqlite
+      - name: Collect until 12:45 UTC
+        run: bash experiments/creator-fees/radar-worker/overnight.sh 2026-12-30T12:45:00Z
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-morning
+          path: observations/
+          retention-days: 5
+          if-no-files-found: error
