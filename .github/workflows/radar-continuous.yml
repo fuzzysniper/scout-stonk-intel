@@ -1,0 +1,68 @@
+name: SCOUT continuous observations
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/radar-continuous.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: scout-public-collector-v4
+  cancel-in-progress: false
+jobs:
+  collect:
+    if: github.repository == 'fuzzysniper/scout-stonk-intel' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 205
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: radar-ops
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: df4883f2f2a6402954d67a7717c581da16d6895c
+          path: pilot
+          sparse-checkout: |
+            experiments/creator-fees/radar-worker
+            experiments/creator-fees/private-preview/api
+            experiments/creator-fees/private-preview/lib
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test radar-ops/flow.test.mjs pilot/experiments/creator-fees/radar-worker/journal.test.mjs
+      - name: Restore last main checkpoint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir state
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/radar-continuous.yml/runs?branch=main&per_page=25")
+          for id in $(jq -r '.workflow_runs[] | select(.status=="completed" and .event!="pull_request") | .id' <<<"$runs"); do
+            test "$id" != "$GITHUB_RUN_ID" || continue
+            artifacts=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts")
+            if jq -e '.artifacts[]|select(.name=="radar-state" and .expired==false)' <<<"$artifacts" >/dev/null; then
+              gh run download "$id" -n radar-state -D state
+              test -s state/radar.sqlite
+              rm -f state/report.json state/wallets.ndjson
+              echo "Resumed from $id"
+              break
+            fi
+          done
+          if [[ ! -s state/radar.sqlite ]]; then echo "::warning::Starting a fresh journal"; fi
+      - name: Observe public pools
+        run: node radar-ops/resume.mjs && node radar-ops/collect.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('state/report.json') != ''
+        with:
+          name: radar-state
+          path: |
+            state/radar.sqlite
+            state/report.json
+            state/wallets.ndjson
+          retention-days: 3
+          if-no-files-found: error
