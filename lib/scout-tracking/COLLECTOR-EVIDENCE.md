@@ -24,7 +24,7 @@ Read-only GitHub metadata returned exactly two recent runs:
 Second run head: `0f105a3a1e44fcb8b30b067b8fa7188faa904de9`; job `164042595502`.
 Actual log says `Resumed from 52907410003`. Its 31 scan timestamps span
 `2026-12-31T14:28:56.539Z`–`2026-12-31T17:29:04.203Z`.
-Thirty observed inter-scan intervals: minimum **359.964s**, median **360.283s**, maximum **360.518s**.
+Thirty observed inter-scan intervals: minimum **359.964s**, median **360.2695s** (mean of the two middle intervals), maximum **360.518s**.
 That is approximately six minutes, not one minute and not five-minute coverage.
 There is about **6h 9m** between the previous completed job and the next start.
 Verdict: **collection and one restore occurred; uninterrupted 24/7 coverage is not demonstrated**.
