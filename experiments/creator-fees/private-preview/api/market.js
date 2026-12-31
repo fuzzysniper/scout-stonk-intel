@@ -1,3 +1,4 @@
+import {flow} from '../lib/flow.mjs';
 import {isMint} from '../lib/contract.mjs';
 const amount=x=>Number.isFinite(x)&&x>=0?x:null;
 const clean=(s,n)=>typeof s==='string'?s.normalize('NFC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
@@ -43,6 +44,7 @@ export default async function market(req,res){
    const r=await fetch('https://api.dexscreener.com/tokens/v1/solana/'+mint,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(6500)});
    if(!r.ok)throw Error();
    const data=selectMarket(await r.json(),mint);
+   if(data) data.walletFlow=await flow(mint,data.pair).catch(()=>null);
    return send(data?200:404,data||{mint});
  }catch{return send(503,{mint})}
 }
