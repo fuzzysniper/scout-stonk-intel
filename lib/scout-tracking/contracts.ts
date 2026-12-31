@@ -27,9 +27,9 @@ export type PrivateObservation = { observationId: string; acceptedAt: number; pr
     liquidityChangePct: number | null; completeIntraperiodHigh: false }; executionCosts: null };
 export type TrackingAvailable = { version: 'scout-private-tracking/1'; status: 'available';
   asOf: number; observations: PrivateObservation[]; nextCursor: null; total: number; truncated: boolean; population: 'authenticated-owner-only' };
-export type PerformanceResponse = { version: 'scout-private-performance/1'; asOf: number; primaryChecks: number;
+export type PerformanceAvailable = { version: 'scout-private-performance/1'; asOf: number; primaryChecks: number;
   repeatedChecksExcluded: number; unsuccessfulChecks: number; byClassification: object; sampledOnly: true; executionNetReturns: null };
-export type HealthResponse = { version: 'scout-tracking-health/1'; status: 'inactive' | 'awaiting-first-run' | 'healthy' | 'delayed' | 'stopped' | 'blocked';
+export type HealthAvailable = { version: 'scout-tracking-health/1'; status: 'inactive' | 'awaiting-first-run' | 'healthy' | 'delayed' | 'stopped' | 'blocked';
   asOf: number; storage: 'postgres' | 'unavailable'; lastSuccessfulTickAt: Clock; lastSourceReceiptAt: Clock;
   nextDueAt: Clock; missed: number; uncertain: number; budget: { dailyLimit: number; reservedToday: number; lifetimeReserved: number; backoffUntil: Clock } | null;
   sourceGo: false; activation: false };
@@ -37,3 +37,6 @@ export type HealthResponse = { version: 'scout-tracking-health/1'; status: 'inac
 export type Inactive<V extends string> = { version: V; status: 'inactive' | 'unavailable'; asOf?: number; sourceGo?: false; activation?: false };
 export type NewPairsResponse = NewPairsAvailable | Inactive<'scout-new-pairs-api/1'>;
 export type TrackingResponse = TrackingAvailable | Inactive<'scout-private-tracking/1'>;
+
+export type PerformanceResponse = PerformanceAvailable | Inactive<'scout-private-performance/1'>;
+export type HealthResponse = HealthAvailable | Inactive<'scout-tracking-health/1'>;

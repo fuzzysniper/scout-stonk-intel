@@ -92,6 +92,11 @@ test('unsuccessful/purged checks remain in denominators without invented zero re
  const r=decodeView({status:'available',total:1,rows:[{id:randomUUID(),owner,accepted_at:new Date(NOW-1000).toISOString(),primary_sample:true,purged:true,payloads:[],jobs:[{kind:'decision',state:'failed'}]}]},owner,codec,NOW);
  assert.equal(r.observations[0].mint,null);assert.equal(r.observations[0].checkStatus,'failed');const p=performance(r);assert.equal(p.unsuccessfulChecks,1);assert.equal(p.byClassification['NO COMPLETED DECISION']['1m'].missing,1);assert.equal(p.byClassification['NO COMPLETED DECISION']['1m'].meanPct,null);
 });
+test('unpriced checkpoint preserves genuinely reported zero liquidity without a zero return',()=>{
+ const i=input(),dm=NOW-60000,iso=t=>new Date(t).toISOString(),p=(kind,t,value)=>({kind,at:iso(t),sealed:codec.seal(owner,i.id,kind,value)});
+ const row={id:i.id,owner,accepted_at:iso(dm),primary_sample:true,purged:false,payloads:[p('input',dm,{mint:M}),p('decision',dm,{classification:'WATCH',checkStatus:'completed',evidence:evidence(dm)}),p('baseline',dm+1,{state:'observed',...quote(dm+1)}),p('1m',NOW,{...quote(NOW),state:'unpriced',priceUsd:null,liquidityUsd:0,reason:'price_unavailable'})],jobs:[{kind:'1m',state:'done',due:iso(NOW),deadline:iso(NOW+60000)}]};
+ const r=decodeView({status:'available',total:1,rows:[row]},owner,codec,NOW);assert.equal(r.observations[0].checkpoints['1m'].liquidityUsd,0);assert.equal(r.observations[0].checkpoints['1m'].returnPct,null);assert.equal(r.observations[0].checkpoints['1m'].state,'unpriced');assert.equal(performance(r).byClassification.WATCH['1m'].observed,0);
+});
 test('A adapter is exact #326 bytes; missing finalized evidence cannot invent purchase/ownership',()=>{
  assert.equal(createHash('sha256').update(readFileSync('lib/scout-tracking/pins/receipt326.mjs')).digest('hex'),'cfaf76c4111146957fd841209c1259f93c7a5df380d93fddd32875c726340bae');
  assert.throws(()=>aReceipt({tx:{},mint:M,pool:P,source:{receivedAt:NOW,responseHash:hash},implementationSha:A_HEAD,finality:'processed'}));
