@@ -80,7 +80,9 @@ DEX documentation retained in #328 states token/pair read limits of 300 requests
 ## Validation and evidence
 
 Run focused offline tests with Node 24: `node tests/scout-tracking/unit.test.mjs` and `node tests/scout-tracking/scope.test.mjs`.
-Run actual PostgreSQL/TLS: `NODE_ENV=test SCOUT_TEST_PG_BIN=<disposable-18-bin> SCOUT_TEST_PG_SHARE=<share> node tests/scout-tracking/postgres.test.mjs`.
+Run actual PostgreSQL/TLS: `NODE_ENV=test SCOUT_TEST_PG_BIN=<disposable-18-bin> SCOUT_TEST_PG_SHARE=<share> SCOUT_C_CONTRACT=<exact-C-archive> node tests/scout-tracking/postgres.test.mjs`.
 CI fetches C's exact public commit into an isolated archive and runs `consumer.test.mjs`, then unchanged root regression/security, types, lint, production build, archive, original Radar benchmark and six browser cases. The new workflow has no schedule, secrets, provider calls or artifact upload.
 
 Local: 18 unit + 18 PostgreSQL tests (including nested cases) + 3 exact-C tests + 1 scope test passed at preparation. PostgreSQL needed a correction for non-superuser ADMIN self-grant and a PL/pgSQL CASE syntax error before passing; failures were not counted as passes. The full local root run reached a pre-existing psql-dependent test and failed because this workspace lacks a psql client. CI installs that client explicitly. Exact-head CI is the full-suite release evidence; do not substitute local partial success. API production build includes all six routes, default inactive.
+
+Final integration regression: an actual PostgreSQL `jsonb` roundtrip reordered public report object keys and failed C's order-sensitive equality checks. The unapplied projection cache now validates through jsonb but preserves the original producer JSON text, returning `json` without rewriting decisions/metrics. The real PostgreSQL test asserts exact serialization preservation and invokes C's actual `readNewPairsReport()` after restoration. Public report publication is bounded to C's exact 2,500-row limit; larger cohorts HOLD rather than silently truncate/rematch the research journal. This correction does not change C or any installed database.

@@ -33,18 +33,20 @@ jobs:
           "$pg_root/native/bin/postgres" --version
           echo "SCOUT_TEST_PG_BIN=$pg_root/native/bin" >> "$GITHUB_ENV"
           echo "SCOUT_TEST_PG_SHARE=$pg_root/native/share/postgresql" >> "$GITHUB_ENV"
-      - name: Private API and real PostgreSQL 18 / TLS / worker recovery
+      - name: Fetch exact published C contract (read-only public Git bytes)
+        run: |
+          git fetch origin 855e7fbad782c19506055ed3f20b1cfe59c56160
+          mkdir -p "$RUNNER_TEMP/scout-c-contract"
+          git archive 855e7fbad782c19506055ed3f20b1cfe59c56160 experiments/creator-fees/private-preview/public/scout-mobile-c3 experiments/creator-fees/private-preview/public/scout-forensics | tar -x -C "$RUNNER_TEMP/scout-c-contract"
+          echo "SCOUT_C_CONTRACT=$RUNNER_TEMP/scout-c-contract" >> "$GITHUB_ENV"
+      - name: Private API and real PostgreSQL 18 / TLS / worker recovery / C roundtrip
         env: {NODE_ENV: test}
         run: |
           node tests/scout-tracking/unit.test.mjs
           node tests/scout-tracking/postgres.test.mjs
           node tests/scout-tracking/scope.test.mjs
       - name: Actual Agent C contract checkpoint, immutable source bytes
-        run: |
-          git fetch origin 855e7fbad782c19506055ed3f20b1cfe59c56160
-          mkdir -p "$RUNNER_TEMP/scout-c-contract"
-          git archive 855e7fbad782c19506055ed3f20b1cfe59c56160 experiments/creator-fees/private-preview/public/scout-mobile-c3 experiments/creator-fees/private-preview/public/scout-forensics | tar -x -C "$RUNNER_TEMP/scout-c-contract"
-          SCOUT_C_CONTRACT="$RUNNER_TEMP/scout-c-contract" node tests/scout-tracking/consumer.test.mjs
+        run: node tests/scout-tracking/consumer.test.mjs
       - name: Complete repository regression/security suite
         run: npm test
       - run: npm run lint

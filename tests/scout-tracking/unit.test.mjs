@@ -108,6 +108,7 @@ test('New Pairs projection is separate/unranked; zero minimum age, unknown field
  const row={pool:P,quoteMint:Q,launchBasis:null,marketCapUsd:20000,liquidityUsd:10000,buys5m:0,sells5m:null,warnings:[],source:{provider:'dexscreener',sourceAt:null,responseHash:hash}};
  const r={version:'new-pairs/1',mode:'public-research',asOf:NOW,health:{lastScan:NOW},matchedControls:{pairs:0},rows:[{mint:M,row,at:NOW-1,receiptAt:NOW-1,eligibility:'unknown',ageMs:0,state:'INSUFFICIENT EVIDENCE',reasons:['age unavailable']}]};
  const v=newPairsView(r,NOW);assert.equal(v.shortlist.length,1);assert.equal(v.ranked,false);assert.equal(v.shortlist[0].activity.m1,null);assert.equal(v.shortlist[0].activity.m5.buys,0);assert.equal(v.shortlist[0].sourceClockKnown,false);assert.throws(()=>newPairsView({...r,mode:'synthetic'},NOW));
+ assert.throws(()=>newPairsView({...r,rows:Array(2501).fill(r.rows[0])},NOW));
 });
 
 test('idle native connection failure cannot emit an uncaught raw database exception',()=>{

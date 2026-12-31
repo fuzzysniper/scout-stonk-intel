@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,chmodSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:net';
 import {checkServerIdentity} from 'node:tls';
@@ -21,6 +22,8 @@ import {open as openPublic} from '../../radar-ops/new-pairs/journal.mjs';
 import {report as publicReport} from '../../radar-ops/new-pairs/report.mjs';
 import {M,codec,owner,input,evidence,asset,quote,issuer,pins,request} from './fixtures.mjs';
 const PASS='SYNTHETIC_LOCAL_ONLY_329';
+assert(process.env.SCOUT_C_CONTRACT,'exact C archive required, no silent skip');
+const {readNewPairsReport}=await import(pathToFileURL(join(process.env.SCOUT_C_CONTRACT,'experiments/creator-fees/private-preview/public/scout-mobile-c3/new-pairs-adapter.mjs')));
 async function fixture(){
  process.env.NODE_ENV='test';setDefaultResultOrder('ipv4first');
  const dir=mkdtempSync(join(tmpdir(),'tracking-only-')),cert=join(dir,'test.crt'),key=join(dir,'test.key');
@@ -94,10 +97,13 @@ test('real PG18 non-superuser install, strict TLS/PLUS, durable private HTTP→w
   const h=await stores.reader.step('health',{owner});assert(Number(h.credits)>0);assert(h.lastSource);assert(Number(h.missing)>=1);
  });
  await t.test('public projection roles cannot read private ledger; missing-field report fails closed',async()=>{
-  const c=await open('reader',{user:'scout_discovery_writer_login'});try{await assert.rejects(c.query('SELECT * FROM scout_tracking.checks'),/permission denied/);await assert.rejects(c.query('SELECT scout_discovery.publish($1)',[{}]),/public_report_invalid/);}finally{await c.end();}
+  const c=await open('reader',{user:'scout_discovery_writer_login'});try{await assert.rejects(c.query('SELECT * FROM scout_tracking.checks'),/permission denied/);await assert.rejects(c.query('SELECT scout_discovery.publish($1::text)',['{}']),/public_report_invalid/);}finally{await c.end();}
+  const bounded=await open('reader',{user:'scout_discovery_writer_login'});try{await assert.rejects(bounded.query('SELECT scout_discovery.publish($1::text)',[JSON.stringify({version:'new-pairs/1',mode:'public-research',asOf:Date.now(),rows:Array(2501).fill({})})]),/public_report_bound/);}finally{await bounded.end();}
   const p=publicStore({role:'reader',open:()=>open('reader',{user:'scout_discovery_reader_login'}),verify:async c=>assert(plusEstablished(c))});await assert.rejects(p.read(),/public_store_unavailable|tracking_invalid/);
   const writer=publicStore({role:'writer',open:()=>open('reader',{user:'scout_discovery_writer_login'}),verify:async c=>assert(plusEstablished(c))}),journal=openPublic(':memory:',{id:'empty-synthetic-test',mode:'public-research'});
-  try{const report=publicReport(journal);assert.equal(await writer.publish(report),true);assert.equal((await p.read()).genuineSampleCount,0);await assert.rejects(writer.publish({...report,ownerSubject:'private'}),/public_store_unavailable/);}finally{journal.close();}
+  try{const report=publicReport(journal);assert.equal(await writer.publish(report),true);const restored=await p.read();assert.equal(restored.genuineSampleCount,0);assert.equal(JSON.stringify(restored),JSON.stringify(report),'preserve the producer report, including C contract field order');assert.equal(readNewPairsReport(restored,Date.now()).genuineSampleCount,0);await assert.rejects(writer.publish({...report,ownerSubject:'private'}),/public_store_unavailable/);
+   const asOf=Date.now(),race=await Promise.allSettled(['synthetic-A','synthetic-B'].map(coverage=>writer.publish({...report,asOf,coverage})));assert.equal(race.filter(x=>x.status==='fulfilled').length,1);assert.equal(race.filter(x=>x.status==='rejected').length,1);
+  }finally{journal.close();}
  });
  await t.test('database outage fails closed, restart preserves credits/first-owner-mint identity',async()=>{
   const before=(await db.owner.query('SELECT credits FROM scout_tracking.control')).rows[0].credits;
