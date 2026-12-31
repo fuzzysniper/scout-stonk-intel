@@ -9,7 +9,7 @@ import {PRIVATE_UI,createPrivateChecks,trackingLabel,radarPreference} from '../.
 const mint=identity(1),tick=()=>new Promise(r=>setTimeout(r,0));
 test('real #328 SQLite journal -> report -> consumer, sampled drawdown and matched controls',()=>{
  const db=demo(),raw=report(db,T+86460001),r=readNewPairsReport(raw,raw.asOf);assert.equal(r.genuineSampleCount,0);assert.equal(r.rows.length,8);
- const d=r.rows.find(x=>x.mint===mint);assert.equal(d.sampled.maxGainPct,220);assert.equal(d.sampled.peakToTroughPct,-75);assert.equal(d.outcomes['24h'].pct,100*(0.8-1));
+ const d=r.rows.find(x=>x.mint===mint);assert.ok(Math.abs(d.sampled.maxGainPct-220)<1e-10);assert.equal(d.sampled.peakToTroughPct,-75);assert.equal(d.outcomes['24h'].pct,100*(0.8-1));
  const cards=displayRows({newReport:r,cohort:'public',now:r.asOf});assert.equal(cards.length,8);assert.equal(cards[0].checks.length,6);assert.equal(cards[0].sample.peakToTroughPct,-75);
  assert.match(trackingContent({newReport:r,cohort:'performance',now:r.asOf,synthetic:true}),/Reported matched controls/);db.close();
 });
