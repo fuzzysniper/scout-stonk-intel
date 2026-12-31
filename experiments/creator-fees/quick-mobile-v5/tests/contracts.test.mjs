@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';import {DatabaseSync} from 'node:sqlite';
 import {classify,capture,followQuick,quickSummary} from '../vendor/quick.mjs';
 import {measure} from '../vendor/flow.mjs';
-import {composeCheck,decisionView,poolFlow,eligibleCheck} from '../../private-preview/public/scout-mobile-c3/quick-adapter.mjs';
+import {composeCheck,poolFlow,eligibleCheck} from '../../private-preview/public/scout-mobile-c3/quick-adapter.mjs';
 import {readPublicReport,createPrivateLog,summarize} from '../../private-preview/public/scout-mobile-c3/quick-tracking.mjs';
 import {demoCheck,demoReport,QUICK_DEMO_TIME as T,DEMO_MINT as M,DEMO_PAIR as P} from '../../private-preview/public/scout-mobile-c3/quick-fixtures.mjs';
 const input=()=>({id:M,dev:P,createdAt:new Date(T-7200000).toISOString(),updatedAt:new Date(T).toISOString(),liquidity:28000,mcap:175000,

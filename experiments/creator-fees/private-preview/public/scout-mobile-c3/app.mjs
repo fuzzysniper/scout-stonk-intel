@@ -1,10 +1,9 @@
 
 import {createClient} from '../scout-forensics/client.mjs';
-import {parseMintInput,isMint,normalizeScan,fresh} from '../scout-forensics/model.mjs';
+import {parseMintInput,isMint,normalizeScan} from '../scout-forensics/model.mjs';
 import {walletView} from '../scout-forensics/wallet.mjs';
 import {feeView} from '../scout-forensics/fees.mjs';
 import {marketRow,shortlist} from './adapter.mjs';
-import {esc} from '../scout-forensics/view.mjs';
 import {composeCheck} from './quick-adapter.mjs';
 import {createPrivateLog,readPublicReport} from './quick-tracking.mjs';
 import {quickCard,trackingPanel} from './quick-view.mjs';

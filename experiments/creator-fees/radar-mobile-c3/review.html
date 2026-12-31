@@ -708,13 +708,14 @@ function fees(f,now){
  '<p>Accrued balances are not verified distributions. Processor settlement is not a bank receipt. Final beneficiary receipt and endorsement remain unknown.</p>';
 }
 function trackingPanel(rows,{report=null,cohort='private',now,synthetic=false}){
+ const stale=report?!fresh(report.asOf,now):false;
  const selected=cohort==='public'?rows.filter(r=>r.kind==='signal'):rows;
  const controls=cohort==='public'?rows.filter(r=>r.kind==='control'):[];
  const latest=selected.length?Math.max(...selected.map(r=>r.at)):null;
  const health=cohort==='private'?'This tab only · background collection off':'Background collection unconfirmed';
  return '<div class="tracking-head"><p class="kicker">'+esc(synthetic?'DEMO / SYNTHETIC':cohort==='private'?'PRIVATE MANUAL CHECKS':'SUPPLIED PUBLIC DISCOVERIES')+'</p><h2>'+selected.length+' checks recorded</h2><p>'+health+'</p><p class="clock">Last receipt '+esc(time(cohort==='public'?report?.health?.lastReceipt:latest))+'</p></div>'+
  (cohort==='public'&&!report?'<div class="empty"><h3>No public report connected</h3><p>Background discoveries cannot be confirmed from this browser.</p></div>':
- '<p class="muted">'+(report?.stale?'Stale report · outcomes shown at its original timestamp.':cohort==='private'?'Private checks stay in memory until this tab closes.':'Supplied report; receipt authenticity and current collector health are unconfirmed.')+'</p>'+
+ '<p class="muted">'+(stale?'Stale report · outcomes shown at its original timestamp.':cohort==='private'?'Private checks stay in memory until this tab closes.':'Supplied report; receipt authenticity and current collector health are unconfirmed.')+'</p>'+
  '<div class="table-wrap"><table><caption>Outcomes at each checkpoint</caption><thead><tr><th scope="col">After</th><th scope="col">Median</th><th scope="col">Up %</th><th scope="col">Seen</th><th scope="col">Missing</th></tr></thead><tbody>'+
  QUICK_HORIZONS.map(h=>{const s=summarize(selected,h);return '<tr><th scope="row">'+horizonLabel(h)+'</th><td>'+esc(s.median===null?'—':pct(s.median))+'</td><td>'+esc(s.hitRate===null?'—':Math.round(s.hitRate)+'%')+'</td><td>'+s.observed+'/'+s.total+'</td><td>'+s.missing+'</td></tr>';}).join('')+'</tbody></table></div>'+
  '<details data-key="method"><summary>Sample sizes &amp; missing outcomes</summary><p>Up % is the share of observed price outcomes above the baseline. Missing observations are excluded from that percentage, not counted as losses. These are price snapshots, not executable or net trading returns.</p>'+
@@ -722,7 +723,7 @@ function trackingPanel(rows,{report=null,cohort='private',now,synthetic=false}){
  (cohort==='private'?'<p>Current manual responses provide no eligible post-classification price baseline. Outcomes remain unknown; market-cap changes are never substituted for price returns.</p>':'<p>Public discoveries and controls are separate from private checks. Next scheduled observation and background persistence cannot be confirmed by a report file.</p>')+'</details>'+
  (controls.length?'<details data-key="controls"><summary>Public controls · '+controls.length+'</summary>'+QUICK_HORIZONS.map(h=>{const s=summarize(controls,h);return '<p>'+horizonLabel(h)+' · median '+esc(s.median===null?'unknown':pct(s.median))+' · '+s.observed+'/'+s.total+' observed</p>';}).join('')+'</details>':'')+
  '<details data-key="records"><summary>Recorded checks · '+selected.length+'</summary>'+selected.map(r=>'<article class="receipt"><strong>'+esc(short(r.mint))+' · '+esc(r.decision.state)+'</strong><p>'+esc(time(r.at))+' · '+esc(r.source||'Supplied public report')+'</p><code>'+esc(r.mint)+'</code>'+r.checks.map(c=>'<p>'+horizonLabel(c.h)+' · '+esc(c.state)+(c.state==='seen'?' · '+esc(pct(c.pct)):'')+'</p>').join('')+'</article>').join('')+'</details>')+
- (report?'<details data-key="health"><summary>Collector report</summary><p>'+esc(report.health.source)+'</p><p>Reported scans '+esc(report.health.scans??'Unknown')+' · errors '+esc(report.health.errors??'Unknown')+'</p><p>Report time '+esc(time(report.asOf))+' · '+esc(report.stale?'stale':'recent')+'</p><p>Next checkpoint: unknown. No authenticated collector status is attached.</p></details>':'');
+ (report?'<details data-key="health"><summary>Collector report</summary><p>'+esc(report.health.source)+'</p><p>Reported scans '+esc(report.health.scans??'Unknown')+' · errors '+esc(report.health.errors??'Unknown')+'</p><p>Report time '+esc(time(report.asOf))+' · '+esc(stale?'stale':'recent')+'</p><p>Next checkpoint: unknown. No authenticated collector status is attached.</p></details>':'');
 }
 
 return {quickCard,trackingPanel};
@@ -760,11 +761,10 @@ return {QUICK_DEMO_TIME,DEMO_MINT,DEMO_PAIR,demoCheck,demoReport};
 modules["app.mjs"]=(()=>{
 
 const {createClient}=modules["../scout-forensics/client.mjs"];
-const {parseMintInput,isMint,normalizeScan,fresh}=modules["../scout-forensics/model.mjs"];
+const {parseMintInput,isMint,normalizeScan}=modules["../scout-forensics/model.mjs"];
 const {walletView}=modules["../scout-forensics/wallet.mjs"];
 const {feeView}=modules["../scout-forensics/fees.mjs"];
 const {marketRow,shortlist}=modules["adapter.mjs"];
-const {esc}=modules["../scout-forensics/view.mjs"];
 const {composeCheck}=modules["quick-adapter.mjs"];
 const {createPrivateLog,readPublicReport}=modules["quick-tracking.mjs"];
 const {quickCard,trackingPanel}=modules["quick-view.mjs"];
