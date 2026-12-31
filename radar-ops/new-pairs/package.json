@@ -1,0 +1,7 @@
+{
+  "name": "scout-new-pairs-offline-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test tests/engine.test.mjs", "browser": "playwright test"},
+  "devDependencies": {"@playwright/test": "1.64.1", "@axe-core/playwright": "4.14.0"}
+}
