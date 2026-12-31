@@ -34,6 +34,8 @@ Original `quick.test.mjs` assertions still pass. A separate audit test deliberat
 
 Recorded local checks and immutable CI are linked from the PR. Initial failures are preserved outside the repository: absence of local PostgreSQL; two narrow-phone layout failures and one accessible-name failure. Corrections kept the original assertions and strengthened the six-row check to require the entire sixth row in view. No passing repetition is substituted for a diagnosis.
 
+The first push CI run `53008186408` passed the new-lane and mobile suites but failed **before full regression**: `ubuntu-latest` resolved to Ubuntu 26.04, whose package index has no `postgresql-client-16`. The successor pins the regression runner to Ubuntu 24.04, matching that client prerequisite; test assertions remain unchanged. The isolated local PG18.7 server package lacks `psql`, so the full local root run also stopped at the existing exact-SQL authorization test; only completed checks are reported. Additional new tests cover an actual eight-second abort and successful next-job recovery, alongside STOP/uncertain recovery.
+
 Browser screenshots are actual Chromium renders of **synthetic** report data at [320](screenshots/320.png), [390](screenshots/390.png), [1280](screenshots/1280.png). There is no genuine NEW PAIRS outcome screenshot. The screen is compact and its uncertainty visible. Limitations: truncated mints are less recognizable than sourced token symbols; long candidate labels wrap at 320px; automation is not a human iPhone usability test. Exact identities/source clocks remain in keyboard-operable evidence. No mobile founder task or screenshot request is required.
 
 ## Activation verdict

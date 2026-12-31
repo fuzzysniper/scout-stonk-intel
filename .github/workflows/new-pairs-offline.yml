@@ -12,7 +12,7 @@ concurrency:
 jobs:
   regression:
     if: github.repository == 'fuzzysniper/scout-stonk-intel' && (github.ref == 'refs/heads/research/new-pairs-v5' || github.head_ref == 'research/new-pairs-v5')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

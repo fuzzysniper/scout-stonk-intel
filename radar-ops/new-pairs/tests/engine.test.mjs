@@ -108,6 +108,25 @@ test('source transport fixed targets, streaming bound, denied, malformed, 429 an
   assert.equal((await read('profiles',[],{fetcher:async()=>{throw Error('secret raw exception');}})).reason,'transport-or-contract');
   const ok=await read('profiles',[],{fetcher:async()=>Response.json([{chainId:'solana',tokenAddress:identity(1)}]),clock:()=>T});assert.deepEqual(ok.ids,[identity(1)]);
 });
+test('actual timeout aborts the only read without retry or exception-body disclosure',async()=>{
+  let calls=0,aborted=false;
+  const result=await read('profiles',[],{fetcher:async(_url,{signal})=>{calls++;return new Promise((_resolve,reject)=>{
+    signal.addEventListener('abort',()=>{aborted=true;reject(Error('synthetic private exception must not escape'));},{once:true});
+  });}});
+  assert.equal(aborted,true);assert.equal(calls,1);assert.deepEqual(result,{state:'unavailable',reason:'transport-or-contract'});
+});
+test('normal next-job recovery continues frozen cohort and records due outcomes without resampling',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'pairs-next-job-'));let db=open(join(dir,'job1.sqlite'),{id:'next-job',mode:'synthetic'});
+  try{
+    ingest(db,scan([row()]),T);const frozen=report(db,T).rows[0];
+    const cp=await checkpoint(db,join(dir,'checkpoint.sqlite'),{sha:'b'.repeat(40),runId:'101',workflow:'new-pairs-reviewed-collector',branch:'main'});db.close();db=null;
+    await restore(join(dir,'checkpoint.sqlite'),join(dir,'job2.sqlite'),{anchor:cp.anchor,verifyProvenance:async p=>p.runId==='101'});
+    db=open(join(dir,'job2.sqlite'));observed(db,'job2-follow',T+60000,[quote(1,T+60000,{priceUsd:1.5})]);
+    const after=report(db,T+60000).rows[0];assert.equal(after.at,frozen.at);assert.equal(after.firstReceiptHash,frozen.firstReceiptHash);assert.equal(after.state,frozen.state);assert.equal(after.outcomes['1m'].pct,50);
+    ingest(db,scan([quote(1,T+61000,{pool:identity(2500),priceUsd:10})],T+61000),T+61000);
+    assert.equal(report(db,T+61000).rows.length,1);assert.equal(report(db,T+61000).rows[0].baselineUsd,1);
+  }finally{db?.close();await rm(dir,{recursive:true,force:true});}
+});
 test('real SQLite restart and concurrent processes: one durable reservation only',async()=>{
   const dir=await mkdtemp(join(tmpdir(),'pairs-concurrent-'));const path=join(dir,'j.sqlite');const db=open(path,{id:'restart',mode:'synthetic'});ingest(db,scan([row()]),T);db.close();
   const url=new URL('../journal.mjs',import.meta.url).href;
