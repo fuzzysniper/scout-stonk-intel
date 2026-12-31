@@ -1,0 +1,82 @@
+
+name: SCOUT V5 private quick mobile
+on:
+  push:
+    branches: [research/scout-v5-quick-mobile]
+  pull_request:
+    branches: [research/radar-v4-live-pool]
+    paths:
+      - 'experiments/creator-fees/private-preview/public/scout-mobile-c3/**'
+      - 'experiments/creator-fees/quick-mobile-v5/**'
+      - 'experiments/creator-fees/radar-mobile-c3/build.mjs'
+      - 'experiments/creator-fees/radar-mobile-c3/review.html'
+      - '.github/workflows/scout-quick-v5.yml'
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  UNFARMD_DATA_ACTIVATION: disabled
+  UNFARMD_CONTINUOUS_ACTIVATION: disabled
+  SCOUT_LIVE_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_CONTROL_ENABLED: 'false'
+jobs:
+  mobile-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: Exact B325/A324 contracts, local SQLite and scope
+        run: node --test experiments/creator-fees/quick-mobile-v5/tests/*.test.mjs experiments/creator-fees/quick-mobile-v5/vendor/quick.test.mjs
+      - name: Preserved consumer and API regressions
+        run: |
+          node --test experiments/creator-fees/radar-mobile-c3/tests/adapter.test.mjs experiments/creator-fees/radar-mobile-c3/tests/vendor/experiments/creator-fees/wallet-intelligence-b2/test/market.test.mjs
+          node --test experiments/creator-fees/radar-forensics/tests/b319.test.mjs experiments/creator-fees/radar-forensics/tests/supply.test.mjs experiments/creator-fees/radar-forensics/tests/tracking.test.mjs
+          node --test experiments/creator-fees/radar-mobile-v4/tests/api.test.mjs experiments/creator-fees/radar-mobile-v4/tests/b314.test.mjs experiments/creator-fees/radar-mobile-v4/tests/client.test.mjs experiments/creator-fees/radar-mobile-v4/tests/compatibility.test.mjs experiments/creator-fees/radar-mobile-v4/tests/wave.test.mjs
+          node --test experiments/creator-fees/radar-mobile-v3/tests/unit.test.mjs experiments/creator-fees/radar-mobile-v3/tests/client.test.mjs experiments/creator-fees/radar-mobile-v3/tests/relationships.test.mjs experiments/creator-fees/radar-mobile-v3/tests/b314.test.mjs
+      - name: Reproducible offline HTML
+        run: |
+          node experiments/creator-fees/radar-mobile-c3/build.mjs
+          git diff --exit-code -- experiments/creator-fees/private-preview/public/scout-mobile-c3/index.html experiments/creator-fees/radar-mobile-c3/review.html
+      - run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
+      - run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Quick Check mobile, WebKit, paste, keyboard, accessibility and failure states
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/quick-mobile-v5/playwright.config.mjs
+      - name: Preserved forensic, V4 and V3 browser behavior
+        run: |
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-forensics/playwright.config.mjs
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v4/playwright.config.mjs
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v3/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-v5-offline-review-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            experiments/creator-fees/quick-mobile-v5/test-results/
+            experiments/creator-fees/radar-mobile-c3/review.html
+          retention-days: 7
+          compression-level: 0
+  typecheck-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - name: Owned code zero-warning lint
+        run: npx eslint experiments/creator-fees/private-preview/public/scout-mobile-c3/app.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/quick-*.mjs experiments/creator-fees/quick-mobile-v5/tests/*.mjs experiments/creator-fees/radar-mobile-c3/build.mjs --max-warnings 0
+      - run: npm run lint
+      - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build

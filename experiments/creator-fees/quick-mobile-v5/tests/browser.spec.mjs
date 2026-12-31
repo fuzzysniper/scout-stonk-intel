@@ -1,0 +1,102 @@
+
+import {test,expect} from '../../../consumer-mvp/web/node_modules/@playwright/test/index.mjs';
+import AxeBuilder from '../../../consumer-mvp/web/node_modules/@axe-core/playwright/dist/index.mjs';
+import {demoReport,DEMO_MINT as M,DEMO_PAIR as P} from '../../private-preview/public/scout-mobile-c3/quick-fixtures.mjs';
+import {demoScan} from '../../private-preview/public/scout-forensics/fixtures.mjs';
+const origin='http://127.0.0.1:4181',WOFL='EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX',DIDI='9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump';
+async function guard(page){
+ const api=[],external=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());return {api,external,errors};
+}
+const noOverflow=async page=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+const axe=async page=>expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+async function example(page,name='Synthetic review needed'){await page.goto('/review.html');await page.locator('#review-tools>summary').click();await page.getByRole('button',{name,exact:true}).click();}
+function market(mint){return {mint,pair:P,name:'LOCAL SYNTHETIC WIRE',symbol:mint===DIDI?'DIDI TEST':'WOFL TEST',marketCap:175000,liquidity:28000,volume5m:12000,buys:12,sells:20,fetched:Date.now()};}
+async function reads(page,hook=null){
+ await page.route('**/api/**',async r=>{
+  const u=new URL(r.request().url()),mint=u.searchParams.get('mint'),name=u.pathname.split('/').pop();
+  if(hook&&await hook(r,{mint,name}))return;
+  const d=name==='market'?market(mint):name==='profile'?{mint,createdAt:Date.now()-7200000,fetched:Date.now()}:name==='lookup'?{mint,kind:'split',adminRevoked:true,fetched:Date.now(),recipients:[{address:P,bps:10000}],sol:'0',wrapped:null}:name==='intel'?{mint,source:'Jupiter',fetched:Date.now(),updatedAt:new Date().toISOString(),stale:false,holders:44,windows:{m5:{buyUSD:100,sellUSD:200,traders:5}}}:{mint};
+  await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(d)}).catch(()=>{});
+ });
+}
+async function paste(page,mint){await page.locator('#ca').evaluate((n,m)=>{n.focus();n.dispatchEvent(new Event('paste',{bubbles:true}));n.value=m;n.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromPaste',data:m}));},mint);}
+test('three tabs, empty real state, keyboard navigation and zero automatic reads',async({page},info)=>{
+ const g=await guard(page);await page.goto('/review.html');await expect(page.getByRole('tab')).toHaveCount(3);await expect(page.getByRole('tab',{name:'CHECK',exact:true})).toHaveAttribute('aria-selected','true');
+ await expect(page.getByRole('textbox')).toHaveCount(1);await expect(page.locator('.quick-result')).toHaveCount(0);await axe(page);await noOverflow(page);
+ await page.screenshot({path:info.outputPath('V5-empty-check.png'),fullPage:true});
+ await page.getByRole('tab',{name:'CHECK',exact:true}).focus();await page.keyboard.press('ArrowRight');await expect(page.getByRole('tab',{name:'TRACKING',exact:true})).toBeFocused();await expect(page.locator('#tracking-content')).toContainText('0 checks');
+ await page.keyboard.press('Home');await expect(page.getByRole('tab',{name:'RADAR',exact:true})).toHaveAttribute('aria-selected','true');
+ await page.getByRole('button',{name:'New Pairs',exact:true}).click();await expect(page.locator('#radar-results')).toContainText('No new-pair feed connected');await expect(page.locator('#scan')).toBeDisabled();
+ expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('actual B synthetic decision, at most three reasons, compact hierarchy and mobile axe',async({page},info)=>{
+ const g=await guard(page);await example(page);await expect(page.locator('#demo-banner')).toBeVisible();await expect(page.locator('.verdict h3')).toHaveText('Needs a closer look');expect(await page.locator('.verdict li').count()).toBeLessThanOrEqual(3);
+ await expect(page.locator('.supply-strip')).toContainText('7% reported');await expect(page.locator('.supply-strip')).toContainText('21% reported');
+ expect(await page.locator('.verdict').evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(570);
+ await noOverflow(page);await axe(page);const img=await page.screenshot({path:info.outputPath('V5-SYNTHETIC-check.png'),fullPage:true});if(info.project.name==='390')console.log('V5_IMAGE='+img.toString('base64'));
+ const detail=page.getByText('Wallet evidence',{exact:true});if(info.project.use.hasTouch)await detail.tap();else await detail.click();await expect(page.locator('[data-key=wallet]')).toContainText('ownership');await axe(page);
+ await page.addStyleTag({content:':root{font-size:32px}'});await noOverflow(page);await page.screenshot({path:info.outputPath('V5-SYNTHETIC-reflow.png'),fullPage:true});
+ expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('native paste input automatically looks up once, preserves focus, records a private check and fees',async({page},info)=>{
+ const g=await guard(page);await reads(page);await page.goto('/scout-mobile-c3/');await paste(page,WOFL);
+ await expect(page.locator('.token h2')).toHaveText('WOFL TEST');await expect(page.locator('#check-panel')).toHaveAttribute('aria-busy','false');await expect(page.locator('#ca')).toBeFocused();expect(g.api.length).toBe(5);
+ await expect(page.locator('.verdict h3')).toHaveText('Evidence incomplete');await expect(page.locator('.supply-strip')).toContainText('Unknown');
+ await page.getByText('Creator fees & beneficiaries',{exact:true}).click();await expect(page.locator('[data-key=fees]')).toContainText('100% allocated');await expect(page.locator('[data-key=fees]')).toContainText('Creator administration revoked');
+ await page.getByRole('tab',{name:'TRACKING',exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('1 checks recorded');await expect(page.locator('#tracking-content')).toContainText('background collection off');await expect(page.locator('tbody tr')).toHaveCount(6);
+ await page.getByText('Sample sizes & missing outcomes',{exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('without a baseline');
+ await page.evaluate(()=>{const b=document.querySelector('#demo-banner');b.hidden=false;b.textContent='LOCAL SYNTHETIC WIRE · No live acceptance';});
+ await page.screenshot({path:info.outputPath('V5-LOCAL-WIRE-private-tracking.png'),fullPage:true});await noOverflow(page);await axe(page);
+ expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('slow old responses cannot overwrite a newer pasted CA, even across tabs',async({page})=>{
+ const g=await guard(page);let release,seen=false;const gate=new Promise(r=>release=r);
+ await reads(page,async(r,{mint,name})=>{if(mint===WOFL&&name==='market'){seen=true;await gate;await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(market(mint))}).catch(()=>{});return true;}return false;});
+ await page.goto('/scout-mobile-c3/');await paste(page,WOFL);await expect.poll(()=>seen).toBe(true);
+ await paste(page,DIDI);release();await expect(page.locator('.token h2')).toHaveText('DIDI TEST');await expect(page.locator('#check-panel')).toHaveAttribute('aria-busy','false');await expect(page.locator('#ca')).toHaveValue(DIDI);await expect(page.locator('#check-result')).not.toContainText('WOFL TEST');
+ await page.getByRole('tab',{name:'RADAR',exact:true}).click();await page.getByRole('tab',{name:'CHECK',exact:true}).click();await expect(page.locator('.token h2')).toHaveText('DIDI TEST');await noOverflow(page);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('paste button handles permission refusal; invalid and incomplete input makes no requests',async({page})=>{
+ const g=await guard(page);await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{readText:async()=>{throw Error('Denied');}},configurable:true}));
+ await page.goto('/scout-mobile-c3/');await page.getByRole('button',{name:'Paste',exact:true}).click();await expect(page.locator('#toast')).toContainText('keyboard');await expect(page.locator('#ca')).toBeFocused();
+ await page.locator('#ca').fill('invalid');await page.locator('#ca').press('Enter');await expect(page.locator('#ca')).toHaveAttribute('aria-invalid','true');
+ expect(g.api).toEqual([]);expect(g.errors).toEqual([]);expect(g.external).toEqual([]);
+});
+test('Radar caps primary candidates at five and never labels them verified second waves',async({page},info)=>{
+ const g=await guard(page),s=demoScan(),r=s.matches[0];s.matches=[WOFL,DIDI,M,P,...['2','3','4','5'].map(x=>'1'.repeat(31)+x)].map((mint,i)=>({...r,mint,symbol:'LOCAL TEST '+i,observedAt:Date.now(),jupiterAt:Date.now()}));s.asOf=Date.now();s.passed=8;s.checked=8;
+ await reads(page,async(route,{name})=>{if(name==='radar'){await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(s)});return true;}return false;});
+ await page.goto('/scout-mobile-c3/');await page.getByRole('tab',{name:'RADAR',exact:true}).click();await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#radar-results .quick-result')).toHaveCount(5);await expect(page.locator('#scan')).toBeEnabled();expect(g.api.length).toBe(11);await expect(page.locator('#radar-status')).toContainText('behavior remains unverified');
+ await page.evaluate(()=>{const b=document.querySelector('#demo-banner');b.hidden=false;b.textContent='LOCAL SYNTHETIC WIRE · No live acceptance';});await page.screenshot({path:info.outputPath('V5-LOCAL-WIRE-radar.png'),fullPage:true});await noOverflow(page);await axe(page);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('B public outcomes stay separate, with honest hit denominator, missing data and unconfirmed collector',async({page},info)=>{
+ const g=await guard(page);await example(page,'Synthetic tracking outcomes');
+ await expect(page.locator('#tracking-content')).toContainText('Background collection unconfirmed');await expect(page.locator('tbody tr').nth(1)).toContainText('+50%');await expect(page.locator('tbody tr').nth(1)).toContainText('100%');await expect(page.locator('tbody tr').first()).toContainText('0/1');
+ await page.getByRole('button',{name:'Private checks',exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('0 checks');
+ await page.getByRole('button',{name:'Public discoveries',exact:true}).click();await axe(page);await noOverflow(page);await page.screenshot({path:info.outputPath('V5-SYNTHETIC-public-tracking.png'),fullPage:true});
+ expect(g.api).toEqual([]);expect(g.errors).toEqual([]);expect(g.external).toEqual([]);
+});
+test('malformed imports are rejected without replacing existing public data',async({page})=>{
+ const g=await guard(page);await example(page,'Synthetic tracking outcomes');await page.getByText('Load a collector report',{exact:true}).click();
+ const report={...demoReport(),synthetic:true};report.quick[0].checks[1].pct=999;
+ await page.locator('#public-report').setInputFiles({name:'SYNTHETIC-malformed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(report))});await expect(page.locator('#report-error')).toContainText('conflicting outcome');await expect(page.locator('tbody tr').nth(1)).toContainText('+50%');
+ expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('unavailable and stale lookups keep facts unknown, do not record misleading outcomes or retry automatically',async({page})=>{
+ const g=await guard(page);await reads(page,async(r,{mint,name})=>{if(name==='market'){await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({...market(mint),fetched:Date.now()-180001})});return true;}await r.fulfill({status:503,contentType:'application/json',body:'{}'});return true;});
+ await page.goto('/scout-mobile-c3/');await paste(page,WOFL);await expect(page.locator('#check-panel')).toHaveAttribute('aria-busy','false');await expect(page.locator('.verdict h3')).toHaveText('Evidence expired');await expect(page.locator('.supply-strip')).toContainText('Unknown');
+ await page.getByRole('tab',{name:'TRACKING',exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('0 checks');expect(g.api.length).toBe(5);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
+test('offline automatic lookup refuses source calls, both exact manual test inputs stay unknown',async({page},info)=>{
+ const g=await guard(page);await page.goto('/review.html');
+ for(const mint of [WOFL,DIDI]){await paste(page,mint);await expect(page.locator('#check-error')).toContainText('no source request was made');await expect(page.locator('.quick-result')).toHaveAttribute('data-mint',mint);await expect(page.locator('.verdict h3')).toHaveText('Evidence unavailable');await expect(page.locator('#demo-banner')).not.toBeVisible();}
+ await page.screenshot({path:info.outputPath('V5-DIDI-OFFLINE-UNKNOWN.png'),fullPage:true});await noOverflow(page);expect(g.api).toEqual([]);expect(g.errors).toEqual([]);expect(g.external).toEqual([]);
+});
+
+test('synthetic checks never leak into real Radar after a manual lookup or failed scan',async({page})=>{
+ const g=await guard(page);await example(page);
+ await paste(page,WOFL);await expect(page.locator('#check-error')).toContainText('no source request was made');
+ await expect(page.locator('#demo-banner')).not.toBeVisible();await page.getByRole('tab',{name:'RADAR',exact:true}).click();await expect(page.locator('#radar-results')).not.toContainText('DEMO FOX');
+ await expect(page.locator('#radar-results .quick-result')).toHaveCount(0);
+ await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#radar-results')).toContainText('Discovery unavailable');await expect(page.locator('#demo-banner')).not.toBeVisible();expect(g.api).toEqual([]);expect(g.errors).toEqual([]);
+});

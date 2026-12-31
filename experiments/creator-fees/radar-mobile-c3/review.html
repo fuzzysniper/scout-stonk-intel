@@ -1,7 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>UNFARMD · SCOUT</title><style>
-:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;background:#09120f;color:#edf6f1;--muted:#a9bdb3;--mint:#9ff5c9;--red:#ffb7af}
-*{box-sizing:border-box}body{margin:0}button,input,summary,a{-webkit-tap-highlight-color:transparent}button,input{font:inherit}button,summary{touch-action:manipulation}button,summary,a{min-height:44px}button{background:#1a2d24;color:#e7f6ee;border:0;border-radius:12px;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{color:var(--mint);background:#214435}button:disabled{opacity:.65}a{color:var(--mint);display:inline-flex;align-items:center;overflow-wrap:anywhere}button:hover,summary:hover{filter:brightness(1.14)}:focus-visible{outline:3px solid var(--mint);outline-offset:4px}input{min-width:0;width:100%;min-height:52px;border:1px solid #456051;background:#102019;color:inherit;border-radius:14px;padding:12px 14px}input::placeholder{color:#a3b9ad}code{display:block;overflow-wrap:anywhere;font-size:.8rem;color:#c5d8ce}p{margin:0 0 12px}h1,h2,h3{letter-spacing:-.035em;line-height:1.14;margin:0}h1{font-size:1.65rem;font-weight:650}h2{font-size:1.12rem}h3{font-size:1.15rem;margin:8px 0 12px}main{width:min(100%,740px);margin:auto;padding:20px max(18px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}header{display:flex;align-items:center;gap:10px;margin:0 0 24px;padding-top:env(safe-area-inset-top)}header svg{width:31px;height:31px;fill:var(--mint)}.wordmark{font-size:.75rem;font-weight:700;letter-spacing:.16em}.private{margin-left:auto;font-size:.72rem;color:var(--muted)}.intro{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}.intro p{font-size:.87rem;color:var(--muted);margin:0}form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}label{grid-column:1/-1;color:var(--muted);font-size:.8rem}#scan{background:var(--mint);color:#0a2618;font-weight:700;padding:12px 20px}#status{min-height:24px;font-size:.78rem;color:var(--muted);margin:9px 0 8px}#alert{color:var(--red);font-size:.88rem}#alert:empty{display:none}.demo-banner{position:sticky;top:0;z-index:2;text-align:center;padding:8px 12px;background:#ded5a1;color:#272209;font-size:.75rem;font-weight:750;letter-spacing:.035em}.demo-banner[hidden]{display:none}.result{border-top:1px solid #2a3e32;padding:20px 0 18px}.token{display:flex;gap:10px;align-items:center;margin-bottom:14px;min-width:0}.token>div{min-width:0;flex:1}.token h2{overflow-wrap:anywhere}.token p{font-size:.75rem;color:var(--muted);margin:3px 0 0;overflow-wrap:anywhere}.token>strong{font-size:.95rem;font-weight:600;text-align:right;max-width:40%}.logo{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;background:#20382b;color:var(--mint);font-weight:650;border-radius:50%;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.change{font-size:1.08rem;line-height:1.4;font-weight:550;max-width:36em;margin-bottom:10px}.pressure{font-size:.88rem;color:#cbded2;margin-bottom:10px}.caution{font-size:.85rem;line-height:1.45;color:var(--red);margin-bottom:14px}.caution span{font-weight:650}.card-actions{position:relative}.card-actions>button{position:absolute;left:0;top:0;min-width:94px}.detail>summary{margin-left:106px;width:calc(100% - 106px);padding:10px 0;text-align:right;color:#d9ece1;font-size:.9rem}.expanded{padding-top:20px}.expanded dl{margin:0 0 14px}.answer{padding:10px 0;display:grid;gap:4px}.answer dt{font-size:.8rem;color:var(--muted)}.answer dd{margin:0;font-size:1rem;overflow-wrap:anywhere}.muted,.freshness{color:var(--muted);font-size:.78rem}.freshness{margin:12px 0 0;line-height:1.4}details{min-width:0}summary{cursor:pointer;padding:12px 0;font-size:.87rem;color:#bfd4c7}details details{border-top:1px solid #283d30}details p{font-size:.87rem;overflow-wrap:anywhere}.receipt{padding:12px 0}.empty{padding:32px 0 40px}.empty p{margin-top:10px;max-width:32em;color:var(--muted);font-size:.9rem}.utility{margin-top:24px;border-top:1px solid #283d30}.utility button{margin:4px 6px 6px 0}.utility details{padding:4px 0}.utility input[type=file]{font-size:.8rem}.utility label{display:block}.utility p{color:var(--muted)}.tracked-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;overflow-wrap:anywhere}.tracked-row button{flex-shrink:0}#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:600px;margin:auto;background:#e3f1e9;color:#14271d;padding:12px 16px;border-radius:12px;font-size:.85rem;z-index:5;pointer-events:none}#toast:empty{display:none}.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:12px;background:#102019;z-index:9;padding:10px}@media(min-width:700px){main{padding-top:32px}.result{padding:24px 0}.token>strong{font-size:1.2rem}.answer{grid-template-columns:190px 1fr;gap:20px}.utility{margin-top:32px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-</style></head><body><a class="skip" href="#results">Skip to results</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD</span><span class="private" id="mode">Private · manual reads</span></header><div class="intro"><h1>Radar V4</h1><p>Does buying hold up without the biggest buyer?</p></div><form id="search"><label for="ca">Token CA · leave empty for Radar</label><input id="ca" name="mint" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="status alert"><button id="scan" type="submit">Scan</button></form><p id="status" role="status">No automatic scans.</p><p id="alert" role="alert"></p><div id="results" tabindex="-1"></div><div class="utility"><details id="tracked-panel"><summary>Tracked in this tab <span id="track-count">0</span></summary><p>Tracked tokens stay on this device. Synthetic tracking stays separate.</p><div id="tracked"></div></details><details id="tools"><summary>More &amp; review tools</summary><p id="coverage">No population evaluated.</p><details><summary>Offline examples</summary><p>Clearly synthetic, fixed clocks. Not observations of WOFL or DIDI.</p><button data-demo>Show synthetic example</button><button data-quiet>Show empty example</button><button data-reset>Return to real-data view</button></details><details><summary>Manual test addresses</summary><p>These fill the CA only. No historical claims are supplied or fetched.</p><button data-fill="EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX">WOFL address</button><button data-fill="9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump">DIDI address</button></details><details><summary>Load B evidence · local JSON</summary><label for="report">Versioned B output · at most 1 MB</label><input id="report" type="file" accept=".json,application/json"><p>Held in memory. Never uploaded. Explicitly synthetic packets open a separate labeled view. Genuine B outputs cannot establish verified supply conclusions.</p></details><details><summary>Method &amp; integration status</summary><p>At most five results, in source order. No frontend score or inferred ownership. Five-minute counts are provider-reported trades, not unique people or volume. B's pool windows remain fifteen minutes. A source authentication remains pending.</p><a id="legacy" href="../scout-forensics/">Full forensic research view ↗</a><p>Original research, performance and historical examples remain on the existing route. </p></details></details></div></main><div id="toast" role="status"></div><script>globalThis.SCOUT_OFFLINE=true;
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'"><title>UNFARMD · SCOUT Quick Check</title><style>
+:root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;background:#09120f;color:#edf6f1;--mint:#a0f5c9;--muted:#abc1b4;--red:#ffb9b0;--amber:#f5d69a}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:auto;padding:18px max(18px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}button,input,summary{font:inherit;touch-action:manipulation}button,summary,a,input{min-height:44px}button{border:0;border-radius:12px;padding:10px 16px;background:#1b3025;color:#e6f4eb;cursor:pointer}button:disabled{opacity:.55;cursor:default}button.primary,#paste{background:var(--mint);color:#0b281b;font-weight:650}a{display:inline-flex;align-items:center;color:var(--mint);overflow-wrap:anywhere}button:hover,summary:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid var(--mint);outline-offset:4px}[hidden]{display:none!important}header{display:flex;align-items:center;gap:10px;margin-bottom:22px;padding-top:env(safe-area-inset-top)}header svg{fill:var(--mint);width:28px;height:28px;flex-shrink:0}.wordmark{font-size:.75rem;letter-spacing:.08em;font-weight:700}.wordmark span{color:var(--mint)}#mode{font-size:.75rem;color:var(--muted);margin-left:auto;text-align:right}h1,h2,h3,h4{margin:0;letter-spacing:-.035em;line-height:1.15}h1{font-size:1.7rem;margin-bottom:16px;font-weight:650}h2{font-size:1.15rem}h3{font-size:1.55rem}h4{font-size:1rem;margin:16px 0 8px}p{margin:0 0 12px}form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input{min-width:0;width:100%;font-size:1rem;border:1px solid #405b4a;border-radius:14px;background:#102019;color:inherit;padding:12px 14px;min-height:52px}input::placeholder{color:#a9beb2}input[type=file]{font-size:.875rem;margin:8px 0}label{font-size:.875rem;color:var(--muted)}.status{font-size:.8125rem;color:var(--muted);margin:9px 0 16px;min-height:20px}.error{color:var(--red);font-size:.9rem}.error:empty{display:none}.token{display:flex;align-items:center;gap:10px;margin:6px 0 18px;min-width:0}.token>div{flex:1;min-width:0}.token h2{font-size:1.2rem;overflow-wrap:anywhere}.token p{font-size:.875rem;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}.token>strong{font-size:1.18rem;text-align:right;max-width:40%;overflow-wrap:anywhere}.token small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}.logo{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#223c2d;color:var(--mint);font-weight:700;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.kicker{font-size:.75rem;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}.verdict{padding:0 0 14px}.verdict h3{color:var(--amber);margin-bottom:10px}.verdict.pass h3{color:var(--red)}.verdict.momentum h3{color:var(--mint)}.verdict.unknown h3{color:#d0d8d3}.verdict ul{padding-left:18px;margin:0;font-size:.95rem;color:#d8e6df}.verdict li{margin:5px 0}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px;padding:14px 0;border-top:1px solid #293e32;border-bottom:1px solid #293e32}.metrics dt,.supply-strip dt{font-size:.8125rem;color:var(--muted);margin-bottom:4px}.metrics dd{font-size:1.03rem;font-weight:600;margin:0;overflow-wrap:anywhere}.supply-strip{display:grid;gap:8px;margin:0 0 14px}.supply-strip>div{display:flex;justify-content:space-between;gap:16px}.supply-strip dd{margin:0;text-align:right;color:#cbd9d1;font-size:.875rem}.supply-strip dt{margin:0;font-size:.875rem}.clock,.muted{font-size:.8125rem;color:var(--muted)}.clock{margin:14px 0;overflow-wrap:anywhere}.empty{padding:26px 0 38px}.empty h2,.empty h3{font-size:1.25rem;margin-bottom:10px}.empty p{color:var(--muted);font-size:.95rem;max-width:34em}details{border-top:1px solid #293e32;min-width:0}summary{cursor:pointer;padding:12px 0;font-size:.9rem;color:#d3e4d9}details p{font-size:.875rem;overflow-wrap:anywhere}code{display:block;font-size:.8125rem;color:#c7dbcf;overflow-wrap:anywhere;margin:8px 0}.receipt{padding:12px 0;border-bottom:1px solid #21362a}.receipt strong{font-size:.9rem}.receipt p{margin:6px 0}.page-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.page-title h1{margin:0}.segments{display:flex;gap:6px;margin-bottom:12px}.segments button{flex:1;background:transparent;color:var(--muted);font-size:.9rem;padding:10px}.segments button[aria-pressed=true]{background:#1d3728;color:var(--mint)}.compact{padding:18px 0;border-top:1px solid #293e32}.compact .verdict h3{font-size:1.2rem}.compact .token{margin-bottom:12px}.compact .metrics{border:0;padding:0;margin:0 0 6px}.compact .clock{margin:6px 0 0}.text-action{background:transparent;color:var(--mint);padding-left:0;margin:4px 0}.review-tools{margin-top:28px}.review-tools button{margin:4px 4px 6px 0;font-size:.875rem}.tracking-head{margin:22px 0 18px}.tracking-head h2{font-size:1.6rem;margin-bottom:10px}.tracking-head>p{font-size:.875rem;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.875rem;table-layout:fixed}caption{text-align:left;font-weight:600;margin:10px 0}th,td{text-align:right;padding:12px 3px;border-bottom:1px solid #293e32;overflow-wrap:anywhere}th:first-child{text-align:left;width:14%}thead th{font-weight:400;color:var(--muted);font-size:.8rem}tbody th{font-weight:600}.table-wrap{max-width:100%;margin-bottom:16px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#102019;display:flex;justify-content:space-around;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5;gap:5px}.bottom-nav button{flex:1;max-width:220px;min-height:48px;background:transparent;border-radius:14px;color:#b1c4b8;font-size:.75rem;font-weight:650;letter-spacing:.06em}.bottom-nav button[aria-selected=true]{background:#203c2c;color:var(--mint)}.demo-banner{position:sticky;top:0;z-index:6;background:#dfd6a4;color:#27230d;text-align:center;padding:8px 12px;font-weight:700;font-size:.75rem}#toast{position:fixed;z-index:10;bottom:calc(78px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:680px;margin:auto;border-radius:12px;padding:12px;background:#dff3e7;color:#10271b;font-size:.9rem;pointer-events:none}#toast:empty{display:none}.sr-only,.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:10px;z-index:12;background:#102019;padding:10px}@media(min-width:760px){main{padding-top:28px}.supply-strip{grid-template-columns:repeat(3,1fr)}.supply-strip>div{display:block}.supply-strip dd{text-align:left;margin-top:5px}.metrics{padding:18px 0}.bottom-nav{max-width:760px;margin:auto;border-radius:18px 18px 0 0}.token>strong{font-size:1.5rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.tab-row{display:flex;gap:5px;flex:1;max-width:760px;margin:auto}
+</style></head><body><a class="skip" href="#check-panel">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD <span>/ SCOUT</span></span><span id="mode">Private · read-only</span></header>
+<section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Quick Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
+<section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="false">New Pairs</button><button data-family="second" aria-pressed="true">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>
+<section id="tracking-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-tracking" hidden><h1>Tracking</h1><div class="segments" role="group" aria-label="Observation cohort"><button data-cohort="private" aria-pressed="true">Private checks</button><button data-cohort="public" aria-pressed="false">Public discoveries</button></div><div id="tracking-content"></div><details><summary>Load a collector report</summary><label for="public-report">B quick/1 public report · JSON<input id="public-report" type="file" accept=".json,application/json"></label><p>Local file only. Not uploaded or shared. A file cannot confirm an active collector.</p><p id="report-error" class="error" role="alert"></p></details><button class="text-action" data-clear>Clear this tab’s records</button></section>
+<details id="review-tools" class="review-tools"><summary>More &amp; offline review</summary><p>Fixed synthetic examples, separate from private checks and supplied public reports.</p><button data-demo="watch">Synthetic review needed</button><button data-demo="pass">Synthetic skip</button><button data-demo="momentum">Synthetic momentum</button><button data-demo-report>Synthetic tracking outcomes</button><button data-real>Return to real-data view</button><a id="legacy" href="../scout-forensics/">Full forensic research view</a><p>Read-only. No wallet connection. Source authenticity, bot-held supply and complete creator history remain unverified unless explicitly provided. No auto-retries or background polling.</p></details>
+</main><nav class="bottom-nav" aria-label="Primary navigation"><div class="tab-row" role="tablist" aria-label="Primary"><button id="tab-radar" role="tab" data-tab="radar" aria-controls="radar-panel" aria-selected="false" tabindex="-1">RADAR</button><button id="tab-check" role="tab" data-tab="check" aria-controls="check-panel" aria-selected="true">CHECK</button><button id="tab-tracking" role="tab" data-tab="tracking" aria-controls="tracking-panel" aria-selected="false" tabindex="-1">TRACKING</button></div></nav><div id="toast" role="status"></div><script>globalThis.SCOUT_OFFLINE=true;
 const modules={};
 modules["../scout-forensics/model.mjs"]=(()=>{
 
@@ -461,1176 +467,459 @@ function shortlist(rows){return rows.filter((r,i,a)=>isMint(r.mint)&&a.findIndex
 
 return {ADAPTER_VERSION,B320_HEAD,B319_HEAD,adaptConsumer,pressure,marketRow,shortlist};
 })();
-modules["components.mjs"]=(()=>{
-
-const {esc,usd,time}=modules["../scout-forensics/view.mjs"];
-const {fresh}=modules["../scout-forensics/model.mjs"];
-const {adaptConsumer,pressure}=modules["adapter.mjs"];
-const text=(label,value)=>'<div class="answer"><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>';
-function resultCard(item,{now,synthetic=false,tracked=false}){
- const r=item.row,b=adaptConsumer(item.packet,r.mint,now,{synthetic}),flow=pressure(item.market,r.mint,now);
- const change5m=item.market?.change5m;
- const reportedChange=fresh(item.market?.fetched,now)&&typeof change5m==='number'&&Number.isFinite(change5m)&&change5m>=-100?(change5m===0?'Reported price is unchanged over 5m.':'Reported price '+(change5m>0?'rose ':'fell ')+Math.abs(Number(change5m.toFixed(2)))+'% over 5m.'):null;
- const change=b.status==='SYNTHETIC'?b.change:reportedChange??b.change;
- const current=fresh(r.observedAt,now), caution=!current?'This snapshot is stale or undated.':b.caution;
- const f=item.market?.walletFlow;
- const live=!synthetic&&current&&f?.mint===r.mint&&f.pair===r.pair&&fresh(f.now,now)&&Number.isFinite(f.net)&&Number.isFinite(f.without);
- const money=n=>(n<0?'−':n>0?'+':'')+'</body></html>+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:2});
- const verdict=live?(f.net<=0?'Net selling':f.without<=0?'One address tips the balance':'Net buying survives the largest buyer'):'';
- const line=live?'<p class="change">'+esc(verdict)+'</p><p class="pressure">5m '+money(f.net)+' · Without top buyer '+money(f.without)+'</p>':'';
- const more=live?'<h3>Pool trades · 5 min</h3><p>'+f.buyers+' net buyers among '+f.count+' addresses. Removing the largest net buyer also removes its sales.</p><p class="muted">GeckoTerminal · '+esc(time(f.now))+' · addresses may share an owner. Indexed swaps only.</p><code>'+esc(f.pair)+'</code>'+(f.top?'<p>Top net buyer</p><code>'+esc(f.top)+'</code>':''):'';
- const logo=r.logo&&!synthetic?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc(r.symbol.slice(0,1));
- const cap=r.marketCap===null||r.marketCap===undefined?'MC unknown':usd(r.marketCap)+' MC'+(!current?' · last known':'');
- return '<article class="result" data-result="'+esc(r.mint)+'" aria-label="'+esc(r.symbol)+' result">'+
- '<div class="token"><span class="logo" aria-label="'+(r.logo&&!synthetic?'Token logo':'Logo unavailable; initial shown')+'">'+logo+'</span><div><h2>'+esc(r.symbol)+'</h2><p>'+esc(r.name)+'</p></div><strong>'+esc(cap)+'</strong></div>'+
- line+ '<p class="change">'+esc(change)+'</p><p class="pressure">'+esc(flow.text)+'</p>'+
- '<p class="caution"><span>Caution</span> '+esc(!live&&!synthetic?'Wallet flow unavailable or stale. '+caution:caution)+'</p>'+
- '<div class="card-actions"><button data-track="'+esc(r.mint)+'" aria-pressed="'+tracked+'">'+(tracked?'Tracked':'Track')+'</button><details class="detail" data-details="'+esc(r.mint)+'"><summary>Details</summary>'+
- '<div class="expanded">'+more+'<h3>The supply picture</h3><dl>'+text('Who is selling?',b.selling)+text('Who is buying?',b.buying)+text('Is selling slowing?',b.slowing)+text('How much remains?',b.inventory)+'</dl>'+
- '<p class="muted">Market-wide context: '+esc(b.market)+'</p>'+
- '<details data-sub="market"><summary>Market &amp; creator fees</summary>'+
- '<dl>'+text('Liquidity',usd(r.liquidity))+text('5m volume',usd(item.market?.volume5m??r.volume5m))+text('Holders',item.wallet?.facts?.find(x=>x.label==='Holder count')?.value??'Unknown')+text('Age at observation',Number.isFinite(r.ageMs)?Math.floor(r.ageMs/3600000)+'h':'Unknown')+'</dl>'+
- '<p class="muted">Market snapshot: '+esc(time(r.observedAt))+' · '+(current?'reported':'stale or undated')+'</p>'+
- '<p>'+esc(item.fees?.admin??'Creator fee administration unknown.')+'</p>'+
- (item.fees?.recipients||[]).map(x=>'<p>'+esc(x.bps/100)+'% allocated to <code>'+esc(x.address)+'</code></p>').join('')+
- '<dl>'+text('Accrued SOL',item.fees?.accrued?.SOL??'Unknown')+text('Accrued WSOL',item.fees?.accrued?.WSOL??'Unknown')+'</dl>'+
- '<p class="muted">Fee snapshot: '+esc(item.fees?.state??'Unavailable')+' · '+esc(time(item.fees?.fetched))+'. Accrued fees are not verified payouts. Beneficiary receipt and endorsement remain unknown.</p>'+
- (item.wallet?.facts||[]).map(x=>'<p>'+esc(x.label)+': '+esc(x.value??'Unknown')+' · '+esc(x.status)+'</p>').join('')+'</details>'+
- '<details data-sub="evidence"><summary>Evidence &amp; exact CA</summary><code>'+esc(r.mint)+'</code><button data-copy="'+esc(r.mint)+'">Copy CA</button>'+
- (!synthetic?'<a href="https://explorer.solana.com/address/'+esc(r.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open mint on Solana Explorer ↗</a>':'<p>DEMO / SYNTHETIC · no live transaction claimed.</p>')+
- '<p>'+esc(b.status)+' · '+esc(time(b.at))+'</p><p>'+esc(flow.scope)+'<br>'+esc(time(flow.at))+'</p>'+
- b.receipts.map(x=>'<div class="receipt"><strong>'+esc(x.id)+'</strong><p>'+esc(x.source)+'<br>Source '+esc(time(x.sourceAt))+'<br>Received '+esc(time(x.receivedAt))+'</p><code>'+esc(x.bodySha256)+'</code></div>').join('')+
- (item.wallet?.refs||[]).concat(item.fees?.refs||[]).map(x=>'<p>'+esc(x.source)+' · '+esc(x.utc)+'<br><code>'+esc(x.sha256)+'</code></p>').join('')+
- '<p class="muted">B receipts retain hashes and clocks. Original transaction locators are not supplied by this output. No link is invented.</p></details>'+
- '<details data-sub="limits"><summary>Limits &amp; source status</summary>'+b.limitations.map(x=>'<p>'+esc(x)+'</p>').join('')+
- Object.entries(item.errors||{}).map(([k,v])=>'<p>'+esc(k)+': '+esc(v)+'</p>').join('')+
- '<p>Genuine validated wallet samples: 0. A source authentication is pending. No verified trading performance or ownership claim. '+(synthetic?'Every illustrated claim is synthetic.':'No synthetic fallback is permitted.')+'</p></details>'+
- '</div></details></div><p class="freshness">'+esc(synthetic?'DEMO / SYNTHETIC · fixed fixture clock':current?'Manual snapshot':'Stale / unknown')+' · '+esc(time(r.observedAt))+'</p></article>';
-}
-function emptyState(kind='initial'){
- const states={initial:['See what changed.','Scan the shortlist, or paste any Solana CA.'],quiet:['Nothing qualified.','No recommendation manufactured.'],unavailable:['Evidence unavailable.','Try again manually. No examples were substituted.'],partial:['Not enough evidence.','The evaluated population is incomplete.']};
- const [title,body]=states[kind]||states.unavailable;
- return '<section class="empty"><h2>'+title+'</h2><p>'+body+'</p></section>';
+modules["quick-classifier.mjs"]=(()=>{
+// Public Radar entries only. Stored in the journal's append-only, resumable audit stream.
+const version='quick/1';
+const horizons=[1,5,15,60,360,1440];
+const minute=60000;
+const number=n=>Number.isFinite(n)&&n>=0;
+function classify(j,trades,now){
+ const a=j.audit??{},s=j.stats5m??{},sourceAt=Date.parse(j.updatedAt);
+ const result={version,sourceAt,bot:a.botHoldersPercentage,bundle:a.bundlerStats?.holdingPct,
+  top:a.topHoldersPercentage,liquidity:j.liquidity,cap:j.mcap,buys:s.buyVolume,sells:s.sellVolume,
+  organicBuys:s.buyOrganicVolume,organicSells:s.sellOrganicVolume,
+  mintOff:a.mintAuthorityDisabled,freezeOff:a.freezeAuthorityDisabled};
+ const answer=(state,reason)=>({...result,state,reason});
+ if(!Number.isFinite(sourceAt)||sourceAt>now||now-sourceAt>180000)return answer('unknown','stale');
+ if(result.mintOff===false||result.freezeOff===false)return answer('pass','active authority');
+ if(![result.bot,result.liquidity,result.buys,result.sells].every(number)||result.bot>100||
+    result.mintOff!==true||result.freezeOff!==true)return answer('unknown','missing data');
+ const start=Date.parse(j.createdAt);
+ result.exit='unknown';
+ if(j.dev&&Number.isFinite(start)&&now>=start+minute&&Array.isArray(trades?.txs)&&!trades.next){
+  let buy=0,sell=0;
+  const seen=new Set();
+  for(const x of trades.txs){
+   const time=Date.parse(x.timestamp);
+   if(x.asset!==j.id||x.traderAddress!==j.dev||!number(x.amount)||!Number.isFinite(time)||time>now||
+      !x.actionId||seen.has(x.actionId))return answer('unknown','invalid creator history');
+   seen.add(x.actionId);
+   if(time<start||time>start+minute)continue;
+   if(x.type==='buy')buy+=x.amount;
+   if(x.type==='sell')sell+=x.amount;
+  }
+  if(buy>0)result.exit=sell>=buy*.9999?'fast':'not observed';
+ }
+ if(result.bot>=70)return answer('pass','bot share');
+ if(result.liquidity<5000)return answer('pass','liquidity');
+ if(result.buys<=result.sells)return answer('pass','net selling or flat');
+ if(result.bot>=40||!number(result.bundle)||result.bundle>=5||!number(result.top)||result.top>=30||
+    result.exit!=='not observed'||![result.organicBuys,result.organicSells].every(number)||
+    result.organicBuys<=result.organicSells)return answer('watch','supply or demand needs review');
+ return answer('momentum','positive flow');
 }
 
-return {resultCard,emptyState};
+return {version,horizons,classify};
 })();
-modules["demo.mjs"]=(()=>{
-// Actual #320 evaluateMarketLayers(fixture()) output. Every receipt is SYNTHETIC; not a WOFL/DIDI observation.
-const layerExample={
-  "version": "wave-layers-b/1",
-  "observedAt": 1798657200000,
-  "mint": "111111111111111111111111111111GX",
-  "pool": "111111111111111111111111111111JE",
-  "quoteMint": "So11111111111111111111111111111111111111112",
-  "synthetic": true,
-  "sourceConfidence": "synthetic_test_only",
-  "parent": {
-    "version": "wave-intelligence/2",
-    "mint": "111111111111111111111111111111GX",
-    "pool": "111111111111111111111111111111JE",
-    "quoteMint": "So11111111111111111111111111111111111111112",
-    "baseDecimals": 6,
-    "quoteDecimals": 9,
-    "primaryState": "ABSORBING SUPPLY",
-    "secondaryStates": [
-      "ACTIVE DISTRIBUTION",
-      "DISTRIBUTION SLOWING",
-      "INDEPENDENT ACCUMULATION"
-    ],
-    "distributionVelocity": {
-      "5m": {
-        "start": 1798656900000,
-        "end": 1798657200000,
-        "complete": true,
-        "attributionComplete": true,
-        "state": "observed",
-        "observedGrossSoldRaw": "0",
-        "grossSoldRaw": "0",
-        "netSoldRaw": "0",
-        "linkedBoughtRaw": "0",
-        "usdProceeds": 0,
-        "pricedSellInstructions": 0,
-        "sellInstructions": 0,
-        "distributionTransactions": 0,
-        "transactionsPerHour": 0,
-        "grossSupplyFraction": 0,
-        "grossStartingInventoryFraction": 0,
-        "startingControlledRaw": "97900000000",
-        "remainingControlledRaw": "97900000000",
-        "marketUsd": 0,
-        "marketBuyUsd": 0,
-        "marketBuyers": 0,
-        "distributionShareOfMarketUsd": null,
-        "inventoryRunwayMs": null,
-        "runwayReason": "zero_observed_rate",
-        "sellerConcentration": {
-          "coveredSellers": 0,
-          "largestRaw": "0",
-          "largestShare": null,
-          "topThreeShare": null,
-          "denominatorRaw": "0"
-        },
-        "evidenceIds": [],
-        "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-      },
-      "15m": {
-        "start": 1798656300000,
-        "end": 1798657200000,
-        "complete": true,
-        "attributionComplete": true,
-        "state": "observed",
-        "observedGrossSoldRaw": "400000000",
-        "grossSoldRaw": "400000000",
-        "netSoldRaw": "400000000",
-        "linkedBoughtRaw": "0",
-        "usdProceeds": 1200,
-        "pricedSellInstructions": 1,
-        "sellInstructions": 1,
-        "distributionTransactions": 1,
-        "transactionsPerHour": 4,
-        "grossSupplyFraction": 0.0004,
-        "grossStartingInventoryFraction": 0.00406917,
-        "startingControlledRaw": "98300000000",
-        "remainingControlledRaw": "97900000000",
-        "marketUsd": 8400,
-        "marketBuyUsd": 7200,
-        "marketBuyers": 4,
-        "distributionShareOfMarketUsd": 0.14285714285714285,
-        "inventoryRunwayMs": 220275000,
-        "runwayReason": "constant_gross_rate_scenario",
-        "sellerConcentration": {
-          "coveredSellers": 1,
-          "largestRaw": "400000000",
-          "largestShare": 1,
-          "topThreeShare": 1,
-          "denominatorRaw": "400000000"
-        },
-        "evidenceIds": [
-          "transaction"
-        ],
-        "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-      },
-      "1h": {
-        "start": 1798653600000,
-        "end": 1798657200000,
-        "complete": true,
-        "attributionComplete": true,
-        "state": "observed",
-        "observedGrossSoldRaw": "2100000000",
-        "grossSoldRaw": "2100000000",
-        "netSoldRaw": "2100000000",
-        "linkedBoughtRaw": "0",
-        "usdProceeds": 6300,
-        "pricedSellInstructions": 3,
-        "sellInstructions": 3,
-        "distributionTransactions": 3,
-        "transactionsPerHour": 3,
-        "grossSupplyFraction": 0.0021,
-        "grossStartingInventoryFraction": 0.021,
-        "startingControlledRaw": "100000000000",
-        "remainingControlledRaw": "97900000000",
-        "marketUsd": 21900,
-        "marketBuyUsd": 15600,
-        "marketBuyers": 4,
-        "distributionShareOfMarketUsd": 0.2876712328767123,
-        "inventoryRunwayMs": 167828571.396,
-        "runwayReason": "constant_gross_rate_scenario",
-        "sellerConcentration": {
-          "coveredSellers": 1,
-          "largestRaw": "2100000000",
-          "largestShare": 1,
-          "topThreeShare": 1,
-          "denominatorRaw": "2100000000"
-        },
-        "evidenceIds": [
-          "transaction"
-        ],
-        "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-      },
-      "4h": {
-        "start": 1798642800000,
-        "end": 1798657200000,
-        "complete": true,
-        "attributionComplete": true,
-        "state": "observed",
-        "observedGrossSoldRaw": "2100000000",
-        "grossSoldRaw": "2100000000",
-        "netSoldRaw": "2100000000",
-        "linkedBoughtRaw": "0",
-        "usdProceeds": 6300,
-        "pricedSellInstructions": 3,
-        "sellInstructions": 3,
-        "distributionTransactions": 3,
-        "transactionsPerHour": 0.75,
-        "grossSupplyFraction": 0.0021,
-        "grossStartingInventoryFraction": 0.021,
-        "startingControlledRaw": "100000000000",
-        "remainingControlledRaw": "97900000000",
-        "marketUsd": 21900,
-        "marketBuyUsd": 15600,
-        "marketBuyers": 4,
-        "distributionShareOfMarketUsd": 0.2876712328767123,
-        "inventoryRunwayMs": 671314285.584,
-        "runwayReason": "constant_gross_rate_scenario",
-        "sellerConcentration": {
-          "coveredSellers": 1,
-          "largestRaw": "2100000000",
-          "largestShare": 1,
-          "topThreeShare": 1,
-          "denominatorRaw": "2100000000"
-        },
-        "evidenceIds": [
-          "transaction"
-        ],
-        "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-      },
-      "24h": {
-        "start": 1798570800000,
-        "end": 1798657200000,
-        "complete": false,
-        "attributionComplete": false,
-        "state": "incomplete",
-        "observedGrossSoldRaw": "2100000000",
-        "grossSoldRaw": null,
-        "netSoldRaw": null,
-        "linkedBoughtRaw": null,
-        "usdProceeds": null,
-        "pricedSellInstructions": 3,
-        "sellInstructions": 3,
-        "distributionTransactions": null,
-        "transactionsPerHour": null,
-        "grossSupplyFraction": null,
-        "grossStartingInventoryFraction": null,
-        "startingControlledRaw": null,
-        "remainingControlledRaw": "97900000000",
-        "marketUsd": null,
-        "marketBuyUsd": null,
-        "marketBuyers": null,
-        "distributionShareOfMarketUsd": null,
-        "inventoryRunwayMs": null,
-        "runwayReason": "coverage_or_inventory_unknown",
-        "sellerConcentration": {
-          "coveredSellers": 1,
-          "largestRaw": null,
-          "largestShare": null,
-          "topThreeShare": null,
-          "denominatorRaw": null
-        },
-        "evidenceIds": [
-          "transaction"
-        ],
-        "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-      }
-    },
-    "distributionTrend": {
-      "windows": [
-        {
-          "start": 1798654500000,
-          "end": 1798655400000,
-          "complete": true,
-          "attributionComplete": true,
-          "state": "observed",
-          "observedGrossSoldRaw": "1000000000",
-          "grossSoldRaw": "1000000000",
-          "netSoldRaw": "1000000000",
-          "linkedBoughtRaw": "0",
-          "usdProceeds": 3000,
-          "pricedSellInstructions": 1,
-          "sellInstructions": 1,
-          "distributionTransactions": 1,
-          "transactionsPerHour": 4,
-          "grossSupplyFraction": 0.001,
-          "grossStartingInventoryFraction": 0.01,
-          "startingControlledRaw": "100000000000",
-          "remainingControlledRaw": "99000000000",
-          "marketUsd": 6600,
-          "marketBuyUsd": 3600,
-          "marketBuyers": 4,
-          "distributionShareOfMarketUsd": 0.45454545454545453,
-          "inventoryRunwayMs": 89100000,
-          "runwayReason": "constant_gross_rate_scenario",
-          "sellerConcentration": {
-            "coveredSellers": 1,
-            "largestRaw": "1000000000",
-            "largestShare": 1,
-            "topThreeShare": 1,
-            "denominatorRaw": "1000000000"
-          },
-          "evidenceIds": [
-            "transaction"
-          ],
-          "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-        },
-        {
-          "start": 1798655400000,
-          "end": 1798656300000,
-          "complete": true,
-          "attributionComplete": true,
-          "state": "observed",
-          "observedGrossSoldRaw": "700000000",
-          "grossSoldRaw": "700000000",
-          "netSoldRaw": "700000000",
-          "linkedBoughtRaw": "0",
-          "usdProceeds": 2100,
-          "pricedSellInstructions": 1,
-          "sellInstructions": 1,
-          "distributionTransactions": 1,
-          "transactionsPerHour": 4,
-          "grossSupplyFraction": 0.0007,
-          "grossStartingInventoryFraction": 0.0070707,
-          "startingControlledRaw": "99000000000",
-          "remainingControlledRaw": "98300000000",
-          "marketUsd": 6900,
-          "marketBuyUsd": 4800,
-          "marketBuyers": 4,
-          "distributionShareOfMarketUsd": 0.30434782608695654,
-          "inventoryRunwayMs": 126385714.278,
-          "runwayReason": "constant_gross_rate_scenario",
-          "sellerConcentration": {
-            "coveredSellers": 1,
-            "largestRaw": "700000000",
-            "largestShare": 1,
-            "topThreeShare": 1,
-            "denominatorRaw": "700000000"
-          },
-          "evidenceIds": [
-            "transaction"
-          ],
-          "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-        },
-        {
-          "start": 1798656300000,
-          "end": 1798657200000,
-          "complete": true,
-          "attributionComplete": true,
-          "state": "observed",
-          "observedGrossSoldRaw": "400000000",
-          "grossSoldRaw": "400000000",
-          "netSoldRaw": "400000000",
-          "linkedBoughtRaw": "0",
-          "usdProceeds": 1200,
-          "pricedSellInstructions": 1,
-          "sellInstructions": 1,
-          "distributionTransactions": 1,
-          "transactionsPerHour": 4,
-          "grossSupplyFraction": 0.0004,
-          "grossStartingInventoryFraction": 0.00406917,
-          "startingControlledRaw": "98300000000",
-          "remainingControlledRaw": "97900000000",
-          "marketUsd": 8400,
-          "marketBuyUsd": 7200,
-          "marketBuyers": 4,
-          "distributionShareOfMarketUsd": 0.14285714285714285,
-          "inventoryRunwayMs": 220275000,
-          "runwayReason": "constant_gross_rate_scenario",
-          "sellerConcentration": {
-            "coveredSellers": 1,
-            "largestRaw": "400000000",
-            "largestShare": 1,
-            "topThreeShare": 1,
-            "denominatorRaw": "400000000"
-          },
-          "evidenceIds": [
-            "transaction"
-          ],
-          "scope": "selected exact pool; known attributed launch-linked set; gross turnover can exceed initial inventory or supply"
-        }
-      ],
-      "slowing": true,
-      "lowRemainingVerifiedSellableInventory": false,
-      "accelerationRatios": [
-        0.7,
-        0.57142857
-      ],
-      "demandCollapse": false,
-      "interpretation": "lower observed gross selling, not proof supply is exhausted"
-    },
-    "remainingInventory": {
-      "asOf": 1798657200000,
-      "raw": "97900000000",
-      "verifiedSellableRaw": "97900000000",
-      "accounts": [
-        {
-          "account": "11111111111111111111111111111112",
-          "controller": "11111111111111111111111111111112",
-          "kind": "wallet",
-          "pool": null,
-          "raw": "10900000000",
-          "sellableRaw": "10900000000"
-        },
-        {
-          "account": "11111111111111111111111111111112j",
-          "controller": "11111111111111111111111111111112",
-          "kind": "withdrawable_pool",
-          "pool": "111111111111111111111111111111JD",
-          "raw": "87000000000",
-          "sellableRaw": "87000000000"
-        }
-      ],
-      "reconciliationIssues": [],
-      "scope": "Attributed accounts only, including explicitly controlled withdrawable pool inventory; not all insider supply",
-      "denominatorSupplyRaw": "1000000000000"
-    },
-    "independentAccumulation": {
-      "state": "observed",
-      "supported": true,
-      "netBoughtRaw": "5200000000",
-      "observedFundingClusters": 4,
-      "unlinkedDistinctFundingClusters": 4,
-      "repeatRetainingBuyers": 4,
-      "candidateRepeatRetainingBuyers": 4,
-      "newRetainingToCoveredLookback": 4,
-      "returningRetainingToCoveredLookback": 0,
-      "coveredLookbackStart": 1798642800000,
-      "selected": [
-        {
-          "wallet": "11111111111111111111111111111113",
-          "cohort": "later_whale",
-          "boughtRaw": "1300000000",
-          "soldRaw": "0",
-          "netBoughtRaw": "1300000000",
-          "openingRaw": "0",
-          "currentRaw": "1300000000",
-          "retainedPurchaseLowerBoundRaw": "1300000000",
-          "retainedFraction": 1,
-          "netPositiveWindows": 3
-        },
-        {
-          "wallet": "11111111111111111111111111111114",
-          "cohort": "other",
-          "boughtRaw": "1300000000",
-          "soldRaw": "0",
-          "netBoughtRaw": "1300000000",
-          "openingRaw": "0",
-          "currentRaw": "1300000000",
-          "retainedPurchaseLowerBoundRaw": "1300000000",
-          "retainedFraction": 1,
-          "netPositiveWindows": 3
-        },
-        {
-          "wallet": "11111111111111111111111111111115",
-          "cohort": "other",
-          "boughtRaw": "1300000000",
-          "soldRaw": "0",
-          "netBoughtRaw": "1300000000",
-          "openingRaw": "0",
-          "currentRaw": "1300000000",
-          "retainedPurchaseLowerBoundRaw": "1300000000",
-          "retainedFraction": 1,
-          "netPositiveWindows": 3
-        },
-        {
-          "wallet": "11111111111111111111111111111116",
-          "cohort": "other",
-          "boughtRaw": "1300000000",
-          "soldRaw": "0",
-          "netBoughtRaw": "1300000000",
-          "openingRaw": "0",
-          "currentRaw": "1300000000",
-          "retainedPurchaseLowerBoundRaw": "1300000000",
-          "retainedFraction": 1,
-          "netPositiveWindows": 3
-        }
-      ],
-      "excluded": [
-        {
-          "wallet": "11111111111111111111111111111112",
-          "cohort": "early_whale",
-          "boughtRaw": "0",
-          "soldRaw": "2100000000",
-          "netBoughtRaw": "-2100000000",
-          "openingRaw": "100000000000",
-          "currentRaw": "97900000000",
-          "retainedPurchaseLowerBoundRaw": "0",
-          "retainedFraction": null,
-          "netPositiveWindows": 0,
-          "reason": "launch_linked"
-        }
-      ],
-      "knownDependenceLinks": 0,
-      "supplyShare": 0.0052,
-      "withinCoveredCandidateLargestShare": 0.25,
-      "openingWithinCoveredCandidateLargestShare": null,
-      "ownershipScope": "monitored candidate wallets, not a census or proof of independent beneficial ownership"
-    },
-    "whaleRetention": {
-      "anchorAt": 1798642800000,
-      "asOf": 1798657200000,
-      "rows": [
-        {
-          "wallet": "11111111111111111111111111111112",
-          "cohort": "early_whale",
-          "classification": "launch_linked",
-          "openingRaw": "100000000000",
-          "currentRaw": "97900000000",
-          "retentionRatio": 0.979,
-          "netBalanceChangeRaw": "-2100000000"
-        },
-        {
-          "wallet": "11111111111111111111111111111113",
-          "cohort": "later_whale",
-          "classification": "candidate",
-          "openingRaw": "0",
-          "currentRaw": "1300000000",
-          "retentionRatio": null,
-          "netBalanceChangeRaw": "1300000000"
-        }
-      ],
-      "holderGrowth": {
-        "from": 1798642800000,
-        "to": 1798657200000,
-        "fromCount": 100,
-        "toCount": 110,
-        "change": 10,
-        "basis": "provider_report",
-        "source": "SYNTHETIC",
-        "independentOwnershipProven": false
-      },
-      "warning": "Wallet balance retention is not retention by a proven person. Growth from partial/provider counts is not a full owner census."
-    },
-    "absorptionEvidence": {
-      "supported": true,
-      "priceReturnPct": 2.5000000000000133,
-      "liquidityRatio": 1,
-      "windowStart": 1798656300000,
-      "windowEnd": 1798657200000,
-      "independentNetBoughtRaw": "2400000000",
-      "linkedGrossSoldRaw": "400000000",
-      "tokenAbsorptionRatio": 6,
-      "priceChangePctPerMillionLinkedTokens": 6250.000000000034,
-      "priceResponseIsCausal": false,
-      "volumeAcceleration": 1.2173913043478262,
-      "drawdownFromPriorObservedHigh": 0.5607142857142857,
-      "priorObservedHigh": 7,
-      "consolidationDurationMs": 2700000,
-      "consolidationHigh": 3.008,
-      "consolidationLow": 3,
-      "consolidationRangeFraction": 0.002666666666666669,
-      "higherLows": true,
-      "higherLowBins": [
-        {
-          "start": 1798656300000,
-          "end": 1798656600000,
-          "points": 5,
-          "low": 3
-        },
-        {
-          "start": 1798656600000,
-          "end": 1798656900000,
-          "points": 5,
-          "low": 3.025
-        },
-        {
-          "start": 1798656900000,
-          "end": 1798657200000,
-          "points": 5,
-          "low": 3.05
-        }
-      ],
-      "currentPriceUsd": 3.075,
-      "currentLiquidityUsd": 50000,
-      "priceAsOf": 1798657200000,
-      "completeIntraperiodExtrema": false
-    },
-    "signalReasons": [
-      "substantial_or_unknown_sellable_inventory_prevents_exhaustion_claim",
-      "three_equal_windows_show_lower_confirmed_gross_distribution"
-    ],
-    "invalidationConditions": [
-      {
-        "code": "source_or_identity_gap",
-        "condition": "Missing, stale, conflicting or incorrectly scoped evidence."
-      },
-      {
-        "code": "inventory_replenishment",
-        "condition": "New controlled accounts, incoming transfers, unmatched balances or unknown pool withdrawal rights."
-      },
-      {
-        "code": "buyer_dependence",
-        "condition": "Shared/unknown funding, synchronized activity, churn or service actors."
-      },
-      {
-        "code": "recovery_failure",
-        "priceMultiple": 0.85,
-        "liquidityMultiple": 0.65
-      },
-      {
-        "code": "demand_collapse",
-        "retentionMinimum": 0.7
-      }
-    ],
-    "dataCoverage": {
-      "valid": true,
-      "gaps": [],
-      "tradeInstructions": 15,
-      "transferInstructions": 3,
-      "marketPoints": 241,
-      "scope": "selected pool plus declared controlled account set",
-      "completeGlobalUniverse": false
-    },
-    "evidenceConfidence": {
-      "state": "synthetic_test_only",
-      "sourceContract": "A_CONTRACT_PENDING",
-      "sourceCommit": null,
-      "signalStrength": "condition-specific predicates only; no scalar score",
-      "probability": null
-    },
-    "observedAt": 1798657200000,
-    "synthetic": true,
-    "evidence": [
-      {
-        "id": "account",
-        "kind": "account",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": null,
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "coverage",
-        "kind": "coverage",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": null,
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "relationship",
-        "kind": "relationship",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": null,
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "market",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "transaction",
-        "kind": "transaction",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "withdrawal",
-        "kind": "transaction",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798657200000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JD",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price1",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798654561000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price2",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798654620000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price3",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798654640000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price4",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798654660000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price5",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798654680000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price6",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798655461000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price7",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798655520000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price8",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798655540000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price9",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798655560000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price10",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798655580000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price11",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798656361000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price12",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798656420000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price13",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798656440000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price14",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798656460000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      },
-      {
-        "id": "price15",
-        "kind": "market",
-        "source": "SYNTHETIC ONLY",
-        "bodySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "receivedAt": 1798657200000,
-        "sourceAt": 1798656480000,
-        "mint": "111111111111111111111111111111GX",
-        "pool": "111111111111111111111111111111JE",
-        "quoteMint": "So11111111111111111111111111111111111111112"
-      }
-    ],
-    "activate": false,
-    "genuineProspectiveSamples": 0,
-    "limitations": [
-      "Experimental descriptive conditions, not predictive probabilities or trade advice.",
-      "Independence means distinct observed funding within supplied coverage, not proven separate beneficial ownership.",
-      "Runway is a constant-rate scenario; refills, migration, hidden inventory and demand can invalidate it.",
-      "Price response during selling is association, not causal price impact. Sampled extrema are not intraperiod extrema.",
-      "Provisional B input profile; actual A source authentication/contract is not yet integrated."
-    ]
-  },
-  "launchLinkedDistribution": {
-    "state": "OBSERVED_SELLING",
-    "slowing": true,
-    "remainingInventory": {
-      "asOf": 1798657200000,
-      "raw": "97900000000",
-      "verifiedSellableRaw": "97900000000",
-      "accounts": [
-        {
-          "account": "11111111111111111111111111111112",
-          "controller": "11111111111111111111111111111112",
-          "kind": "wallet",
-          "pool": null,
-          "raw": "10900000000",
-          "sellableRaw": "10900000000"
-        },
-        {
-          "account": "11111111111111111111111111111112j",
-          "controller": "11111111111111111111111111111112",
-          "kind": "withdrawable_pool",
-          "pool": "111111111111111111111111111111JD",
-          "raw": "87000000000",
-          "sellableRaw": "87000000000"
-        }
-      ],
-      "reconciliationIssues": [],
-      "scope": "Attributed accounts only, including explicitly controlled withdrawable pool inventory; not all insider supply",
-      "denominatorSupplyRaw": "1000000000000"
-    },
-    "exhaustionProven": false
-  },
-  "overallMarketSellers": {
-    "state": "SELL_VOLUME_DECLINING",
-    "scope": "all observed sellers in the selected exact pool, not all venues",
-    "windows": [
-      {
-        "start": 1798654500000,
-        "end": 1798655400000,
-        "complete": true,
-        "soldRaw": "1000000000",
-        "boughtRaw": "1200000000",
-        "sellerWallets": 1,
-        "buyerWallets": 4,
-        "sellUsd": 3000,
-        "largeSellInstructions": 0,
-        "largeSellDefinition": ">=1% of supplied verified total supply per decoded swap",
-        "soldSupplyDenominatorRaw": "1000000000000"
-      },
-      {
-        "start": 1798655400000,
-        "end": 1798656300000,
-        "complete": true,
-        "soldRaw": "700000000",
-        "boughtRaw": "1600000000",
-        "sellerWallets": 1,
-        "buyerWallets": 4,
-        "sellUsd": 2100,
-        "largeSellInstructions": 0,
-        "largeSellDefinition": ">=1% of supplied verified total supply per decoded swap",
-        "soldSupplyDenominatorRaw": "1000000000000"
-      },
-      {
-        "start": 1798656300000,
-        "end": 1798657200000,
-        "complete": true,
-        "soldRaw": "400000000",
-        "boughtRaw": "2400000000",
-        "sellerWallets": 1,
-        "buyerWallets": 4,
-        "sellUsd": 1200,
-        "largeSellInstructions": 0,
-        "largeSellDefinition": ">=1% of supplied verified total supply per decoded swap",
-        "soldSupplyDenominatorRaw": "1000000000000"
-      }
-    ],
-    "rawDecline": true,
-    "breadthDecline": false,
-    "usdDecline": true,
-    "fullMarketInventoryKnown": false,
-    "exhaustionProven": false
-  },
-  "independentAccumulation": {
-    "state": "observed",
-    "supported": true,
-    "netBoughtRaw": "5200000000",
-    "observedFundingClusters": 4,
-    "unlinkedDistinctFundingClusters": 4,
-    "repeatRetainingBuyers": 4,
-    "candidateRepeatRetainingBuyers": 4,
-    "newRetainingToCoveredLookback": 4,
-    "returningRetainingToCoveredLookback": 0,
-    "coveredLookbackStart": 1798642800000,
-    "selected": [
-      {
-        "wallet": "11111111111111111111111111111113",
-        "cohort": "later_whale",
-        "boughtRaw": "1300000000",
-        "soldRaw": "0",
-        "netBoughtRaw": "1300000000",
-        "openingRaw": "0",
-        "currentRaw": "1300000000",
-        "retainedPurchaseLowerBoundRaw": "1300000000",
-        "retainedFraction": 1,
-        "netPositiveWindows": 3
-      },
-      {
-        "wallet": "11111111111111111111111111111114",
-        "cohort": "other",
-        "boughtRaw": "1300000000",
-        "soldRaw": "0",
-        "netBoughtRaw": "1300000000",
-        "openingRaw": "0",
-        "currentRaw": "1300000000",
-        "retainedPurchaseLowerBoundRaw": "1300000000",
-        "retainedFraction": 1,
-        "netPositiveWindows": 3
-      },
-      {
-        "wallet": "11111111111111111111111111111115",
-        "cohort": "other",
-        "boughtRaw": "1300000000",
-        "soldRaw": "0",
-        "netBoughtRaw": "1300000000",
-        "openingRaw": "0",
-        "currentRaw": "1300000000",
-        "retainedPurchaseLowerBoundRaw": "1300000000",
-        "retainedFraction": 1,
-        "netPositiveWindows": 3
-      },
-      {
-        "wallet": "11111111111111111111111111111116",
-        "cohort": "other",
-        "boughtRaw": "1300000000",
-        "soldRaw": "0",
-        "netBoughtRaw": "1300000000",
-        "openingRaw": "0",
-        "currentRaw": "1300000000",
-        "retainedPurchaseLowerBoundRaw": "1300000000",
-        "retainedFraction": 1,
-        "netPositiveWindows": 3
-      }
-    ],
-    "excluded": [
-      {
-        "wallet": "11111111111111111111111111111112",
-        "cohort": "early_whale",
-        "boughtRaw": "0",
-        "soldRaw": "2100000000",
-        "netBoughtRaw": "-2100000000",
-        "openingRaw": "100000000000",
-        "currentRaw": "97900000000",
-        "retainedPurchaseLowerBoundRaw": "0",
-        "retainedFraction": null,
-        "netPositiveWindows": 0,
-        "reason": "launch_linked"
-      }
-    ],
-    "knownDependenceLinks": 0,
-    "supplyShare": 0.0052,
-    "withinCoveredCandidateLargestShare": 0.25,
-    "openingWithinCoveredCandidateLargestShare": null,
-    "ownershipScope": "monitored candidate wallets, not a census or proof of independent beneficial ownership"
-  },
-  "largeHolderExits": [
-    {
-      "wallet": "11111111111111111111111111111112",
-      "classification": "launch_linked",
-      "cohort": "early_whale",
-      "openingRaw": "98300000000",
-      "endingRaw": "97900000000",
-      "retentionRatio": 0.9959308240081384,
-      "confirmedSoldRaw": "400000000",
-      "transferredOutRaw": "0",
-      "state": "OBSERVED_SELLING_AND_INVENTORY_REDUCTION",
-      "evidenceIds": [
-        "transaction"
-      ]
-    }
-  ],
-  "mixedEvidence": true,
-  "conflicts": [
-    "ACCUMULATION_COEXISTS_WITH_LARGE_HOLDER_SELLING"
-  ],
-  "interpretation": "orthogonal descriptive evidence, never inactivity = exhausted supply",
-  "genuineValidatedCases": 0,
-  "activate": false
-};
+modules["quick-adapter.mjs"]=(()=>{
 
-function example(){
- const mint=layerExample.mint,at=layerExample.observedAt;
- return {mint,row:{mint,name:'Fictional Paper Fox',symbol:'DEMO FOX',marketCap:3075000,liquidity:50000,observedAt:at,ageMs:18000000,logo:null},
- market:{mint,pair:layerExample.pool,fetched:at,marketCap:3075000,liquidity:50000,volume5m:0,buys:0,sells:0,change5m:0.81967213114755},packet:structuredClone(layerExample),fees:null,wallet:null,errors:{}};
+const {classify}=modules["quick-classifier.mjs"];
+const {isMint,fresh,finite}=modules["../scout-forensics/model.mjs"];
+const QUICK_UI_VERSION='scout-quick-ui/1';
+const pct=n=>finite(n)&&n>=0&&n<=100;
+const need=(yes,why)=>{if(!yes)throw Error(why);};
+function poolFlow(value,mint,pair,now){
+ const unknown={status:'UNKNOWN',line:'Wallet flow unavailable',trades:[],reason:'No current, compatible pool receipt.'};
+ try{
+  const f=value;
+  need(f&&f.source==='GeckoTerminal'&&f.mint===mint&&f.pair===pair&&isMint(mint)&&isMint(pair),'Pool identity mismatch');
+  need(fresh(f.now,now)&&f.start===f.now-300000&&Number.isSafeInteger(f.latest)&&f.latest>=f.now-180000&&f.latest<=f.now,'Pool receipt stale or incomplete');
+  need(/^[a-f0-9]{64}$/.test(f.hash)&&Array.isArray(f.trades)&&f.trades.length>0&&f.trades.length<=500,'Pool provenance unavailable');
+  const ids=new Set(),wallets=new Map();
+  for(const e of f.trades){
+   need(typeof e.id==='string'&&e.id.length<=160&&!ids.has(e.id)&&isMint(e.w)&&Number.isSafeInteger(e.t)&&e.t>=f.start&&e.t<=f.now&&finite(e.usd)&&e.usd!==0&&typeof e.tx==='string'&&e.tx.length<=128,'Invalid swap receipt');
+   ids.add(e.id);wallets.set(e.w,(wallets.get(e.w)||0)+e.usd);
+  }
+  const total=[...wallets.values()].reduce((s,v)=>s+v,0),largest=Math.max(0,...wallets.values());
+  const near=(a,b)=>finite(a)&&Math.abs(a-b)<=Math.max(1e-7,Math.abs(b)*1e-9);
+  need(near(f.net,total)&&near(f.without,total-largest)&&f.count===wallets.size&&f.buyers===[...wallets.values()].filter(x=>x>0).length,'Flow amounts conflict');
+  need(largest===0?f.top===null:isMint(f.top)&&near(wallets.get(f.top),largest),'Largest buyer mismatch');
+  need(Math.max(...f.trades.map(x=>x.t))===f.latest,'Receipt clock conflict');
+  return {...f,status:'PRELIMINARY',line:f.net<=0?'Net selling in the sampled pool':f.without<=0?'One buyer tips the balance':'Net buying survives the largest buyer',reason:'Indexer-reported swaps in one pool; addresses do not prove independent people or common ownership.'};
+ }catch(e){return {...unknown,reason:e.message};}
+}
+// Explicit projection of fields actually returned by A's existing protected endpoints.
+// Authority, bot-held supply, bundle inventory and launch-minute swap history are NOT exported.
+function fromExistingA(item,now){
+ const mint=item.mint,i=item.intel,m=item.market,profile=item.profile;
+ if(!isMint(mint)||i?.mint!==mint||i.source!=='Jupiter'||i.stale===true||!fresh(i.fetched,now)||!fresh(i.updatedAt,now)||m?.mint!==mint||!fresh(m.fetched,now))return {version:'quick/1',state:'unknown',reason:'unavailable'};
+ const w=i.windows?.m5??{};
+ return classify({id:mint,dev:i.dev,updatedAt:i.updatedAt,createdAt:profile?.mint===mint&&fresh(profile.fetched,now)&&Number.isSafeInteger(profile.createdAt)?new Date(profile.createdAt).toISOString():null,
+  liquidity:m.liquidity,mcap:m.marketCap,audit:{topHoldersPercentage:i.topHoldersPct},
+  stats5m:{buyVolume:w.buyUSD,sellVolume:w.sellUSD,buyOrganicVolume:w.organicBuyUSD,sellOrganicVolume:w.organicSellUSD}},null,now);
+}
+function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
+ const unknown=why=>({version:QUICK_UI_VERSION,state:'unknown',label:'Evidence incomplete',status:'UNKNOWN',reasons:[why],creator:'Unknown',bot:'Unknown',bundle:'Unknown',sourceAt:Number.isSafeInteger(d?.sourceAt)&&d.sourceAt>0?d.sourceAt:null,decision:null});
+ try{
+  need(isMint(mint)&&mint===boundMint,'Token identity does not match.');
+  need(d?.version==='quick/1'&&['unknown','pass','watch','momentum'].includes(d.state),'Quick Check is unavailable.');
+  if(d.state==='unknown')return unknown(d.reason==='stale'?'The source observation has expired.':'Supply checks are incomplete.');
+  need(fresh(d.sourceAt,now)&&d.sourceAt<=now,'The source observation has expired.');
+  need(['active authority','bot share','liquidity','net selling or flat','supply or demand needs review','positive flow'].includes(d.reason),'Classification reason is unsupported.');
+  need(d.state==='pass'?['active authority','bot share','liquidity','net selling or flat'].includes(d.reason):d.state==='watch'?d.reason==='supply or demand needs review':d.reason==='positive flow','Classification and reason conflict.');
+  for(const n of [d.bot,d.bundle,d.top])need(n==null||pct(n),'Supply percentage is invalid.');
+  for(const n of [d.liquidity,d.cap,d.buys,d.sells,d.organicBuys,d.organicSells])need(n==null||finite(n)&&n>=0,'Reported amount is invalid.');
+  need(d.state!=='momentum'||d.reason==='positive flow'&&d.mintOff===true&&d.freezeOff===true&&pct(d.bot)&&d.bot<40&&pct(d.bundle)&&d.bundle<5&&pct(d.top)&&d.top<30&&d.exit==='not observed'&&d.liquidity>=5000&&d.buys>d.sells&&d.organicBuys>d.organicSells,'Momentum evidence is inconsistent.');
+  const labels={pass:'Skip for now',watch:'Needs a closer look',momentum:'Momentum to investigate'};
+  const reasons={
+   'active authority':'A mint or freeze authority is still enabled.',
+   'bot share':'Provider reports '+d.bot+'% bot-held supply.',
+   liquidity:'Reported liquidity is below $5,000.',
+   'net selling or flat':'Five-minute selling matches or exceeds buying.',
+   'supply or demand needs review':'Supply or demand still needs review.',
+   'positive flow':'Reported five-minute buying exceeds selling.'
+  };
+  const extra=d.exit==='fast'?'Early creator-linked selling was reported.':d.exit==='not observed'?'No fast exit in the returned creator swaps.':'Creator exit is not established.';
+  return {version:QUICK_UI_VERSION,state:d.state,label:labels[d.state],status:mode==='synthetic'?'SYNTHETIC':'PRELIMINARY',sourceAt:d.sourceAt,decision:d,reasons:[reasons[d.reason],extra],
+   creator:d.exit==='fast'?'Fast sale reported':d.exit==='not observed'?'Not seen in returned swaps':'Unknown',
+   bot:pct(d.bot)?d.bot+'% reported':'Unknown',bundle:pct(d.bundle)?d.bundle+'% reported':'Unknown'};
+ }catch(e){return unknown(e.message);}
+}
+function composeCheck(item,now,{synthetic=false}={}){
+ const market=item.market,flow=poolFlow(market?.walletFlow,item.mint,market?.pair,now);
+ // Parent integrations may provide the exact B decision plus its request-bound mint.
+ const supplied=item.quickDecision;
+ const decision=supplied??fromExistingA(item,now);
+ const view=decisionView(decision,{mint:item.mint,boundMint:supplied?item.quickMint:item.mint,now,mode:synthetic?'synthetic':'provider'});
+ if(view.state==='unknown'){
+  view.reasons=[flow.status==='PRELIMINARY'?flow.line:view.reasons[0],'Creator exit is not established.','Bot and bundle inventory are unavailable.'].slice(0,3);
+ }
+ return {...view,flow,synthetic};
+}
+function eligibleCheck(item,now){
+ return isMint(item?.mint)&&item.market?.mint===item.mint&&isMint(item.market.pair)&&fresh(item.market.fetched,now)&&finite(item.market.marketCap)&&item.market.marketCap>0&&finite(item.market.liquidity)&&item.market.liquidity>=0;
+}
+function ageLabel(created,now){
+ if(!Number.isSafeInteger(created)||created<=0||created>now)return 'Unknown';
+ const min=Math.floor((now-created)/60000);return min<60?min+'m':min<1440?Math.floor(min/60)+'h':Math.floor(min/1440)+'d';
 }
 
-return {layerExample,example};
+return {QUICK_UI_VERSION,poolFlow,fromExistingA,decisionView,composeCheck,eligibleCheck,ageLabel};
+})();
+modules["quick-tracking.mjs"]=(()=>{
+
+const {isMint,fresh,finite,count}=modules["../scout-forensics/model.mjs"];
+const {eligibleCheck,decisionView}=modules["quick-adapter.mjs"];
+const TRACKING_VERSION='scout-quick-tracking/1';
+const QUICK_HORIZONS=[1,5,15,60,360,1440];
+const need=(ok,why)=>{if(!ok)throw Error(why);};
+const instant=x=>Number.isSafeInteger(x)&&x>0;
+const near=(a,b)=>finite(a)&&Math.abs(a-b)<=Math.max(1e-7,Math.abs(b)*1e-9);
+const horizonLabel=h=>h<60?h+'m':h/60+'h';
+function readPublicReport(report,now){
+ need(report&&JSON.stringify(report).length<=2000000,'Report exceeds 2 MB.');
+ need(['radar-pilot-1','radar-discovery-2'].includes(report.version)&&instant(report.asOf)&&report.asOf<=now+15000&&Array.isArray(report.quick)&&report.quick.length<=2500,'Unsupported public report.');
+ const keys=new Set();
+ const rows=report.quick.map(r=>{
+  need(r.quick==='quick/1'&&isMint(r.mint)&&isMint(r.pair)&&['signal','control'].includes(r.kind)&&instant(r.scan)&&instant(r.decided)&&instant(r.at)&&r.scan<=r.decided&&r.decided<=r.at&&r.at<=report.asOf,'Invalid discovery identity or clock.');
+  need(r.key===r.scan+'/'+r.mint&&!keys.has(r.key),'Duplicate or unbound discovery.');keys.add(r.key);
+  need(r.decision?.version==='quick/1'&&['unknown','watch','pass','momentum'].includes(r.decision.state),'Unknown decision version.');
+  need(r.decision.state==='unknown'||decisionView(r.decision,{mint:r.mint,now:r.decided}).state===r.decision.state,'Invalid recorded decision.');
+  const baseline=finite(r.entry)&&r.entry>0&&instant(r.t)&&r.t>=r.decided&&r.t<=r.at&&r.t<=r.decided+30000;
+  need(baseline||r.entry===null&&r.t===null,'Invalid post-classification baseline.');
+  need(Array.isArray(r.checks)&&r.checks.length===6&&new Set(r.checks.map(c=>c.h)).size===6,'Incomplete horizon accounting.');
+  const checks=r.checks.map(c=>{
+   need(QUICK_HORIZONS.includes(c.h),'Unknown horizon.');
+   const due=baseline?r.t+c.h*60000:null,end=baseline?due+(c.h===1?60000:180000):null;
+   if(c.state==='seen'){
+    need(baseline&&c.quick==='quick/1'&&c.key===r.key&&c.due===due&&instant(c.at)&&c.at>=due&&c.at<=end&&c.at<=report.asOf&&finite(c.price)&&c.price>0&&near(c.pct,(c.price/r.entry-1)*100),'Unbound, late or conflicting outcome.');
+   }else{
+    need(c.due===due&&c.end===end&&c.state===(!baseline?'no baseline':report.asOf>end?'missed':report.asOf<due?'pending':'due'),'Incorrect missing-observation status.');
+   }
+   return {...c};
+  });
+  return {...r,checks,cohort:'public',source:'Supplied public collector report',preliminary:true};
+ });
+ return {version:TRACKING_VERSION,asOf:report.asOf,stale:!fresh(report.asOf,now),rows,health:{background:'UNCONFIRMED',lastReceipt:rows.length?Math.max(...rows.map(r=>r.at),...rows.flatMap(r=>r.checks.filter(c=>c.state==='seen').map(c=>c.at))):null,
+  scans:count(report.run?.scans)?report.run.scans:null,errors:count(report.run?.errors)?report.run.errors:null,source:'Supplied report; no authenticated collector-health endpoint.'}};
+}
+function createPrivateLog(){
+ const rows=new Map();
+ return {
+  record(item,decision,now){
+   if(!eligibleCheck(item,now)||rows.has(item.mint))return false;
+   if(rows.size>=100)return false;
+   // Existing manual endpoints return no eligible post-decision price. Never use MCAP as price.
+   rows.set(item.mint,{quick:'quick/1',key:'private/'+now+'/'+item.mint,mint:item.mint,pair:item.market.pair,kind:'manual',cohort:'private',at:now,decided:now,entry:null,t:null,source:'Private browser check · this tab only',decision,
+    checks:QUICK_HORIZONS.map(h=>({h,due:null,end:null,state:'no baseline'})),marketAt:item.market.fetched});
+   return true;
+  },
+  rows(){return structuredClone([...rows.values()]);},
+  clear(){rows.clear();}
+ };
+}
+function summarize(rows,h){
+ const checks=rows.map(r=>r.checks.find(c=>c.h===h));
+ const seen=checks.filter(c=>c?.state==='seen'),values=seen.map(c=>c.pct).sort((a,b)=>a-b);
+ const n=values.length,positive=values.filter(x=>x>0).length;
+ return {total:rows.length,observed:n,positive,median:n?n%2?values[(n-1)/2]:(values[n/2-1]+values[n/2])/2:null,hitRate:n?100*positive/n:null,
+  missing:checks.filter(c=>!c||['missed','no baseline'].includes(c.state)).length,noBaseline:checks.filter(c=>c?.state==='no baseline').length,pending:checks.filter(c=>c&&['pending','due'].includes(c.state)).length};
+}
+
+return {TRACKING_VERSION,QUICK_HORIZONS,horizonLabel,readPublicReport,createPrivateLog,summarize};
+})();
+modules["quick-view.mjs"]=(()=>{
+
+const {esc,usd,time,short,pct}=modules["../scout-forensics/view.mjs"];
+const {fresh}=modules["../scout-forensics/model.mjs"];
+const {composeCheck,ageLabel}=modules["quick-adapter.mjs"];
+const {QUICK_HORIZONS,horizonLabel,summarize}=modules["quick-tracking.mjs"];
+const metric=(name,value)=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>';
+function token(item,synthetic,now,heading='h2'){
+ const r=item.row,m=item.market||r,logo=r.logo&&!synthetic?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1));
+ return '<div class="token"><span class="logo" aria-label="'+(r.logo&&!synthetic?'Token logo':'Logo unavailable')+'">'+logo+'</span><div><'+heading+'>'+esc(r.symbol||'TOKEN')+'</'+heading+'><p>'+esc(r.name||'Token investigation')+'</p></div><strong>'+esc(usd(m.marketCap))+'<small>market cap'+(!fresh(m.fetched??r.observedAt,now)&&m.marketCap!=null?' · last known':'')+'</small></strong></div>';
+}
+function quickCard(item,now,{synthetic=false,compact=false}={}){
+ const v=composeCheck(item,now,{synthetic}),m=item.market||item.row,current=fresh(m.fetched??item.row.observedAt,now);
+ const at=m.fetched??item.row.observedAt,knownTime=Number.isSafeInteger(at)&&at>0&&at<=now+15000;
+ const state=current?v.state:'unknown',label=current?v.label:knownTime?'Evidence expired':'Evidence unavailable';
+ const reasons=current?v.reasons:[knownTime?'Refresh to reassess this token.':'No current source observation is available.'];
+ return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
+ '<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'DEMO / SYNTHETIC':state==='unknown'?'Unverified / incomplete':'Preliminary · provider reported')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
+ '<dl class="metrics">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+metric('5m volume',usd(m.volume5m))+'</dl>'+
+ (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
+ '<dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl>'+walletEvidence(item,v,now,synthetic)+
+ '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
+ '<details data-key="receipts"><summary>Exact CA &amp; source receipts</summary><code>'+esc(item.mint)+'</code><button data-copy="'+esc(item.mint)+'">Copy CA</button>'+
+ (!synthetic?'<a href="https://explorer.solana.com/address/'+esc(item.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open mint evidence</a>':'<p>All figures in this example are synthetic.</p>')+
+ '<p>Market receipt: '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
+ '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
+ '<p class="clock">'+esc(synthetic?'Fixed synthetic clock':current?'Manual receipt':'Stale / unknown')+' · '+esc(time(m.fetched??item.row.observedAt))+'</p></article>';
+}
+function walletEvidence(item,v,now,synthetic){
+ const w=item.wallet,f=v.flow;
+ const rows=(w?.facts||[]).map(x=>'<div class="receipt"><strong>'+esc(x.label)+': '+esc(x.value??'Unknown')+'</strong><p>'+esc(x.status)+' · '+esc(x.scope)+'</p></div>').join('');
+ return '<details data-key="wallet"><summary>Wallet evidence</summary><h4>Pool buying &amp; selling</h4><p>'+esc(f.line)+'</p>'+
+ (f.status==='PRELIMINARY'?'<dl class="metrics">'+metric('5m net USD',usd(f.net))+metric('Without largest buyer',usd(f.without))+metric('Net-buying addresses',f.buyers)+'</dl><p>'+esc(f.reason)+'</p><p>GeckoTerminal · '+esc(time(f.now))+'</p><code>'+esc(f.hash)+'</code>'+
+ '<details data-key="swaps"><summary>Indexed transaction receipts · '+f.trades.length+'</summary>'+f.trades.map(e=>'<div class="receipt"><strong>'+esc(e.usd>0?'Buy':'Sell')+' · '+esc(usd(Math.abs(e.usd)))+'</strong><p>'+esc(time(e.t))+'</p><code>'+esc(e.w)+'</code>'+
+ (!synthetic&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(e.tx)?'<a href="https://explorer.solana.com/tx/'+esc(e.tx)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Transaction evidence</a>':'<p>Transaction link unavailable.</p>')+'</div>').join('')+'</details>':'<p>'+esc(f.reason)+'</p>')+
+ '<h4>Holder &amp; address observations</h4>'+ (rows||'<p>No verified holder or address observation available.</p>')+
+ (w?.updatedAt?'<p>'+esc(fresh(w.updatedAt,now)?'Source':'Stale source')+': '+esc(time(w.updatedAt))+'</p>':'')+
+ '<p>RPC-reported finalized balances verify an account observation only. They do not establish ownership, a sale, independent demand or token safety. Creator exit here covers only returned indexed swaps, not the entire creator history.</p></details>';
+}
+function fees(f,now){
+ if(!f)return '<p>Fee routing and distributions are unavailable.</p>';
+ return '<p>'+esc(f.admin||f.unknown)+'</p>'+
+ (f.recipients||[]).map(r=>'<div class="receipt"><strong>'+esc(r.bps/100)+'% allocated</strong><code>'+esc(r.address)+'</code></div>').join('')+
+ '<dl class="metrics">'+metric('Accrued SOL',f.accrued?.SOL??'Unknown')+metric('Accrued WSOL',f.accrued?.WSOL??'Unknown')+'</dl>'+
+ '<p>'+esc(fresh(f.fetched,now)?'Reported':'Stale / undated')+' · '+esc(time(f.fetched))+'</p>'+
+ (f.processor?'<p>'+esc(f.processor.name)+' · processor-reported net USD '+esc(f.processor.netUSD??'Unknown')+'</p>':'')+
+ '<p>Accrued balances are not verified distributions. Processor settlement is not a bank receipt. Final beneficiary receipt and endorsement remain unknown.</p>';
+}
+function trackingPanel(rows,{report=null,cohort='private',now,synthetic=false}){
+ const selected=cohort==='public'?rows.filter(r=>r.kind==='signal'):rows;
+ const controls=cohort==='public'?rows.filter(r=>r.kind==='control'):[];
+ const latest=selected.length?Math.max(...selected.map(r=>r.at)):null;
+ const health=cohort==='private'?'This tab only · background collection off':'Background collection unconfirmed';
+ return '<div class="tracking-head"><p class="kicker">'+esc(synthetic?'DEMO / SYNTHETIC':cohort==='private'?'PRIVATE MANUAL CHECKS':'SUPPLIED PUBLIC DISCOVERIES')+'</p><h2>'+selected.length+' checks recorded</h2><p>'+health+'</p><p class="clock">Last receipt '+esc(time(cohort==='public'?report?.health?.lastReceipt:latest))+'</p></div>'+
+ (cohort==='public'&&!report?'<div class="empty"><h3>No public report connected</h3><p>Background discoveries cannot be confirmed from this browser.</p></div>':
+ '<p class="muted">'+(report?.stale?'Stale report · outcomes shown at its original timestamp.':cohort==='private'?'Private checks stay in memory until this tab closes.':'Supplied report; receipt authenticity and current collector health are unconfirmed.')+'</p>'+
+ '<div class="table-wrap"><table><caption>Outcomes at each checkpoint</caption><thead><tr><th scope="col">After</th><th scope="col">Median</th><th scope="col">Up %</th><th scope="col">Seen</th><th scope="col">Missing</th></tr></thead><tbody>'+
+ QUICK_HORIZONS.map(h=>{const s=summarize(selected,h);return '<tr><th scope="row">'+horizonLabel(h)+'</th><td>'+esc(s.median===null?'—':pct(s.median))+'</td><td>'+esc(s.hitRate===null?'—':Math.round(s.hitRate)+'%')+'</td><td>'+s.observed+'/'+s.total+'</td><td>'+s.missing+'</td></tr>';}).join('')+'</tbody></table></div>'+
+ '<details data-key="method"><summary>Sample sizes &amp; missing outcomes</summary><p>Up % is the share of observed price outcomes above the baseline. Missing observations are excluded from that percentage, not counted as losses. These are price snapshots, not executable or net trading returns.</p>'+
+ QUICK_HORIZONS.map(h=>{const s=summarize(selected,h);return '<p>'+horizonLabel(h)+': '+s.observed+' observed, '+s.pending+' pending/due, '+s.missing+' missing ('+s.noBaseline+' without a baseline).</p>';}).join('')+
+ (cohort==='private'?'<p>Current manual responses provide no eligible post-classification price baseline. Outcomes remain unknown; market-cap changes are never substituted for price returns.</p>':'<p>Public discoveries and controls are separate from private checks. Next scheduled observation and background persistence cannot be confirmed by a report file.</p>')+'</details>'+
+ (controls.length?'<details data-key="controls"><summary>Public controls · '+controls.length+'</summary>'+QUICK_HORIZONS.map(h=>{const s=summarize(controls,h);return '<p>'+horizonLabel(h)+' · median '+esc(s.median===null?'unknown':pct(s.median))+' · '+s.observed+'/'+s.total+' observed</p>';}).join('')+'</details>':'')+
+ '<details data-key="records"><summary>Recorded checks · '+selected.length+'</summary>'+selected.map(r=>'<article class="receipt"><strong>'+esc(short(r.mint))+' · '+esc(r.decision.state)+'</strong><p>'+esc(time(r.at))+' · '+esc(r.source||'Supplied public report')+'</p><code>'+esc(r.mint)+'</code>'+r.checks.map(c=>'<p>'+horizonLabel(c.h)+' · '+esc(c.state)+(c.state==='seen'?' · '+esc(pct(c.pct)):'')+'</p>').join('')+'</article>').join('')+'</details>')+
+ (report?'<details data-key="health"><summary>Collector report</summary><p>'+esc(report.health.source)+'</p><p>Reported scans '+esc(report.health.scans??'Unknown')+' · errors '+esc(report.health.errors??'Unknown')+'</p><p>Report time '+esc(time(report.asOf))+' · '+esc(report.stale?'stale':'recent')+'</p><p>Next checkpoint: unknown. No authenticated collector status is attached.</p></details>':'');
+}
+
+return {quickCard,trackingPanel};
+})();
+modules["quick-fixtures.mjs"]=(()=>{
+
+const {classify}=modules["quick-classifier.mjs"];
+const QUICK_DEMO_TIME=Date.UTC(2031,0,7,12,0);
+const DEMO_MINT='4vJ9JU1bJJE96FWSJKvHsmmFADCg4gpZQff4P3bkLKi';
+const DEMO_PAIR='8qbHbw2BbbTHBW1sbeqakYXVKRQM8Ne7pLK7m6CVfeR';
+function demoCheck(kind='watch'){
+ const t=QUICK_DEMO_TIME,mint=DEMO_MINT,pair=DEMO_PAIR;
+ const j={id:mint,dev:pair,updatedAt:new Date(t).toISOString(),createdAt:new Date(t-7200000).toISOString(),liquidity:28000,mcap:175000,
+  audit:{mintAuthorityDisabled:true,freezeAuthorityDisabled:true,botHoldersPercentage:21,topHoldersPercentage:20,bundlerStats:{holdingPct:kind==='watch'?7:2}},
+  stats5m:{buyVolume:12000,sellVolume:9000,buyOrganicVolume:9000,sellOrganicVolume:4000}};
+ if(kind==='pass')j.audit.botHoldersPercentage=75;
+ const trade={type:'buy',timestamp:j.createdAt,amount:5,traderAddress:pair,asset:mint,actionId:'SYNTHETIC'};
+ const decision=classify(j,{txs:[trade]},t);
+ return {mint,quickMint:mint,quickDecision:decision,row:{mint,pair,name:'Fictional Paper Fox',symbol:'DEMO FOX',marketCap:175000,liquidity:28000,observedAt:t,logo:null},
+ market:{mint,pair,name:'Fictional Paper Fox',symbol:'DEMO FOX',marketCap:175000,liquidity:28000,volume5m:21000,buys:18,sells:7,change5m:2,fetched:t},
+ profile:{mint,createdAt:t-7200000,fetched:t},errors:{},synthetic:true};
+}
+function demoReport(){
+ const t=QUICK_DEMO_TIME,at=t+480000,decision=demoCheck().quickDecision;
+ const key=t+'/'+DEMO_MINT;
+ return {version:'radar-pilot-1',asOf:at,run:{start:t,scans:1,errors:0},quick:[
+  {quick:'quick/1',mint:DEMO_MINT,pair:DEMO_PAIR,kind:'signal',key,scan:t,decided:t,at:t,decision,entry:10,t,
+   checks:[{h:1,due:t+60000,end:t+120000,state:'missed'},{quick:'quick/1',key,h:5,due:t+300000,at,price:15,pct:50,state:'seen'},
+   ...[15,60,360,1440].map(h=>({h,due:t+h*60000,end:t+h*60000+180000,state:'pending'}))]}
+ ]};
+}
+
+return {QUICK_DEMO_TIME,DEMO_MINT,DEMO_PAIR,demoCheck,demoReport};
 })();
 modules["app.mjs"]=(()=>{
 
-const {normalizeScan,isMint,parseMintInput,fresh}=modules["../scout-forensics/model.mjs"];
 const {createClient}=modules["../scout-forensics/client.mjs"];
+const {parseMintInput,isMint,normalizeScan,fresh}=modules["../scout-forensics/model.mjs"];
 const {walletView}=modules["../scout-forensics/wallet.mjs"];
 const {feeView}=modules["../scout-forensics/fees.mjs"];
-const {esc,short}=modules["../scout-forensics/view.mjs"];
-const {adaptConsumer,marketRow,shortlist}=modules["adapter.mjs"];
-const {resultCard,emptyState}=modules["components.mjs"];
-const {example,layerExample}=modules["demo.mjs"];
-const $=s=>document.querySelector(s),results=$('#results');
+const {marketRow,shortlist}=modules["adapter.mjs"];
+const {esc}=modules["../scout-forensics/view.mjs"];
+const {composeCheck}=modules["quick-adapter.mjs"];
+const {createPrivateLog,readPublicReport}=modules["quick-tracking.mjs"];
+const {quickCard,trackingPanel}=modules["quick-view.mjs"];
+const {demoCheck,demoReport,QUICK_DEMO_TIME}=modules["quick-fixtures.mjs"];
+const $=s=>document.querySelector(s);
 const offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
 const client=createClient({offline});
-const state={items:[],synthetic:false,demoAt:null,kind:'initial',coverage:'No population evaluated.',busy:false};
-const tracked={public:new Map(),synthetic:new Map()};
-let epoch=0,controller=null,toastTimer;
-const clock=()=>state.synthetic?state.demoAt:Date.now();
-const track=()=>tracked[state.synthetic?'synthetic':'public'];
-function toast(s){$('#toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3500);}
-function cancel(){epoch++;controller?.abort();controller=null;state.busy=false;$('#search').setAttribute('aria-busy','false');}
+const logs={real:createPrivateLog(),synthetic:createPrivateLog()};
+const state={tab:'check',family:'second',item:null,radar:[],kind:'initial',coverage:'No population evaluated.',busy:false,synthetic:false,demoAt:QUICK_DEMO_TIME,cohort:'private',reports:{real:null,synthetic:null}};
+let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
+const now=()=>state.synthetic?state.demoAt:Date.now();
+function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
+const key=()=>state.synthetic?'synthetic':'real';
+const log=()=>logs[key()];
+const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
+function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);state.busy=false;}
+function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
+function paint(node,html){
+ const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
+ const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);
+ node.innerHTML=html;
+ for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
+ if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
+ scrollTo(0,scroll);
+}
 function render(){
- const y=scrollY,active=document.activeElement;
- const identity=active?.dataset?.track?['track',active.dataset.track]:active?.dataset?.copy?['copy',active.dataset.copy]:null;
- const summary=active?.tagName==='SUMMARY'?{mint:active.closest('[data-result]')?.dataset.result,sub:active.parentElement.dataset.sub||'main'}:null;
- const opened=[...results.querySelectorAll('details[open]')].map(d=>[d.closest('[data-result]').dataset.result,d.dataset.sub||'main']);
- results.innerHTML=state.items.length?shortlist(state.items.map(i=>i.row)).map(r=>resultCard(state.items.find(x=>x.mint===r.mint),{now:clock(),synthetic:state.synthetic,tracked:track().has(r.mint)})).join(''):emptyState(state.kind);
- for(const [mint,sub] of opened){
-  const card=[...results.querySelectorAll('[data-result]')].find(n=>n.dataset.result===mint);
-  const d=sub==='main'?card?.querySelector('.detail'):[...card?.querySelectorAll('[data-sub]')||[]].find(n=>n.dataset.sub===sub);if(d)d.open=true;
- }
- if(identity)[...results.querySelectorAll('button')].find(n=>n.dataset[identity[0]]===identity[1])?.focus({preventScroll:true});
- if(summary){const c=[...results.querySelectorAll('[data-result]')].find(n=>n.dataset.result===summary.mint);const d=summary.sub==='main'?c?.querySelector('.detail'):[...c?.querySelectorAll('[data-sub]')||[]].find(n=>n.dataset.sub===summary.sub);d?.querySelector('summary')?.focus({preventScroll:true});}
+ $('.skip').href='#'+state.tab+'-panel';
  $('#demo-banner').hidden=!state.synthetic;
- $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · manual reads';
- $('#status').textContent=state.busy?'Reading available evidence…':state.synthetic?'Fixed synthetic clock. No live claims.':state.items.length?'Manual observations. Refresh with Scan.':'No automatic scans.';
- $('#coverage').textContent=state.coverage;
- $('#search').setAttribute('aria-busy',String(state.busy));
- $('#track-count').textContent=String(track().size);
- $('#tracked').innerHTML=[...track().values()].map(r=>'<div class="tracked-row"><span>'+esc(r.symbol)+'<small> · '+esc(short(r.mint))+'</small></span><button data-recall="'+esc(r.mint)+'">Fill CA</button><button data-remove="'+esc(r.mint)+'" aria-label="Remove '+esc(r.symbol)+'">Remove</button></div>').join('')||'<p>No tokens tracked in this view.</p>';
- if(offline)$('#legacy').hidden=true;
- scrollTo(0,y);
+ $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · read-only';
+ for(const tab of document.querySelectorAll('[role=tab]')){
+  const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
+  $('#'+tab.dataset.tab+'-panel').hidden=!selected;
+ }
+ $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
+ $('#check-status').textContent=state.busy&&state.tab==='check'?'Reading available evidence…':state.synthetic?'DEMO / SYNTHETIC · fixed clock':state.item?'Read-only snapshot · not a trading recommendation':'Looks up automatically after a valid CA.';
+ paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>Follow the evidence.</h2><p>Paste any Solana token address.</p></div>');
+ $('#refresh').hidden=!state.item;
+ $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Reading available candidates…':state.family==='new'?'New-pair discovery is not connected.':state.coverage;
+ for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
+ $('#scan').disabled=state.family==='new'||state.busy;
+ paint($('#radar-results'),state.family==='new'?'<div class="empty"><h2>No new-pair feed connected</h2><p>Manual CA checks remain available.</p></div>':state.radar.length?state.radar.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>'+(state.kind==='unavailable'?'Retry manually. No examples substituted.':'Scan candidates, then check the evidence.')+'</p></div>');
+ const report=state.reports[key()],rows=state.cohort==='private'?log().rows():report?.rows||[];
+ paint($('#tracking-content'),trackingPanel(rows,{report:state.cohort==='public'?report:null,cohort:state.cohort,now:now(),synthetic:state.synthetic}));
+ for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
+ $('#legacy').hidden=offline;
 }
-const placeholder=mint=>({mint,row:{mint,name:'Manual investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null,logo:null},errors:{}});
+function show(tab){
+ cancel();state.tab=tab;render();
+ document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);
+}
 function apply(item,route,value){
- if(route==='market'){const row=marketRow(value,item.mint);item.market=value;item.row={...item.row,...row};}
- else if(route==='wave')item.packet=value;
- else if(route==='intel')item.wallet=walletView(value,item.mint,null,clock());
- else if(route==='lookup')item.fees=feeView(value,item.mint,null,clock());
- else if(route==='profile'){item.profile=value;if(Number.isSafeInteger(value.createdAt)&&value.createdAt>0&&value.createdAt<=clock())item.row.ageMs=clock()-value.createdAt;}
+ if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
+ if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
+ if(route==='profile')item.profile=value;
+ if(route==='lookup')item.fees=feeView(value,item.mint,null,now());
+ if(route==='wave')item.wave=value; // retained for the existing research handoff; never guessed as quick/1
 }
-async function run(){
- const input=$('#ca').value.trim(),mint=input?parseMintInput(input):null;
- if(input&&!mint){$('#alert').textContent='Paste a valid Solana CA or Pump.fun coin link.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();return;}
- $('#ca').removeAttribute('aria-invalid');$('#alert').textContent='';
- cancel();state.synthetic=false;state.demoAt=null;state.items=mint?[placeholder(mint)]:[];state.kind='initial';state.coverage=mint?'Manual lookup, outside the Radar population.':'Scan not completed.';state.busy=true;render();
- const ticket=epoch,ctrl=controller=new AbortController();
+async function lookup(mint,{force=false}={}){
+ if(!isMint(mint))return;
+ if(state.synthetic){changeMode(false);render();}
+ if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000)return;
+ lastMint=mint;lastAttempt=Date.now();
+ cancel();changeMode(false);state.cohort='private';state.tab='check';state.item=placeholder(mint);state.busy=true;$('#check-error').textContent='';render();
+ const ticket=epoch,signal=(ctrl=new AbortController()).signal,item=state.item;
  try{
-  await client.idle(ctrl.signal);if(ticket!==epoch)return;
-  if(!mint){
-   const scan=normalizeScan(await client.get('radar',null,ctrl.signal));if(ticket!==epoch)return;
-   state.items=shortlist(scan.rows).map(row=>({mint:row.mint,row,errors:{}}));
-   state.kind=scan.checked===0?'partial':'quiet';
-   state.coverage=scan.checked+'/'+scan.universe+' checked · '+scan.passed+' passed · showing '+state.items.length+' · '+scan.incomplete+' incomplete'+(scan.partial?' · PARTIAL':'')+'. Source order, not a performance ranking.';
-   render();
-  }
-  const queue=state.items.flatMap(item=>(mint?['market','wave','intel','lookup','profile']:['market','wave']).map(route=>({item,route})));
-  async function lane(){
-   while(queue.length&&ticket===epoch){
-    const {item,route}=queue.shift();
-    try{const value=await client.get(route,item.mint,ctrl.signal);if(ticket!==epoch)return;apply(item,route,value);}
-    catch(e){if(ticket===epoch)item.errors[route]=e.message;}
-    if(ticket===epoch)render();
-   }
-  }
+  await client.idle(signal);if(ticket!==epoch)return;
+  const queue=['market','intel','profile','lookup','wave'];
+  async function lane(){while(queue.length&&ticket===epoch){
+   const route=queue.shift();
+   try{const data=await client.get(route,mint,signal);if(ticket!==epoch)return;apply(item,route,data);}
+   catch(e){if(ticket===epoch)item.errors[route]=e.message;}
+   if(ticket===epoch)render();
+  }}
   await Promise.all([lane(),lane()]);
-  if(ticket===epoch&&state.items.length&&state.items.every(i=>!i.market&&!i.packet&&!i.wallet&&!i.fees))$('#alert').textContent=offline?'Offline review: no source request was made.':'Evidence unavailable. Retry with Scan; no examples substituted.';
- }catch(e){if(ticket===epoch){$('#alert').textContent=e.message;state.kind='unavailable';}}
+  if(ticket!==epoch)return;
+  if(!item.market&&!item.intel&&!item.fees)$('#check-error').textContent=offline?'Offline review: no source request was made.':'Evidence unavailable. Refresh manually.';
+  const v=composeCheck(item,Date.now());
+  log().record(item,v.decision||{version:'quick/1',state:'unknown',reason:'incomplete'},Date.now());
+ }catch(e){if(ticket===epoch)$('#check-error').textContent=e.message;}
  finally{if(ticket===epoch){state.busy=false;render();}}
 }
-function showDemo(quiet=false){
- cancel();state.synthetic=true;state.demoAt=layerExample.observedAt;state.items=quiet?[]:[example()];state.kind=quiet?'quiet':'initial';state.coverage='DEMO / SYNTHETIC · one fictional example, not a measured population.';
- $('#ca').value='';$('#alert').textContent='';$('#tools').open=false;render();scrollTo(0,0);$('#scan').focus({preventScroll:true});
+function schedule(){
+ cancel();$('#check-error').textContent='';$('#ca').removeAttribute('aria-invalid');
+ const raw=$('#ca').value.trim(),mint=parseMintInput(raw);
+ if(mint!==state.item?.mint)state.item=null;
+ render();
+ if(!mint){if(raw)$('#check-status').textContent='Paste a complete Solana CA.';return;}
+ if(composing)return;
+ debounce=setTimeout(()=>lookup(mint),400);
 }
-$('#search').addEventListener('submit',e=>{e.preventDefault();run();});
-$('#ca').addEventListener('input',()=>{if(state.busy){cancel();$('#status').textContent='Input changed. Press Scan to inspect it.';}$('#alert').textContent='';$('#ca').removeAttribute('aria-invalid');});
+async function scan(){
+ if(state.family!=='second')return;
+ cancel();changeMode(false);state.radar=[];state.busy=true;state.kind='initial';$('#radar-error').textContent='';render();
+ const ticket=epoch,signal=(ctrl=new AbortController()).signal;
+ try{
+  await client.idle(signal);if(ticket!==epoch)return;
+  const raw=await client.get('radar',null,signal);if(ticket!==epoch)return;
+  const r=normalizeScan(raw);state.radar=shortlist(r.rows).map(row=>({mint:row.mint,row,errors:{}}));state.kind=r.checked?'quiet':'unavailable';
+  state.coverage=r.checked+'/'+r.universe+' checked · '+r.passed+' passed · '+state.radar.length+' shown. Second-wave behavior remains unverified.';
+  render();
+  const queue=state.radar.flatMap(item=>['market','wave'].map(route=>({item,route})));
+  async function lane(){while(queue.length&&ticket===epoch){const {item,route}=queue.shift();try{const d=await client.get(route,item.mint,signal);if(ticket!==epoch)return;apply(item,route,d);}catch(e){if(ticket===epoch)item.errors[route]=e.message;}if(ticket===epoch)render();}}
+  await Promise.all([lane(),lane()]);
+ }catch(e){if(ticket===epoch){state.kind='unavailable';$('#radar-error').textContent=e.message;}}
+ finally{if(ticket===epoch){state.busy=false;render();}}
+}
+function synthetic(kind='watch'){
+ cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME;state.item=demoCheck(kind);state.radar=[state.item];state.tab='check';state.coverage='DEMO / SYNTHETIC · one fictional example';$('#ca').value='';$('#check-error').textContent='';$('#review-tools').open=false;render();scrollTo(0,0);
+}
+$('#ca').addEventListener('input',schedule);
+$('#ca').addEventListener('compositionstart',()=>{composing=true;cancel();});
+$('#ca').addEventListener('compositionend',()=>{composing=false;schedule();});
+$('#check-form').addEventListener('submit',e=>{
+ e.preventDefault();clearTimeout(debounce);
+ const mint=parseMintInput($('#ca').value);
+ if(mint)lookup(mint);else{$('#check-error').textContent='Enter a valid Solana token address.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();}
+});
+$('#paste').addEventListener('click',async()=>{
+ const ticket=epoch;
+ try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}
+ catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}
+});
+$('#refresh').addEventListener('click',()=>{const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});});
+$('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-demo'))return showDemo();
- if(b.hasAttribute('data-quiet'))return showDemo(true);
- if(b.hasAttribute('data-reset')){cancel();state.synthetic=false;state.demoAt=null;state.items=[];state.kind='initial';state.coverage='No population evaluated.';$('#ca').value='';$('#alert').textContent='';render();return;}
- if(b.dataset.fill||b.dataset.recall){cancel();$('#ca').value=b.dataset.fill||b.dataset.recall;$('#ca').focus();$('#status').textContent='Address filled. Press Scan to read available evidence.';return;}
- if(b.dataset.track){const item=state.items.find(i=>i.mint===b.dataset.track);if(!item)return;const t=track();if(t.has(item.mint))t.delete(item.mint);else if(t.size<40)t.set(item.mint,{...item.row});else return toast('Forty tokens tracked; remove one first.');render();toast('Updated in this tab. No background collection.');}
- if(b.dataset.remove){track().delete(b.dataset.remove);render();}
- if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Copy unavailable. Select the exact CA above.');}}
+ if(b.dataset.tab)show(b.dataset.tab);
+ if(b.dataset.family){cancel();state.family=b.dataset.family;render();}
+ if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
+ if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;state.tab='check';if(state.synthetic){state.item=state.radar.find(i=>i.mint===b.dataset.inspect);render();}else lookup(b.dataset.inspect);scrollTo(0,0);}
+ if(b.dataset.demo)synthetic(b.dataset.demo);
+ if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
+ if(b.hasAttribute('data-real')){cancel();changeMode(false);state.item=null;state.radar=[];state.tab='check';$('#ca').value='';render();}
+ if(b.hasAttribute('data-clear')){log().clear();state.reports[key()]=null;render();toast('Cleared in this tab.');}
+ if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Select the displayed CA to copy it.');}}
 });
-$('#report').addEventListener('change',async e=>{
+document.querySelector('[role=tablist]').addEventListener('keydown',e=>{
+ const list=['radar','check','tracking'],index=list.indexOf(state.tab);
+ const target=e.key==='ArrowRight'?list[(index+1)%3]:e.key==='ArrowLeft'?list[(index+2)%3]:e.key==='Home'?'radar':e.key==='End'?'tracking':null;
+ if(target){e.preventDefault();show(target);}
+});
+$('#public-report').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  cancel();const ticket=epoch;
  try{
-  if(file.size>1000000)throw Error('Report exceeds 1 MB.');
-  const packet=JSON.parse(await file.text());if(ticket!==epoch)return;
-  const parent=packet.version==='wave-wallet-context-b/1'?packet.layers:packet;
-  const mint=parent.mint,synthetic=parent.synthetic===true;
-  const now=synthetic?parent.observedAt:Date.now();
-  const b=adaptConsumer(packet,mint,now,{synthetic});
-  if(b.status==='UNKNOWN')throw Error('Unsupported or malformed B report. Existing view retained.');
-  state.synthetic=synthetic;state.demoAt=synthetic?now:null;state.items=[{...placeholder(mint),packet,row:{...placeholder(mint).row,symbol:synthetic?'B DEMO':'TOKEN',name:synthetic?'Synthetic B output':'Supplied unverified report',observedAt:parent.observedAt}}];
-  state.kind='initial';state.coverage='Local supplied report, outside Radar. Not uploaded or persisted.';$('#alert').textContent='';render();
- }catch(err){if(ticket===epoch)$('#alert').textContent=err.message;}
+  if(file.size>2000000)throw Error('Report exceeds 2 MB.');
+  const value=JSON.parse(await file.text());if(ticket!==epoch)return;
+  const isDemo=value.synthetic===true,at=isDemo?value.asOf:Date.now(),r=readPublicReport(value,at);
+  changeMode(isDemo);if(isDemo)state.demoAt=at;state.reports[key()]=r;state.cohort='public';state.tab='tracking';$('#report-error').textContent='';render();
+ }catch(err){if(ticket===epoch)$('#report-error').textContent=err.message;}
  e.target.value='';
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
-setInterval(()=>{if(state.items.length&&!state.synthetic&&state.items.some(i=>!fresh(i.row.observedAt,Date.now())))render();},15000);
-const link=new URL(location.href).searchParams.get('mint');if(isMint(link))$('#ca').value=link;
+setInterval(()=>{if(!state.synthetic)render();},15000);
+const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared)){$('#ca').value=shared;$('#check-status').textContent='Address filled. Press Enter to check it.';}
 render();
 
 return {};

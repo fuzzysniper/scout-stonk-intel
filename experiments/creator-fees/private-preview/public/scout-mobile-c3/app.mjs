@@ -1,114 +1,163 @@
 
-import {normalizeScan,isMint,parseMintInput,fresh} from '../scout-forensics/model.mjs';
 import {createClient} from '../scout-forensics/client.mjs';
+import {parseMintInput,isMint,normalizeScan,fresh} from '../scout-forensics/model.mjs';
 import {walletView} from '../scout-forensics/wallet.mjs';
 import {feeView} from '../scout-forensics/fees.mjs';
-import {esc,short} from '../scout-forensics/view.mjs';
-import {adaptConsumer,marketRow,shortlist} from './adapter.mjs';
-import {resultCard,emptyState} from './components.mjs';
-import {example,layerExample} from './demo.mjs';
-const $=s=>document.querySelector(s),results=$('#results');
+import {marketRow,shortlist} from './adapter.mjs';
+import {esc} from '../scout-forensics/view.mjs';
+import {composeCheck} from './quick-adapter.mjs';
+import {createPrivateLog,readPublicReport} from './quick-tracking.mjs';
+import {quickCard,trackingPanel} from './quick-view.mjs';
+import {demoCheck,demoReport,QUICK_DEMO_TIME} from './quick-fixtures.mjs';
+const $=s=>document.querySelector(s);
 const offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
 const client=createClient({offline});
-const state={items:[],synthetic:false,demoAt:null,kind:'initial',coverage:'No population evaluated.',busy:false};
-const tracked={public:new Map(),synthetic:new Map()};
-let epoch=0,controller=null,toastTimer;
-const clock=()=>state.synthetic?state.demoAt:Date.now();
-const track=()=>tracked[state.synthetic?'synthetic':'public'];
-function toast(s){$('#toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',3500);}
-function cancel(){epoch++;controller?.abort();controller=null;state.busy=false;$('#search').setAttribute('aria-busy','false');}
+const logs={real:createPrivateLog(),synthetic:createPrivateLog()};
+const state={tab:'check',family:'second',item:null,radar:[],kind:'initial',coverage:'No population evaluated.',busy:false,synthetic:false,demoAt:QUICK_DEMO_TIME,cohort:'private',reports:{real:null,synthetic:null}};
+let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
+const now=()=>state.synthetic?state.demoAt:Date.now();
+function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
+const key=()=>state.synthetic?'synthetic':'real';
+const log=()=>logs[key()];
+const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
+function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);state.busy=false;}
+function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
+function paint(node,html){
+ const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
+ const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);
+ node.innerHTML=html;
+ for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
+ if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
+ scrollTo(0,scroll);
+}
 function render(){
- const y=scrollY,active=document.activeElement;
- const identity=active?.dataset?.track?['track',active.dataset.track]:active?.dataset?.copy?['copy',active.dataset.copy]:null;
- const summary=active?.tagName==='SUMMARY'?{mint:active.closest('[data-result]')?.dataset.result,sub:active.parentElement.dataset.sub||'main'}:null;
- const opened=[...results.querySelectorAll('details[open]')].map(d=>[d.closest('[data-result]').dataset.result,d.dataset.sub||'main']);
- results.innerHTML=state.items.length?shortlist(state.items.map(i=>i.row)).map(r=>resultCard(state.items.find(x=>x.mint===r.mint),{now:clock(),synthetic:state.synthetic,tracked:track().has(r.mint)})).join(''):emptyState(state.kind);
- for(const [mint,sub] of opened){
-  const card=[...results.querySelectorAll('[data-result]')].find(n=>n.dataset.result===mint);
-  const d=sub==='main'?card?.querySelector('.detail'):[...card?.querySelectorAll('[data-sub]')||[]].find(n=>n.dataset.sub===sub);if(d)d.open=true;
- }
- if(identity)[...results.querySelectorAll('button')].find(n=>n.dataset[identity[0]]===identity[1])?.focus({preventScroll:true});
- if(summary){const c=[...results.querySelectorAll('[data-result]')].find(n=>n.dataset.result===summary.mint);const d=summary.sub==='main'?c?.querySelector('.detail'):[...c?.querySelectorAll('[data-sub]')||[]].find(n=>n.dataset.sub===summary.sub);d?.querySelector('summary')?.focus({preventScroll:true});}
+ $('.skip').href='#'+state.tab+'-panel';
  $('#demo-banner').hidden=!state.synthetic;
- $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · manual reads';
- $('#status').textContent=state.busy?'Reading available evidence…':state.synthetic?'Fixed synthetic clock. No live claims.':state.items.length?'Manual observations. Refresh with Scan.':'No automatic scans.';
- $('#coverage').textContent=state.coverage;
- $('#search').setAttribute('aria-busy',String(state.busy));
- $('#track-count').textContent=String(track().size);
- $('#tracked').innerHTML=[...track().values()].map(r=>'<div class="tracked-row"><span>'+esc(r.symbol)+'<small> · '+esc(short(r.mint))+'</small></span><button data-recall="'+esc(r.mint)+'">Fill CA</button><button data-remove="'+esc(r.mint)+'" aria-label="Remove '+esc(r.symbol)+'">Remove</button></div>').join('')||'<p>No tokens tracked in this view.</p>';
- if(offline)$('#legacy').hidden=true;
- scrollTo(0,y);
+ $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · read-only';
+ for(const tab of document.querySelectorAll('[role=tab]')){
+  const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
+  $('#'+tab.dataset.tab+'-panel').hidden=!selected;
+ }
+ $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
+ $('#check-status').textContent=state.busy&&state.tab==='check'?'Reading available evidence…':state.synthetic?'DEMO / SYNTHETIC · fixed clock':state.item?'Read-only snapshot · not a trading recommendation':'Looks up automatically after a valid CA.';
+ paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>Follow the evidence.</h2><p>Paste any Solana token address.</p></div>');
+ $('#refresh').hidden=!state.item;
+ $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Reading available candidates…':state.family==='new'?'New-pair discovery is not connected.':state.coverage;
+ for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
+ $('#scan').disabled=state.family==='new'||state.busy;
+ paint($('#radar-results'),state.family==='new'?'<div class="empty"><h2>No new-pair feed connected</h2><p>Manual CA checks remain available.</p></div>':state.radar.length?state.radar.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>'+(state.kind==='unavailable'?'Retry manually. No examples substituted.':'Scan candidates, then check the evidence.')+'</p></div>');
+ const report=state.reports[key()],rows=state.cohort==='private'?log().rows():report?.rows||[];
+ paint($('#tracking-content'),trackingPanel(rows,{report:state.cohort==='public'?report:null,cohort:state.cohort,now:now(),synthetic:state.synthetic}));
+ for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
+ $('#legacy').hidden=offline;
 }
-const placeholder=mint=>({mint,row:{mint,name:'Manual investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null,logo:null},errors:{}});
+function show(tab){
+ cancel();state.tab=tab;render();
+ document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);
+}
 function apply(item,route,value){
- if(route==='market'){const row=marketRow(value,item.mint);item.market=value;item.row={...item.row,...row};}
- else if(route==='wave')item.packet=value;
- else if(route==='intel')item.wallet=walletView(value,item.mint,null,clock());
- else if(route==='lookup')item.fees=feeView(value,item.mint,null,clock());
- else if(route==='profile'){item.profile=value;if(Number.isSafeInteger(value.createdAt)&&value.createdAt>0&&value.createdAt<=clock())item.row.ageMs=clock()-value.createdAt;}
+ if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
+ if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
+ if(route==='profile')item.profile=value;
+ if(route==='lookup')item.fees=feeView(value,item.mint,null,now());
+ if(route==='wave')item.wave=value; // retained for the existing research handoff; never guessed as quick/1
 }
-async function run(){
- const input=$('#ca').value.trim(),mint=input?parseMintInput(input):null;
- if(input&&!mint){$('#alert').textContent='Paste a valid Solana CA or Pump.fun coin link.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();return;}
- $('#ca').removeAttribute('aria-invalid');$('#alert').textContent='';
- cancel();state.synthetic=false;state.demoAt=null;state.items=mint?[placeholder(mint)]:[];state.kind='initial';state.coverage=mint?'Manual lookup, outside the Radar population.':'Scan not completed.';state.busy=true;render();
- const ticket=epoch,ctrl=controller=new AbortController();
+async function lookup(mint,{force=false}={}){
+ if(!isMint(mint))return;
+ if(state.synthetic){changeMode(false);render();}
+ if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000)return;
+ lastMint=mint;lastAttempt=Date.now();
+ cancel();changeMode(false);state.cohort='private';state.tab='check';state.item=placeholder(mint);state.busy=true;$('#check-error').textContent='';render();
+ const ticket=epoch,signal=(ctrl=new AbortController()).signal,item=state.item;
  try{
-  await client.idle(ctrl.signal);if(ticket!==epoch)return;
-  if(!mint){
-   const scan=normalizeScan(await client.get('radar',null,ctrl.signal));if(ticket!==epoch)return;
-   state.items=shortlist(scan.rows).map(row=>({mint:row.mint,row,errors:{}}));
-   state.kind=scan.checked===0?'partial':'quiet';
-   state.coverage=scan.checked+'/'+scan.universe+' checked · '+scan.passed+' passed · showing '+state.items.length+' · '+scan.incomplete+' incomplete'+(scan.partial?' · PARTIAL':'')+'. Source order, not a performance ranking.';
-   render();
-  }
-  const queue=state.items.flatMap(item=>(mint?['market','wave','intel','lookup','profile']:['market','wave']).map(route=>({item,route})));
-  async function lane(){
-   while(queue.length&&ticket===epoch){
-    const {item,route}=queue.shift();
-    try{const value=await client.get(route,item.mint,ctrl.signal);if(ticket!==epoch)return;apply(item,route,value);}
-    catch(e){if(ticket===epoch)item.errors[route]=e.message;}
-    if(ticket===epoch)render();
-   }
-  }
+  await client.idle(signal);if(ticket!==epoch)return;
+  const queue=['market','intel','profile','lookup','wave'];
+  async function lane(){while(queue.length&&ticket===epoch){
+   const route=queue.shift();
+   try{const data=await client.get(route,mint,signal);if(ticket!==epoch)return;apply(item,route,data);}
+   catch(e){if(ticket===epoch)item.errors[route]=e.message;}
+   if(ticket===epoch)render();
+  }}
   await Promise.all([lane(),lane()]);
-  if(ticket===epoch&&state.items.length&&state.items.every(i=>!i.market&&!i.packet&&!i.wallet&&!i.fees))$('#alert').textContent=offline?'Offline review: no source request was made.':'Evidence unavailable. Retry with Scan; no examples substituted.';
- }catch(e){if(ticket===epoch){$('#alert').textContent=e.message;state.kind='unavailable';}}
+  if(ticket!==epoch)return;
+  if(!item.market&&!item.intel&&!item.fees)$('#check-error').textContent=offline?'Offline review: no source request was made.':'Evidence unavailable. Refresh manually.';
+  const v=composeCheck(item,Date.now());
+  log().record(item,v.decision||{version:'quick/1',state:'unknown',reason:'incomplete'},Date.now());
+ }catch(e){if(ticket===epoch)$('#check-error').textContent=e.message;}
  finally{if(ticket===epoch){state.busy=false;render();}}
 }
-function showDemo(quiet=false){
- cancel();state.synthetic=true;state.demoAt=layerExample.observedAt;state.items=quiet?[]:[example()];state.kind=quiet?'quiet':'initial';state.coverage='DEMO / SYNTHETIC · one fictional example, not a measured population.';
- $('#ca').value='';$('#alert').textContent='';$('#tools').open=false;render();scrollTo(0,0);$('#scan').focus({preventScroll:true});
+function schedule(){
+ cancel();$('#check-error').textContent='';$('#ca').removeAttribute('aria-invalid');
+ const raw=$('#ca').value.trim(),mint=parseMintInput(raw);
+ if(mint!==state.item?.mint)state.item=null;
+ render();
+ if(!mint){if(raw)$('#check-status').textContent='Paste a complete Solana CA.';return;}
+ if(composing)return;
+ debounce=setTimeout(()=>lookup(mint),400);
 }
-$('#search').addEventListener('submit',e=>{e.preventDefault();run();});
-$('#ca').addEventListener('input',()=>{if(state.busy){cancel();$('#status').textContent='Input changed. Press Scan to inspect it.';}$('#alert').textContent='';$('#ca').removeAttribute('aria-invalid');});
+async function scan(){
+ if(state.family!=='second')return;
+ cancel();changeMode(false);state.radar=[];state.busy=true;state.kind='initial';$('#radar-error').textContent='';render();
+ const ticket=epoch,signal=(ctrl=new AbortController()).signal;
+ try{
+  await client.idle(signal);if(ticket!==epoch)return;
+  const raw=await client.get('radar',null,signal);if(ticket!==epoch)return;
+  const r=normalizeScan(raw);state.radar=shortlist(r.rows).map(row=>({mint:row.mint,row,errors:{}}));state.kind=r.checked?'quiet':'unavailable';
+  state.coverage=r.checked+'/'+r.universe+' checked · '+r.passed+' passed · '+state.radar.length+' shown. Second-wave behavior remains unverified.';
+  render();
+  const queue=state.radar.flatMap(item=>['market','wave'].map(route=>({item,route})));
+  async function lane(){while(queue.length&&ticket===epoch){const {item,route}=queue.shift();try{const d=await client.get(route,item.mint,signal);if(ticket!==epoch)return;apply(item,route,d);}catch(e){if(ticket===epoch)item.errors[route]=e.message;}if(ticket===epoch)render();}}
+  await Promise.all([lane(),lane()]);
+ }catch(e){if(ticket===epoch){state.kind='unavailable';$('#radar-error').textContent=e.message;}}
+ finally{if(ticket===epoch){state.busy=false;render();}}
+}
+function synthetic(kind='watch'){
+ cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME;state.item=demoCheck(kind);state.radar=[state.item];state.tab='check';state.coverage='DEMO / SYNTHETIC · one fictional example';$('#ca').value='';$('#check-error').textContent='';$('#review-tools').open=false;render();scrollTo(0,0);
+}
+$('#ca').addEventListener('input',schedule);
+$('#ca').addEventListener('compositionstart',()=>{composing=true;cancel();});
+$('#ca').addEventListener('compositionend',()=>{composing=false;schedule();});
+$('#check-form').addEventListener('submit',e=>{
+ e.preventDefault();clearTimeout(debounce);
+ const mint=parseMintInput($('#ca').value);
+ if(mint)lookup(mint);else{$('#check-error').textContent='Enter a valid Solana token address.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();}
+});
+$('#paste').addEventListener('click',async()=>{
+ const ticket=epoch;
+ try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}
+ catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}
+});
+$('#refresh').addEventListener('click',()=>{const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});});
+$('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-demo'))return showDemo();
- if(b.hasAttribute('data-quiet'))return showDemo(true);
- if(b.hasAttribute('data-reset')){cancel();state.synthetic=false;state.demoAt=null;state.items=[];state.kind='initial';state.coverage='No population evaluated.';$('#ca').value='';$('#alert').textContent='';render();return;}
- if(b.dataset.fill||b.dataset.recall){cancel();$('#ca').value=b.dataset.fill||b.dataset.recall;$('#ca').focus();$('#status').textContent='Address filled. Press Scan to read available evidence.';return;}
- if(b.dataset.track){const item=state.items.find(i=>i.mint===b.dataset.track);if(!item)return;const t=track();if(t.has(item.mint))t.delete(item.mint);else if(t.size<40)t.set(item.mint,{...item.row});else return toast('Forty tokens tracked; remove one first.');render();toast('Updated in this tab. No background collection.');}
- if(b.dataset.remove){track().delete(b.dataset.remove);render();}
- if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Copy unavailable. Select the exact CA above.');}}
+ if(b.dataset.tab)show(b.dataset.tab);
+ if(b.dataset.family){cancel();state.family=b.dataset.family;render();}
+ if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
+ if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;state.tab='check';if(state.synthetic){state.item=state.radar.find(i=>i.mint===b.dataset.inspect);render();}else lookup(b.dataset.inspect);scrollTo(0,0);}
+ if(b.dataset.demo)synthetic(b.dataset.demo);
+ if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
+ if(b.hasAttribute('data-real')){cancel();changeMode(false);state.item=null;state.radar=[];state.tab='check';$('#ca').value='';render();}
+ if(b.hasAttribute('data-clear')){log().clear();state.reports[key()]=null;render();toast('Cleared in this tab.');}
+ if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Select the displayed CA to copy it.');}}
 });
-$('#report').addEventListener('change',async e=>{
+document.querySelector('[role=tablist]').addEventListener('keydown',e=>{
+ const list=['radar','check','tracking'],index=list.indexOf(state.tab);
+ const target=e.key==='ArrowRight'?list[(index+1)%3]:e.key==='ArrowLeft'?list[(index+2)%3]:e.key==='Home'?'radar':e.key==='End'?'tracking':null;
+ if(target){e.preventDefault();show(target);}
+});
+$('#public-report').addEventListener('change',async e=>{
  const file=e.target.files[0];if(!file)return;
  cancel();const ticket=epoch;
  try{
-  if(file.size>1000000)throw Error('Report exceeds 1 MB.');
-  const packet=JSON.parse(await file.text());if(ticket!==epoch)return;
-  const parent=packet.version==='wave-wallet-context-b/1'?packet.layers:packet;
-  const mint=parent.mint,synthetic=parent.synthetic===true;
-  const now=synthetic?parent.observedAt:Date.now();
-  const b=adaptConsumer(packet,mint,now,{synthetic});
-  if(b.status==='UNKNOWN')throw Error('Unsupported or malformed B report. Existing view retained.');
-  state.synthetic=synthetic;state.demoAt=synthetic?now:null;state.items=[{...placeholder(mint),packet,row:{...placeholder(mint).row,symbol:synthetic?'B DEMO':'TOKEN',name:synthetic?'Synthetic B output':'Supplied unverified report',observedAt:parent.observedAt}}];
-  state.kind='initial';state.coverage='Local supplied report, outside Radar. Not uploaded or persisted.';$('#alert').textContent='';render();
- }catch(err){if(ticket===epoch)$('#alert').textContent=err.message;}
+  if(file.size>2000000)throw Error('Report exceeds 2 MB.');
+  const value=JSON.parse(await file.text());if(ticket!==epoch)return;
+  const isDemo=value.synthetic===true,at=isDemo?value.asOf:Date.now(),r=readPublicReport(value,at);
+  changeMode(isDemo);if(isDemo)state.demoAt=at;state.reports[key()]=r;state.cohort='public';state.tab='tracking';$('#report-error').textContent='';render();
+ }catch(err){if(ticket===epoch)$('#report-error').textContent=err.message;}
  e.target.value='';
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
-setInterval(()=>{if(state.items.length&&!state.synthetic&&state.items.some(i=>!fresh(i.row.observedAt,Date.now())))render();},15000);
-const link=new URL(location.href).searchParams.get('mint');if(isMint(link))$('#ca').value=link;
+setInterval(()=>{if(!state.synthetic)render();},15000);
+const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared)){$('#ca').value=shared;$('#check-status').textContent='Address filled. Press Enter to check it.';}
 render();
