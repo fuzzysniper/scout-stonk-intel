@@ -1,0 +1,77 @@
+name: SCOUT private tracking offline
+on:
+  push:
+    branches: [service/new-pairs-private-tracking]
+  pull_request:
+    branches: [research/new-pairs-v5]
+permissions:
+  contents: read
+concurrency:
+  group: scout-tracking-offline-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  regression:
+    if: github.repository == 'fuzzysniper/scout-stonk-intel' && (github.ref == 'refs/heads/service/new-pairs-private-tracking' || github.head_ref == 'service/new-pairs-private-tracking')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, persist-credentials: false, ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: New lane and unchanged Quick/flow regressions
+        run: node --test radar-ops/new-pairs/tests/*.test.mjs radar-ops/quick.test.mjs radar-ops/flow.test.mjs
+      - name: Disposable PostgreSQL 18 test binaries only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          /usr/lib/postgresql/16/bin/psql --version
+          npm install --prefix "$RUNNER_TEMP/new-pairs-pg" --ignore-scripts --no-audit --no-fund --save-exact @embedded-postgres/linux-x64@18.7.0-beta.19
+          pg_root="$RUNNER_TEMP/new-pairs-pg/node_modules/@embedded-postgres/linux-x64"
+          node "$pg_root/scripts/hydrate-symlinks.js"
+          "$pg_root/native/bin/postgres" --version
+          echo "SCOUT_TEST_PG_BIN=$pg_root/native/bin" >> "$GITHUB_ENV"
+          echo "SCOUT_TEST_PG_SHARE=$pg_root/native/share/postgresql" >> "$GITHUB_ENV"
+      - name: Fetch exact published C contract (read-only public Git bytes)
+        run: |
+          git fetch origin 855e7fbad782c19506055ed3f20b1cfe59c56160
+          mkdir -p "$RUNNER_TEMP/scout-c-contract"
+          git archive 855e7fbad782c19506055ed3f20b1cfe59c56160 experiments/creator-fees/private-preview/public/scout-mobile-c3 experiments/creator-fees/private-preview/public/scout-forensics | tar -x -C "$RUNNER_TEMP/scout-c-contract"
+          echo "SCOUT_C_CONTRACT=$RUNNER_TEMP/scout-c-contract" >> "$GITHUB_ENV"
+      - name: Private API and real PostgreSQL 18 / TLS / worker recovery / C roundtrip
+        env: {NODE_ENV: test}
+        run: |
+          node tests/scout-tracking/unit.test.mjs
+          node tests/scout-tracking/postgres.test.mjs
+          node tests/scout-tracking/scope.test.mjs
+      - name: Actual Agent C contract checkpoint, immutable source bytes
+        run: node tests/scout-tracking/consumer.test.mjs
+      - name: Complete repository regression/security suite
+        run: npm test
+      - run: npm run lint
+      - run: npx --no-install tsc --noEmit
+      - run: npm run build
+      - name: Archive validation against immutable parent
+        run: bash scripts/archive-tool.sh check ba5032b9d107bd6a7881cd54e8c8e38673f98542
+      - name: Exact unchanged original Radar benchmark
+        run: |
+          git fetch origin df4883f2f2a6402954d67a7717c581da16d6895c
+          mkdir -p "$RUNNER_TEMP/radar-benchmark"
+          git archive df4883f2f2a6402954d67a7717c581da16d6895c experiments/creator-fees/radar-worker experiments/creator-fees/private-preview/api experiments/creator-fees/private-preview/lib | tar -x -C "$RUNNER_TEMP/radar-benchmark"
+          node --test "$RUNNER_TEMP/radar-benchmark/experiments/creator-fees/radar-worker/journal.test.mjs"
+  mobile:
+    if: github.repository == 'fuzzysniper/scout-stonk-intel' && (github.ref == 'refs/heads/service/new-pairs-private-tracking' || github.head_ref == 'service/new-pairs-private-tracking')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: radar-ops/new-pairs
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false, ref: "${{ github.event.pull_request.head.sha || github.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run browser

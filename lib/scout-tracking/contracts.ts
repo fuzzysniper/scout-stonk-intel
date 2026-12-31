@@ -1,0 +1,42 @@
+/** B → C boundary. Separate public and authenticated private populations. All times UTC milliseconds. */
+export type Clock = number | null;
+export type QuickState = 'PASS' | 'WATCH' | 'MOMENTUM' | 'INSUFFICIENT EVIDENCE';
+export type Horizon = '1m' | '5m' | '15m' | '1h' | '6h' | '24h';
+export type Source = { provider: string; receivedAt: number; sourceAt: Clock; responseHash: string };
+export type Evidence = { mint: string; pool: string | null; quoteMint: string | null; name: string | null; symbol: string | null;
+  ageMs: number | null; ageBasis: string | null; marketCapUsd: number | null; liquidityUsd: number | null;
+  activity: { m1: Activity | null; m5: Activity | null }; supply: null | { raw: string; decimals: number; source: Source };
+  walletEvidence: null | { adapter: 'scout-a326/1'; sourceCommit: string; meaning: 'net token receipt, not purchase or ownership'; receipt: object; source: Source };
+  sources: Source[]; warnings: string[] };
+export type Activity = { buys: number | null; sells: number | null; buyUsd: number | null; sellUsd: number | null;
+  netBuyingUsd: number | null; organicBuyUsd: number | null; organicSellUsd: number | null; source: Source };
+export type NewPairsAvailable = { version: 'scout-new-pairs-api/1'; status: 'available';
+  asOf: number; lastScanAt: Clock; coverage: 'partial'; ranked: false; comparisonCount: number; matchedPairs: number;
+  report: object; shortlist: (Evidence & { firstSeenAt: number; classification: string; eligibility: string; reasons: string[]; ruleVersion: 'new-pairs/1' })[] };
+export type CheckRequest = { version: 'scout-private-check/1'; requestId: string; mint: string };
+export type CheckAccepted = { version: 'scout-private-check/1'; status: 'accepted'; requestId: string; mint: string; observationId: string;
+  acceptedAt: number; duplicate: boolean; primary: boolean; background: 'queued' | 'blocked'; sourceGo: false };
+export type Checkpoint = { state: 'pending' | 'observed' | 'missing' | 'unpriced' | 'unavailable' | 'uncertain'; dueAt: Clock;
+  receivedAt: Clock; sourceAt: Clock; priceUsd: number | null; liquidityUsd: number | null; returnPct: number | null; reason: string | null };
+export type PrivateObservation = { observationId: string; acceptedAt: number; primary: boolean; mint: string | null; purged: boolean;
+  checkStatus: 'queued' | 'completed' | 'failed' | 'uncertain'; decisionAt: Clock; classification: QuickState | null;
+  ruleVersion: 'quick/1'; reasons: string[]; evidence: Evidence | null;
+  baseline: { state: 'pending' | 'observed' | 'missing'; priceUsd: number | null; receivedAt: Clock; sourceAt: Clock; pool: string | null };
+  checkpoints: Record<Horizon, Checkpoint>; sampled: null | { favorablePct: number; adversePct: number;
+    firstMultiplesMs: Record<'1.5' | '2' | '3' | '5', number | null>; drawdownBeforeUpside: boolean | null;
+    liquidityChangePct: number | null; completeIntraperiodHigh: false }; executionCosts: null };
+export type TrackingAvailable = { version: 'scout-private-tracking/1'; status: 'available';
+  asOf: number; observations: PrivateObservation[]; nextCursor: null; total: number; truncated: boolean; population: 'authenticated-owner-only' };
+export type PerformanceAvailable = { version: 'scout-private-performance/1'; asOf: number; primaryChecks: number;
+  repeatedChecksExcluded: number; unsuccessfulChecks: number; byClassification: object; sampledOnly: true; executionNetReturns: null };
+export type HealthAvailable = { version: 'scout-tracking-health/1'; status: 'inactive' | 'awaiting-first-run' | 'healthy' | 'delayed' | 'stopped' | 'blocked';
+  asOf: number; storage: 'postgres' | 'unavailable'; lastSuccessfulTickAt: Clock; lastSourceReceiptAt: Clock;
+  nextDueAt: Clock; missed: number; uncertain: number; budget: { dailyLimit: number; reservedToday: number; lifetimeReserved: number; backoffUntil: Clock } | null;
+  sourceGo: false; activation: false };
+
+export type Inactive<V extends string> = { version: V; status: 'inactive' | 'unavailable'; asOf?: number; sourceGo?: false; activation?: false };
+export type NewPairsResponse = NewPairsAvailable | Inactive<'scout-new-pairs-api/1'>;
+export type TrackingResponse = TrackingAvailable | Inactive<'scout-private-tracking/1'>;
+
+export type PerformanceResponse = PerformanceAvailable | Inactive<'scout-private-performance/1'>;
+export type HealthResponse = HealthAvailable | Inactive<'scout-tracking-health/1'>;
