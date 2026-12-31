@@ -56,6 +56,6 @@ export function newPairItem(d,report){
 export function newPairsReason(d){
  if(d.state==='IGNORE')return 'Outside the age or size range for this screen.';
  if(d.state==='INSUFFICIENT EVIDENCE')return 'Launch timing or market evidence is incomplete.';
- if(d.row.warnings.length)return 'Activity is present, with unresolved warnings.';
- return d.state==='QUICK FLIP CANDIDATE'?'More buys than sells in the first observed window.':'Early activity needs a closer look.';
+ if(d.row.warnings.length)return 'An unresolved warning needs attention.';
+ return d.state==='QUICK FLIP CANDIDATE'?'More buys than sells in the first observed window.':'Inside the research window; stronger evidence is needed.';
 }

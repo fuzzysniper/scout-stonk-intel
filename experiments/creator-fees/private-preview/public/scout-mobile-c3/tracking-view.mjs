@@ -51,7 +51,7 @@ export function trackingContent({privateRows=[],newReport=null,quickReport=null,
  const report=filter.family==='second'?quickReport:newReport||quickReport;
  const health=cohort==='private'?'Background collection unconfirmed':newReport?.health.stopped?'New Pairs collection stopped':'Background collection unconfirmed';
  const last=cohort==='private'?Math.max(0,...privateRows.filter(x=>x.ack).map(x=>x.ack.savedAt)):Math.max(0,newReport?.health.lastScan||0,quickReport?.health?.lastReceipt||0);
- let html='<div class="health"><strong>'+health+'</strong><p>Last confirmed '+(cohort==='private'?'save':'report receipt')+': '+esc(last?ago(last,now):'Unknown')+'</p></div>';
+ let html='<h2 class="sr-only">'+(cohort==='performance'?'Performance observations':cohort==='private'?'Your checks':'Public research observations')+'</h2><div class="health"><strong>'+health+'</strong><p>Last confirmed '+(cohort==='private'?'save':'report receipt')+': '+esc(last?ago(last,now):'Unknown')+'</p></div>';
  if(report&&!fresh(report.asOf,now))html+='<p class="muted">Older report · refresh unavailable. Values remain at the recorded times.</p>';
  if(cohort!=='performance')return html+'<p class="muted">'+rows.length+' of '+all.length+' checks</p>'+cards(rows,now,synthetic);
  if(!newReport&&!quickReport)return html+'<div class="empty"><h3>Outcomes are not available yet</h3><p>No connected report. Missing data is not a zero return.</p></div>';

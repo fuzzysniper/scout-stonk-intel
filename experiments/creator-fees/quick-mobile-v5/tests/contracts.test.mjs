@@ -9,7 +9,7 @@ const input=()=>({id:M,dev:P,createdAt:new Date(T-7200000).toISOString(),updated
  audit:{mintAuthorityDisabled:true,freezeAuthorityDisabled:true,botHoldersPercentage:21,topHoldersPercentage:20,bundlerStats:{holdingPct:7}},stats5m:{buyVolume:12000,sellVolume:9000,buyOrganicVolume:9000,sellOrganicVolume:4000}});
 test('B325 original classify -> exact synthetic UI fixture, no duplicated scoring rules',()=>{
  const j=input(),d=classify(j,{txs:[{type:'buy',timestamp:j.createdAt,amount:5,traderAddress:P,asset:M,actionId:'SYNTHETIC'}]},T);
- assert.deepEqual(d,demoCheck().quickDecision);assert.equal(composeCheck(demoCheck(),T,{synthetic:true}).state,'watch');
+ assert.deepEqual(d,demoCheck().quickDecision);assert.equal(composeCheck(demoCheck(),T,{synthetic:true}).state,'watch');assert.match(composeCheck(demoCheck(),T,{synthetic:true}).reasons[0],/7% of supply in bundles/);
 });
 test('A current sparse projection cannot invent missing bot, bundle, authority or creator history',()=>{
  const i=demoCheck();delete i.quickDecision;

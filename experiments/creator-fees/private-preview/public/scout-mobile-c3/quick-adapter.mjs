@@ -52,7 +52,7 @@ export function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
    'bot share':'Bot activity is elevated in the provider estimate.',
    liquidity:'Reported liquidity is below $5,000.',
    'net selling or flat':'Selling is matching or exceeding buying.',
-   'supply or demand needs review':'Supply or demand still needs review.',
+   'supply or demand needs review':d.bot>=40?'Bot activity is elevated in the provider estimate.':d.bundle>=5?'Provider reports '+d.bundle+'% of supply in bundles.':d.top>=30?'Large holders have a concentrated share of supply.':'Demand or supply evidence is still incomplete.',
    'positive flow':'Buying is outweighing selling in this window.'
   };
   const extra=d.exit==='fast'?'The listed creator sold early in the returned swaps.':d.exit==='not observed'?'No fast creator exit in the swaps returned.':'Creator selling is not established.';
