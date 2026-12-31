@@ -784,10 +784,12 @@ function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);state.b
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
+ const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,href:active.getAttribute('href')}:null;
  const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);
  node.innerHTML=html;
  for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
  if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
+ if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
  scrollTo(0,scroll);
 }
 function render(){
@@ -825,7 +827,9 @@ function apply(item,route,value){
 async function lookup(mint,{force=false}={}){
  if(!isMint(mint))return;
  if(state.synthetic){changeMode(false);render();}
- if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000)return;
+ if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000){
+  state.item??=placeholder(mint);state.tab='check';$('#check-error').textContent='Checked recently. Wait a few seconds, then refresh.';render();return;
+ }
  lastMint=mint;lastAttempt=Date.now();
  cancel();changeMode(false);state.cohort='private';state.tab='check';state.item=placeholder(mint);state.busy=true;$('#check-error').textContent='';render();
  const ticket=epoch,signal=(ctrl=new AbortController()).signal,item=state.item;

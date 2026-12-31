@@ -100,3 +100,14 @@ test('synthetic checks never leak into real Radar after a manual lookup or faile
  await expect(page.locator('#radar-results .quick-result')).toHaveCount(0);
  await page.getByRole('button',{name:'Scan',exact:true}).click();await expect(page.locator('#radar-results')).toContainText('Discovery unavailable');await expect(page.locator('#demo-banner')).not.toBeVisible();expect(g.api).toEqual([]);expect(g.errors).toEqual([]);
 });
+
+test('same-CA cooldown is actionable and freshness repaint preserves receipt keyboard focus',async({page})=>{
+ const g=await guard(page);await page.clock.install();await reads(page);await page.goto('/scout-mobile-c3/');await paste(page,WOFL);
+ await expect(page.locator('#check-result .token h2')).toHaveText('WOFL TEST');await expect(page.locator('#check-panel')).toHaveAttribute('aria-busy','false');
+ await page.locator('#ca').fill('invalid');await paste(page,WOFL);await expect(page.locator('#check-error')).toContainText('Checked recently');
+ expect(g.api.length).toBe(5);await expect(page.locator('#refresh')).toBeVisible();
+ await page.clock.fastForward(11000);await page.locator('#refresh').click();await expect(page.locator('#check-result .token h2')).toHaveText('WOFL TEST');await expect(page.locator('#check-panel')).toHaveAttribute('aria-busy','false');expect(g.api.length).toBe(10);
+ await page.getByText('Exact CA & source receipts',{exact:true}).click();await page.getByRole('button',{name:'Copy CA',exact:true}).focus();
+ await page.clock.fastForward(15001);await expect(page.getByRole('button',{name:'Copy CA',exact:true})).toBeFocused();
+ expect(g.api.length).toBe(10);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
+});
