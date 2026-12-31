@@ -35,11 +35,11 @@ export function fromExistingA(item,now){
   stats5m:{buyVolume:w.buyUSD,sellVolume:w.sellUSD,buyOrganicVolume:w.organicBuyUSD,sellOrganicVolume:w.organicSellUSD}},null,now);
 }
 export function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
- const unknown=why=>({version:QUICK_UI_VERSION,state:'unknown',label:'Evidence incomplete',status:'UNKNOWN',reasons:[why],creator:'Unknown',bot:'Unknown',bundle:'Unknown',sourceAt:Number.isSafeInteger(d?.sourceAt)&&d.sourceAt>0?d.sourceAt:null,decision:null});
+ const unknown=why=>({version:QUICK_UI_VERSION,state:'unknown',label:'Not enough evidence yet',status:'UNKNOWN',reasons:[why],creator:'Unknown',bot:'Unknown',bundle:'Unknown',sourceAt:Number.isSafeInteger(d?.sourceAt)&&d.sourceAt>0?d.sourceAt:null,decision:null});
  try{
   need(isMint(mint)&&mint===boundMint,'Token identity does not match.');
   need(d?.version==='quick/1'&&['unknown','pass','watch','momentum'].includes(d.state),'Quick Check is unavailable.');
-  if(d.state==='unknown')return unknown(d.reason==='stale'?'The source observation has expired.':'Supply checks are incomplete.');
+  if(d.state==='unknown')return unknown(d.reason==='stale'?'The source observation has expired.':'Some supply evidence is missing.');
   need(fresh(d.sourceAt,now)&&d.sourceAt<=now,'The source observation has expired.');
   need(['active authority','bot share','liquidity','net selling or flat','supply or demand needs review','positive flow'].includes(d.reason),'Classification reason is unsupported.');
   need(d.state==='pass'?['active authority','bot share','liquidity','net selling or flat'].includes(d.reason):d.state==='watch'?d.reason==='supply or demand needs review':d.reason==='positive flow','Classification and reason conflict.');
@@ -49,13 +49,13 @@ export function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
   const labels={pass:'Skip for now',watch:'Needs a closer look',momentum:'Momentum to investigate'};
   const reasons={
    'active authority':'A mint or freeze authority is still enabled.',
-   'bot share':'Provider reports '+d.bot+'% bot-held supply.',
+   'bot share':'Bot activity is elevated in the provider estimate.',
    liquidity:'Reported liquidity is below $5,000.',
-   'net selling or flat':'Five-minute selling matches or exceeds buying.',
+   'net selling or flat':'Selling is matching or exceeding buying.',
    'supply or demand needs review':'Supply or demand still needs review.',
-   'positive flow':'Reported five-minute buying exceeds selling.'
+   'positive flow':'Buying is outweighing selling in this window.'
   };
-  const extra=d.exit==='fast'?'Early creator-linked selling was reported.':d.exit==='not observed'?'No fast exit in the returned creator swaps.':'Creator exit is not established.';
+  const extra=d.exit==='fast'?'The listed creator sold early in the returned swaps.':d.exit==='not observed'?'No fast creator exit in the swaps returned.':'Creator selling is not established.';
   return {version:QUICK_UI_VERSION,state:d.state,label:labels[d.state],status:mode==='synthetic'?'SYNTHETIC':'PRELIMINARY',sourceAt:d.sourceAt,decision:d,reasons:[reasons[d.reason],extra],
    creator:d.exit==='fast'?'Fast sale reported':d.exit==='not observed'?'Not seen in returned swaps':'Unknown',
    bot:pct(d.bot)?d.bot+'% reported':'Unknown',bundle:pct(d.bundle)?d.bundle+'% reported':'Unknown'};
@@ -68,7 +68,7 @@ export function composeCheck(item,now,{synthetic=false}={}){
  const decision=supplied??fromExistingA(item,now);
  const view=decisionView(decision,{mint:item.mint,boundMint:supplied?item.quickMint:item.mint,now,mode:synthetic?'synthetic':'provider'});
  if(view.state==='unknown'){
-  view.reasons=[flow.status==='PRELIMINARY'?flow.line:view.reasons[0],'Creator exit is not established.','Bot and bundle inventory are unavailable.'].slice(0,3);
+  view.reasons=[flow.status==='PRELIMINARY'?flow.line:view.reasons[0],'Creator exit is not established.','Bot and bundled holdings are still unknown.'].slice(0,3);
  }
  return {...view,flow,synthetic};
 }

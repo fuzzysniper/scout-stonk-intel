@@ -1,38 +1,38 @@
+# SCOUT V5 — mobile product integration
 
-# SCOUT V5 — Quick Check mobile integration
+Continues #327 from `6fbcc2ccaaacccf773d29a508b7bf8ff5b3f45dd`, same `/scout-mobile-c3/` route.
+Inputs: #324 `b7bb5b0f41024c80e2fe3a7a67577e945fdd0fba`; #325 `8ac6eaaf81abf27aa96bdd2f477f7c3cdfced17c`; #326 `24342e906a0a158804823179cf09439a88d9c6b4`; #328 `ba5032b9d107bd6a7881cd54e8c8e38673f98542`.
 
-Same private route: `/scout-mobile-c3/`. Three primary tabs: RADAR, CHECK, TRACKING.
-Parent #324 `b7bb5b0f41024c80e2fe3a7a67577e945fdd0fba` includes C #321 `df4883f2f2a6402954d67a7717c581da16d6895c`.
-B #325 is pinned exactly at `8ac6eaaf81abf27aa96bdd2f477f7c3cdfced17c`.
-No source, collector, database, workflow activation or installed Preview changes.
+## Product
+Exactly RADAR / CHECK / TRACKING. CHECK opens first for immediate CA paste. RADAR defaults to NEW PAIRS, remembers only the enumerated mode in `scout.radar.mode.v1`, and shows at most five candidates in either lane. No token, wallet, check or credential is written to browser storage.
 
-## Behavior
-CHECK starts a bounded read 400 ms after a valid CA is pasted/typed. Keyboard Enter and explicit refresh remain available. Clipboard refusal leaves native Paste usable. Input edits and tab switches cancel pending work; older responses cannot replace a newer mint. Existing same-origin client budgets, two-read concurrency, ten-second cooldown, 35-second timeout and no automatic retry remain unchanged. Shared URL mints only prefill; no query on page load.
+Market/profile responses paint before slower wallet/fee reads. Unknown claims remain unknown; classifications are preliminary. Every explicit valid check starts a separate private-save attempt, even if market lookup fails. Typing debounces; entering a new mint cancels older evidence requests. Pending saves remain bound to their original check ID. Retry reuses that identity, never invents success. Background/resume does not poll sources or retry uncertain writes.
 
-Market identity, fees, wallet observations and pool flow use the existing protected endpoints. B's pure `classify` prefix is copied byte-for-byte from its reviewed `quick/1` implementation, with provenance tests; B acquisition and SQL code are never shipped to the browser. A's exact `measure` implementation is exercised in tests. The original C3 compatibility adapter, C2/V4/V3 routes and all API code stay unchanged.
+MY CHECKS is the default Tracking view. RADAR PICKS and PERFORMANCE are secondary views. Individual observations retain six checkpoints, check/entry MC, classification, sampled best gain, peak-to-trough drawdown, missing data and next-check visibility. Sorting/filtering changes display only; public and private cohorts never mix. Methodology and raw addresses are secondary disclosures.
 
-Only three reasons are shown. B `pass` means **skip**, not a positive safety verdict. `momentum` is exploratory, not a recommendation. Provider classifications are preliminary. Finalized account balances are scoped account observations, not verified ownership or proof of a sale. A pool receipt is not independent-person evidence.
+## Genuine integration vs HOLD
+- Existing #324 same-origin read-only market/profile/fees/wallet flow continue unchanged. Existing bounded client, protection, request limits and source gates remain intact.
+- #325's actual pure classifier remains pinned, as does the legacy report adapter.
+- #328's real local SQLite journal → report → mobile adapter is tested. The exact original classification and sampled-statistics functions are copied into browser-compatible pure modules; their bytes and policy hash are tested. No new scoring or predictive model.
+- #328 is a public research lane, not a private save service. Its protected hosted report endpoint is not published. New Pairs can display a compatible supplied report, but its live feed remains unavailable. Source identity/name/logo are absent from that report; the display uses the exact mint abbreviation until A provides bound identity evidence.
+- #326 was inspected. Its finalized receipt helper requires independently selected pool identity and real transaction input absent from the current UI endpoints. No payer/common-control or bundle inference is fabricated.
+- **B's private ingestion, durable acknowledgement, private outcome report and authenticated collector-health contract are NOT published in the inspected inputs.** Coordination requests: [B](https://github.com/fuzzysniper/scout-stonk-intel/pull/325#issuecomment-8264274292), [New Pairs](https://github.com/fuzzysniper/scout-stonk-intel/pull/328#issuecomment-8264275261). The runtime `private-port.mjs` therefore exports null ports. No guessed POST endpoint is shipped.
+- `scout-private-ui/1` is a C-owned frontend port, **not a B wire contract**. `createPrivateChecks` supplies identity, status and retry behavior to a future reviewed B adapter. Only a durable exact-mint/check-ID acknowledgement can show “Tracking automatically ✓”. Acknowledgement tests use explicitly synthetic adapters and do not establish B/hosted acceptance.
+- Current genuine checks show “Tracking unavailable — retry”. Their tab-memory attempt records are not server persistence or background collection. Collector health stays unconfirmed even after a synthetic durable-save test.
+- Private price baselines/outcomes remain unknown. New Pairs reports retain old first-decision classifications, rather than presenting them as current. Imported files are unconfirmed evidence; they cannot activate sources or private tracking.
 
-## Honest integration gaps
-- Existing A responses do **not** export authority flags, bot-held supply, bundle inventory or complete launch-minute creator history. The explicit projection cannot reconstruct them. Current genuine B classification therefore remains incomplete. Existing pool-flow and market facts remain useful.
-- New-pair discovery is not implemented in the inspected B collector. The New Pairs control shows unavailable; it never substitutes Second Wave candidates. Second Wave currently shows up to five existing source-ordered Radar candidates with its behavior unverified, not a new predictive screen.
-- B #325 captures public signal/control discoveries. It has no private-phone ingestion endpoint or authenticated collector-health endpoint.
-- Eligible private checks (exact mint/pool, current market cap/liquidity receipt) record automatically once per mint in tab memory. No persistence or background monitoring is claimed. Current manual responses lack an eligible **post-classification** price baseline: all six outcomes remain `no baseline`. MCAP is never treated as price.
-- Public `report.quick` can be loaded from a local file <=2 MB or passed to `readPublicReport` by the parent integration. It is marked supplied/unconfirmed. First-party authentication must be added outside this UI before declaring collector persistence. Public signals, controls and private checks remain separate.
-- Summary medians and Up % use observed, validated price snapshots only. Missing and pending denominators remain visible. These are not realized/net/executable returns.
-- Quick Check Site reference metadata identified saved source `279a05e9a568e7151c66f839f82673c18db57f99`, version 1. Its protected screenshot/source could not be opened from the failed executor without new credentials. No Site permissions were changed; this work does not claim pixel-level reference acceptance.
+## Integration instructions — no deployment performed
+1. Preserve this branch's existing false deployment flags, current protected Preview, APIs, source budgets and A/B files.
+2. Keep `public/scout-mobile-c3/` and shared `scout-forensics/` modules. The standalone `radar-mobile-c3/review.html` is a default-empty, no-network review artifact.
+3. When B publishes its exact reviewed private contract, implement only the mapping in `private-port.mjs`. It must preserve owner/Host/Origin/CSRF controls, server idempotency, original request identity, post-decision baselines, durable-commit receipts and explicit health. Never infer durable success from 200/202, local memory, HTTP receipt time or a public report. Resolve ambiguous timeout safely under B's actual contract before enabling retry in a live service.
+4. Connect `newPairsPort.read({signal})` only to an approved protected read-only report endpoint. It returns the exact `new-pairs/1` report, not a source-run command. Every report passes `readNewPairsReport`. Never send private checks to the public lane.
+5. Supply A's bound identity/evidence and the missing authority/bot/bundle/creator-history fields through the existing validated seams. Do not change frozen public entries after enrichment.
+6. Re-run exact combined-head tests, then obtain separate operational approval and protected Preview acceptance. No hosted save or live-data acceptance was performed here.
 
-## Private-preview integration handoff
-1. Review this dependent draft and exact CI; preserve both branch-specific deployment suppressions and the current protected Preview. No deployment/merge is performed here.
-2. Use the existing `public/scout-mobile-c3/` route plus shared `scout-forensics/` modules. Existing API contracts and Vercel protection remain intact.
-3. To connect an actual B check, call `composeCheck({ ...item, quickDecision, quickMint }, now)`. `quickDecision` is the exact `quick/1` result and `quickMint` must be the request-bound mint. Never inject an arbitrary report without source identity/freshness validation. Current A missing fields need a separately reviewed adapter extension; do not synthesize them.
-4. Pass an authenticated B report to `readPublicReport(report, now)`; it validates exact mint/pool, baseline after decision, six horizons, grace windows and return math. An authenticated health contract, source, last receipt and storage confirmation are separate requirements before changing the background status.
-5. Private durable tracking needs B-owned ingestion with a post-decision quote and privacy policy. This draft deliberately sends no private checks to a collector.
-6. After separate approval, verify owner access and read-only provider behavior in the protected Preview. Physical iPhone acceptance and hosted live-data acceptance remain outstanding.
+## Review and regression evidence
+Named Afterglow, GI, FIREWORK, zCATS and WOFL buttons are explicitly SYNTHETIC test cases, not retrieved histories. The four unprovided real mints are not guessed. WOFL's supplied exact mint is retained with fictional/stale values clearly labeled. Node tests additionally use real #328 SQLite-produced reports, including failures/STOP, missing outcomes and original sampled metrics.
 
-## Offline review and tests
-Download `../radar-mobile-c3/review.html`. It is self-contained, no-network and default-empty. More & offline review opens persistently labeled synthetic B decisions or the actual expected output from B's local SQLite capture/follow fixture.
+GitHub Actions runs native Node tests, Chromium/WebKit at 375/390/430, desktop, axe, keyboard/paste, delayed/stale responses, offline/background/resume, durable-ack denial/retry and source-free screenshots. Root typecheck, lint and guarded optimized build remain required. The selected executor is unavailable; do not call Actions evidence local execution or physical-iPhone acceptance. Artifact results must be reported at the final head.
 
-New exact-head CI covers B's original tests, local in-memory SQLite → B report → UI, A measure → UI, immutable source pins, original consumer/security assertions, 375/390/430 Chromium/WebKit, desktop, paste, touch, keyboard, axe, reflow, rapid switching, missing/stale/failure states, source-free screenshots, root typecheck/lint/guarded optimized build. The old C3 single-screen browser assertions are superseded by the explicitly requested three-tab UI; its contract tests remain. Original C2/V4/V3 browser assertions remain unchanged. No tests are claimed passed before actual execution.
-
-Rollback: discard draft or restore the parent frontend/build files. No installed service was changed.
+No new dependencies, backend changes, credentials, paid services, activation, deployment or merge.
+Rollback: restore the pre-iteration #327 frontend/build files; no installed service or server record changed.

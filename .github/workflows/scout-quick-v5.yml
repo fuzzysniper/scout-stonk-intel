@@ -77,6 +77,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx tsc --noEmit
       - name: Owned code zero-warning lint
-        run: npx eslint experiments/creator-fees/private-preview/public/scout-mobile-c3/app.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/quick-*.mjs experiments/creator-fees/quick-mobile-v5/tests/*.mjs experiments/creator-fees/radar-mobile-c3/build.mjs --max-warnings 0
+        run: npx eslint experiments/creator-fees/private-preview/public/scout-mobile-c3/app.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/quick-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/new-pairs-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/private-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/tracking-view.mjs experiments/creator-fees/quick-mobile-v5/tests/*.mjs experiments/creator-fees/radar-mobile-c3/build.mjs --max-warnings 0
       - run: npm run lint
       - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build

@@ -2,11 +2,22 @@
 :root{color-scheme:dark;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.45;background:#09120f;color:#edf6f1;--mint:#a0f5c9;--muted:#abc1b4;--red:#ffb9b0;--amber:#f5d69a}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:auto;padding:18px max(18px,env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}button,input,summary{font:inherit;touch-action:manipulation}button,summary,a,input{min-height:44px}button{border:0;border-radius:12px;padding:10px 16px;background:#1b3025;color:#e6f4eb;cursor:pointer}button:disabled{opacity:.55;cursor:default}button.primary,#paste{background:var(--mint);color:#0b281b;font-weight:650}a{display:inline-flex;align-items:center;color:var(--mint);overflow-wrap:anywhere}button:hover,summary:hover{filter:brightness(1.12)}:focus-visible{outline:3px solid var(--mint);outline-offset:4px}[hidden]{display:none!important}header{display:flex;align-items:center;gap:10px;margin-bottom:22px;padding-top:env(safe-area-inset-top)}header svg{fill:var(--mint);width:28px;height:28px;flex-shrink:0}.wordmark{font-size:.75rem;letter-spacing:.08em;font-weight:700}.wordmark span{color:var(--mint)}#mode{font-size:.75rem;color:var(--muted);margin-left:auto;text-align:right}h1,h2,h3,h4{margin:0;letter-spacing:-.035em;line-height:1.15}h1{font-size:1.7rem;margin-bottom:16px;font-weight:650}h2{font-size:1.15rem}h3{font-size:1.55rem}h4{font-size:1rem;margin:16px 0 8px}p{margin:0 0 12px}form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}input{min-width:0;width:100%;font-size:1rem;border:1px solid #405b4a;border-radius:14px;background:#102019;color:inherit;padding:12px 14px;min-height:52px}input::placeholder{color:#a9beb2}input[type=file]{font-size:.875rem;margin:8px 0}label{font-size:.875rem;color:var(--muted)}.status{font-size:.8125rem;color:var(--muted);margin:9px 0 16px;min-height:20px}.error{color:var(--red);font-size:.9rem}.error:empty{display:none}.token{display:flex;align-items:center;gap:10px;margin:6px 0 18px;min-width:0}.token>div{flex:1;min-width:0}.token h2{font-size:1.2rem;overflow-wrap:anywhere}.token p{font-size:.875rem;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}.token>strong{font-size:1.18rem;text-align:right;max-width:40%;overflow-wrap:anywhere}.token small{display:block;color:var(--muted);font-size:.75rem;font-weight:400}.logo{width:38px;height:38px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:#223c2d;color:var(--mint);font-weight:700;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.kicker{font-size:.75rem;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}.verdict{padding:0 0 14px}.verdict h3{color:var(--amber);margin-bottom:10px}.verdict.pass h3{color:var(--red)}.verdict.momentum h3{color:var(--mint)}.verdict.unknown h3{color:#d0d8d3}.verdict ul{padding-left:18px;margin:0;font-size:.95rem;color:#d8e6df}.verdict li{margin:5px 0}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 16px;padding:14px 0;border-top:1px solid #293e32;border-bottom:1px solid #293e32}.metrics dt,.supply-strip dt{font-size:.8125rem;color:var(--muted);margin-bottom:4px}.metrics dd{font-size:1.03rem;font-weight:600;margin:0;overflow-wrap:anywhere}.supply-strip{display:grid;gap:8px;margin:0 0 14px}.supply-strip>div{display:flex;justify-content:space-between;gap:16px}.supply-strip dd{margin:0;text-align:right;color:#cbd9d1;font-size:.875rem}.supply-strip dt{margin:0;font-size:.875rem}.clock,.muted{font-size:.8125rem;color:var(--muted)}.clock{margin:14px 0;overflow-wrap:anywhere}.empty{padding:26px 0 38px}.empty h2,.empty h3{font-size:1.25rem;margin-bottom:10px}.empty p{color:var(--muted);font-size:.95rem;max-width:34em}details{border-top:1px solid #293e32;min-width:0}summary{cursor:pointer;padding:12px 0;font-size:.9rem;color:#d3e4d9}details p{font-size:.875rem;overflow-wrap:anywhere}code{display:block;font-size:.8125rem;color:#c7dbcf;overflow-wrap:anywhere;margin:8px 0}.receipt{padding:12px 0;border-bottom:1px solid #21362a}.receipt strong{font-size:.9rem}.receipt p{margin:6px 0}.page-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.page-title h1{margin:0}.segments{display:flex;gap:6px;margin-bottom:12px}.segments button{flex:1;background:transparent;color:var(--muted);font-size:.9rem;padding:10px}.segments button[aria-pressed=true]{background:#1d3728;color:var(--mint)}.compact{padding:18px 0;border-top:1px solid #293e32}.compact .verdict h3{font-size:1.2rem}.compact .token{margin-bottom:12px}.compact .metrics{border:0;padding:0;margin:0 0 6px}.compact .clock{margin:6px 0 0}.text-action{background:transparent;color:var(--mint);padding-left:0;margin:4px 0}.review-tools{margin-top:28px}.review-tools button{margin:4px 4px 6px 0;font-size:.875rem}.tracking-head{margin:22px 0 18px}.tracking-head h2{font-size:1.6rem;margin-bottom:10px}.tracking-head>p{font-size:.875rem;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.875rem;table-layout:fixed}caption{text-align:left;font-weight:600;margin:10px 0}th,td{text-align:right;padding:12px 3px;border-bottom:1px solid #293e32;overflow-wrap:anywhere}th:first-child{text-align:left;width:14%}thead th{font-weight:400;color:var(--muted);font-size:.8rem}tbody th{font-weight:600}.table-wrap{max-width:100%;margin-bottom:16px}.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#102019;display:flex;justify-content:space-around;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));z-index:5;gap:5px}.bottom-nav button{flex:1;max-width:220px;min-height:48px;background:transparent;border-radius:14px;color:#b1c4b8;font-size:.75rem;font-weight:650;letter-spacing:.06em}.bottom-nav button[aria-selected=true]{background:#203c2c;color:var(--mint)}.demo-banner{position:sticky;top:0;z-index:6;background:#dfd6a4;color:#27230d;text-align:center;padding:8px 12px;font-weight:700;font-size:.75rem}#toast{position:fixed;z-index:10;bottom:calc(78px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:680px;margin:auto;border-radius:12px;padding:12px;background:#dff3e7;color:#10271b;font-size:.9rem;pointer-events:none}#toast:empty{display:none}.sr-only,.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:10px;z-index:12;background:#102019;padding:10px}@media(min-width:760px){main{padding-top:28px}.supply-strip{grid-template-columns:repeat(3,1fr)}.supply-strip>div{display:block}.supply-strip dd{text-align:left;margin-top:5px}.metrics{padding:18px 0}.bottom-nav{max-width:760px;margin:auto;border-radius:18px 18px 0 0}.token>strong{font-size:1.5rem}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 .tab-row{display:flex;gap:5px;flex:1;max-width:760px;margin:auto}
+
+select{font:inherit;min-height:44px;width:100%;max-width:100%;border:1px solid #405b4a;border-radius:10px;background:#102019;color:inherit;padding:9px}
+.check-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.check-metrics dt{font-size:.72rem}.check-metrics dd{font-size:.94rem}
+#save-status{font-size:.8rem;color:var(--muted);margin:0 0 12px;min-height:20px}#save-status button{background:none;padding:0;min-height:44px;color:var(--amber);text-align:left}.saved{color:var(--mint)}
+.compact .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.compact .kicker{font-size:.65rem}.compact .verdict{padding-bottom:5px}.compact .clock{font-size:.72rem}
+.tracking-tabs{gap:2px}.tracking-tabs button{padding:9px 4px;font-size:.72rem}
+.filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.track-card{padding:18px 0;border-bottom:1px solid #293e32}.track-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.track-top h3{font-size:1.1rem}.track-card p{font-size:.82rem;color:var(--muted);margin:6px 0}.track-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.track-values dt{font-size:.72rem;color:var(--muted)}.track-values dd{margin:3px 0;font-size:.95rem;overflow-wrap:anywhere}
+.horizons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.horizons>div{font-size:.8rem;padding:8px;background:#11261a;border-radius:8px}.horizons span{display:block;color:var(--muted);font-size:.7rem}.health{font-size:.82rem;color:var(--muted);margin:14px 0}
+#check-status{margin-bottom:6px}header{margin-bottom:16px}.token{margin-bottom:12px}.verdict h3{font-size:1.4rem}.verdict ul{font-size:.88rem}.metrics{padding:10px 0;margin-bottom:12px}
+@media(max-width:390px){.wordmark{font-size:.7rem}#mode{font-size:.65rem}.check-metrics dt{font-size:.68rem}}
 </style></head><body><a class="skip" href="#check-panel">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD <span>/ SCOUT</span></span><span id="mode">Private · read-only</span></header>
-<section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Quick Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
-<section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="false">New Pairs</button><button data-family="second" aria-pressed="true">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>
-<section id="tracking-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-tracking" hidden><h1>Tracking</h1><div class="segments" role="group" aria-label="Observation cohort"><button data-cohort="private" aria-pressed="true">Private checks</button><button data-cohort="public" aria-pressed="false">Public discoveries</button></div><div id="tracking-content"></div><details><summary>Load a collector report</summary><label for="public-report">B quick/1 public report · JSON<input id="public-report" type="file" accept=".json,application/json"></label><p>Local file only. Not uploaded or shared. A file cannot confirm an active collector.</p><p id="report-error" class="error" role="alert"></p></details><button class="text-action" data-clear>Clear this tab’s records</button></section>
-<details id="review-tools" class="review-tools"><summary>More &amp; offline review</summary><p>Fixed synthetic examples, separate from private checks and supplied public reports.</p><button data-demo="watch">Synthetic review needed</button><button data-demo="pass">Synthetic skip</button><button data-demo="momentum">Synthetic momentum</button><button data-demo-report>Synthetic tracking outcomes</button><button data-real>Return to real-data view</button><a id="legacy" href="../scout-forensics/">Full forensic research view</a><p>Read-only. No wallet connection. Source authenticity, bot-held supply and complete creator history remain unverified unless explicitly provided. No auto-retries or background polling.</p></details>
+<section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Quick Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="save-status" role="status"></div><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
+<section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="true">New Pairs</button><button data-family="second" aria-pressed="false">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>
+<section id="tracking-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-tracking" hidden><h1>Tracking</h1><div class="segments tracking-tabs" role="group" aria-label="Tracking view"><button data-cohort="private" aria-pressed="true">MY CHECKS</button><button data-cohort="public" aria-pressed="false">RADAR PICKS</button><button data-cohort="performance" aria-pressed="false">PERFORMANCE</button></div><details id="tracking-filters"><summary>Sort &amp; filter</summary><div class="filter-grid"><label>Order<select data-filter="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label><label>Source<select data-filter="family"><option value="">All sources</option><option value="new">New Pairs</option><option value="second">Second Wave</option><option value="manual">Manual checks</option></select></label><label>Classification<select data-filter="classification"><option value="">All classifications</option><option>Not enough evidence yet</option><option>Worth a closer look</option><option>Early buying activity</option><option>Outside this screen</option><option>Skip for now</option><option>Needs a closer look</option><option>Momentum to investigate</option></select></label><label>Observation age<select data-filter="age"><option value="">Any age</option><option value="1">Past hour</option><option value="6">Past 6 hours</option><option value="24">Past day</option></select></label></div></details><div id="tracking-content"></div><details><summary>Load a collector report</summary><label for="public-report">Public research report · JSON<input id="public-report" type="file" accept=".json,application/json"></label><p>Local file only. Not uploaded or shared. A file cannot confirm an active collector.</p><p id="report-error" class="error" role="alert"></p></details><button class="text-action" data-clear>Clear this tab’s records</button></section>
+<details id="review-tools" class="review-tools"><summary>More &amp; offline review</summary><p>Fixed synthetic examples, separate from private checks and supplied public reports.</p><button data-demo="watch">Synthetic review needed</button><button data-demo="pass">Synthetic skip</button><button data-demo="momentum">Synthetic momentum</button><button data-demo-report>Synthetic tracking outcomes</button><button data-real>Return to real-data view</button><details><summary>Named regression fixtures</summary><p>Synthetic cases only. No historical or live token claims.</p><button data-case="Afterglow">Synthetic Afterglow</button><button data-case="GI">Synthetic GI</button><button data-case="FIREWORK">Synthetic FIREWORK</button><button data-case="zCATS">Synthetic zCATS</button><button data-case="WOFL">Synthetic WOFL</button></details><a id="legacy" href="../scout-forensics/">Full forensic research view</a><p>Read-only. No wallet connection. Source authenticity, bot-held supply and complete creator history remain unverified unless explicitly provided. No auto-retries or background polling.</p></details>
 </main><nav class="bottom-nav" aria-label="Primary navigation"><div class="tab-row" role="tablist" aria-label="Primary"><button id="tab-radar" role="tab" data-tab="radar" aria-controls="radar-panel" aria-selected="false" tabindex="-1">RADAR</button><button id="tab-check" role="tab" data-tab="check" aria-controls="check-panel" aria-selected="true">CHECK</button><button id="tab-tracking" role="tab" data-tab="tracking" aria-controls="tracking-panel" aria-selected="false" tabindex="-1">TRACKING</button></div></nav><div id="toast" role="status"></div><script>globalThis.SCOUT_OFFLINE=true;
 const modules={};
 modules["../scout-forensics/model.mjs"]=(()=>{
@@ -549,11 +560,11 @@ function fromExistingA(item,now){
   stats5m:{buyVolume:w.buyUSD,sellVolume:w.sellUSD,buyOrganicVolume:w.organicBuyUSD,sellOrganicVolume:w.organicSellUSD}},null,now);
 }
 function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
- const unknown=why=>({version:QUICK_UI_VERSION,state:'unknown',label:'Evidence incomplete',status:'UNKNOWN',reasons:[why],creator:'Unknown',bot:'Unknown',bundle:'Unknown',sourceAt:Number.isSafeInteger(d?.sourceAt)&&d.sourceAt>0?d.sourceAt:null,decision:null});
+ const unknown=why=>({version:QUICK_UI_VERSION,state:'unknown',label:'Not enough evidence yet',status:'UNKNOWN',reasons:[why],creator:'Unknown',bot:'Unknown',bundle:'Unknown',sourceAt:Number.isSafeInteger(d?.sourceAt)&&d.sourceAt>0?d.sourceAt:null,decision:null});
  try{
   need(isMint(mint)&&mint===boundMint,'Token identity does not match.');
   need(d?.version==='quick/1'&&['unknown','pass','watch','momentum'].includes(d.state),'Quick Check is unavailable.');
-  if(d.state==='unknown')return unknown(d.reason==='stale'?'The source observation has expired.':'Supply checks are incomplete.');
+  if(d.state==='unknown')return unknown(d.reason==='stale'?'The source observation has expired.':'Some supply evidence is missing.');
   need(fresh(d.sourceAt,now)&&d.sourceAt<=now,'The source observation has expired.');
   need(['active authority','bot share','liquidity','net selling or flat','supply or demand needs review','positive flow'].includes(d.reason),'Classification reason is unsupported.');
   need(d.state==='pass'?['active authority','bot share','liquidity','net selling or flat'].includes(d.reason):d.state==='watch'?d.reason==='supply or demand needs review':d.reason==='positive flow','Classification and reason conflict.');
@@ -563,13 +574,13 @@ function decisionView(d,{now,mode='provider',mint,boundMint=mint}){
   const labels={pass:'Skip for now',watch:'Needs a closer look',momentum:'Momentum to investigate'};
   const reasons={
    'active authority':'A mint or freeze authority is still enabled.',
-   'bot share':'Provider reports '+d.bot+'% bot-held supply.',
+   'bot share':'Bot activity is elevated in the provider estimate.',
    liquidity:'Reported liquidity is below $5,000.',
-   'net selling or flat':'Five-minute selling matches or exceeds buying.',
+   'net selling or flat':'Selling is matching or exceeding buying.',
    'supply or demand needs review':'Supply or demand still needs review.',
-   'positive flow':'Reported five-minute buying exceeds selling.'
+   'positive flow':'Buying is outweighing selling in this window.'
   };
-  const extra=d.exit==='fast'?'Early creator-linked selling was reported.':d.exit==='not observed'?'No fast exit in the returned creator swaps.':'Creator exit is not established.';
+  const extra=d.exit==='fast'?'The listed creator sold early in the returned swaps.':d.exit==='not observed'?'No fast creator exit in the swaps returned.':'Creator selling is not established.';
   return {version:QUICK_UI_VERSION,state:d.state,label:labels[d.state],status:mode==='synthetic'?'SYNTHETIC':'PRELIMINARY',sourceAt:d.sourceAt,decision:d,reasons:[reasons[d.reason],extra],
    creator:d.exit==='fast'?'Fast sale reported':d.exit==='not observed'?'Not seen in returned swaps':'Unknown',
    bot:pct(d.bot)?d.bot+'% reported':'Unknown',bundle:pct(d.bundle)?d.bundle+'% reported':'Unknown'};
@@ -582,7 +593,7 @@ function composeCheck(item,now,{synthetic=false}={}){
  const decision=supplied??fromExistingA(item,now);
  const view=decisionView(decision,{mint:item.mint,boundMint:supplied?item.quickMint:item.mint,now,mode:synthetic?'synthetic':'provider'});
  if(view.state==='unknown'){
-  view.reasons=[flow.status==='PRELIMINARY'?flow.line:view.reasons[0],'Creator exit is not established.','Bot and bundle inventory are unavailable.'].slice(0,3);
+  view.reasons=[flow.status==='PRELIMINARY'?flow.line:view.reasons[0],'Creator exit is not established.','Bot and bundled holdings are still unknown.'].slice(0,3);
  }
  return {...view,flow,synthetic};
 }
@@ -658,12 +669,297 @@ function summarize(rows,h){
 
 return {TRACKING_VERSION,QUICK_HORIZONS,horizonLabel,readPublicReport,createPrivateLog,summarize};
 })();
+modules["new-pairs-contract.mjs"]=(()=>{
+const VERSION='new-pairs/1';
+const HORIZONS={'1m':60_000,'5m':300_000,'15m':900_000,'1h':3_600_000,'6h':21_600_000,'24h':86_400_000};
+const STATES=['IGNORE','WATCH','QUICK FLIP CANDIDATE','CONVICTION CANDIDATE','INSUFFICIENT EVIDENCE'];
+const POLICY=Object.freeze({version:VERSION,ageMs:[0,3_600_000],capUsd:[5000,500000],
+  graceMs:60_000,maxReceiptLagMs:30_000,maxSourceLagMs:180_000,maxRows:200,
+  rule:'experimental; not calibrated or a recommendation; no prior-return exclusion',
+  quick:{liquidityUsd:15000,volume5mUsd:500,buys5m:10,buyShare:0.6},
+  conviction:'withheld in v1: sustained retention, independent buyers and execution evidence not established'});
+const RULE_HASH='62679fa4e90ff375e33e618077786a3922f17c3857b11edbdc28a95e97214840';
+const instant=x=>Number.isSafeInteger(x)&&x>0;
+const positive=x=>typeof x==='number'&&Number.isFinite(x)&&x>0;
+const nonnegative=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
+const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+function mint(x){
+  if(typeof x!=='string'||x.length<32||x.length>44||!/^[1-9A-HJ-NP-Za-km-z]+$/.test(x))return false;
+  let n=0n;const alphabet='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+  for(const c of x)n=n*58n+BigInt(alphabet.indexOf(c));
+  let bytes=0;while(n){bytes++;n>>=8n;}
+  return bytes+(x.match(/^1*/)?.[0].length??0)===32;
+}
+function validate(row,receivedAt,mode){
+  check(row&&mint(row.mint)&&mint(row.pool)&&mint(row.quoteMint),'exact identity required');
+  const keys=['mint','pool','quoteMint','stage','origin','receivedAt','source','launchAt','launchBasis','poolCreatedAt','marketCapUsd','liquidityUsd','priceUsd','volume5mUsd','buys5m','sells5m','warnings'];
+  check(Object.keys(row).every(k=>keys.includes(k))&&keys.every(k=>Object.hasOwn(row,k)),'unexpected or absent receipt fields');
+  check(row.mint!==row.quoteMint,'self quote');
+  check(['pre-graduation','migrated','unknown'].includes(row.stage),'stage');
+  check(instant(receivedAt)&&instant(row.receivedAt)&&row.receivedAt<=receivedAt,'receipt clock');
+  check(['public-research','synthetic'].includes(mode)&&row.origin===mode,'phone/private input prohibited');
+  check(row.source&&['dexscreener','verified-public-adapter','synthetic'].includes(row.source.provider),'source');
+  check(Object.keys(row.source).every(k=>['provider','sourceAt','responseHash'].includes(k)),'source fields');
+  check((mode==='synthetic')===(row.source.provider==='synthetic'),'synthetic/source isolation');
+  check(/^[a-f0-9]{64}$/.test(row.source.responseHash),'source hash');
+  check(row.source.sourceAt===null||instant(row.source.sourceAt)&&row.source.sourceAt<=row.receivedAt,'source clock');
+  for(const k of ['launchAt','poolCreatedAt'])check(row[k]===null||instant(row[k])&&row[k]<=row.receivedAt,'creation clock');
+  check(row.launchAt===null||['mint-launch','source-reported-token-launch'].includes(row.launchBasis),'launch evidence');
+  for(const k of ['marketCapUsd','liquidityUsd','priceUsd','volume5mUsd'])check(row[k]===null||nonnegative(row[k]),'numeric field');
+  for(const k of ['buys5m','sells5m'])check(row[k]===null||Number.isSafeInteger(row[k])&&row[k]>=0,'count');
+  check(Array.isArray(row.warnings)&&row.warnings.every(x=>typeof x==='string'&&x.length<=100)&&row.warnings.length<=20,'warnings');
+  return row;
+}
+function classify(row,at){
+  const missing=[];
+  const age=row.launchAt===null?null:at-row.launchAt;
+  const available=Object.fromEntries(['launchAt','marketCapUsd','liquidityUsd','priceUsd','volume5mUsd','buys5m','sells5m'].map(k=>[k,row[k]!==null]));
+  if(age===null)missing.push('Token launch time unverified; pool age is not token age');
+  else if(age<0)missing.push('Future launch clock');
+  if(row.marketCapUsd===null)missing.push('Market cap unavailable; FDV is not substituted');
+  if(!positive(row.priceUsd))missing.push('Positive price evidence unavailable');
+  if(at-row.receivedAt>POLICY.maxReceiptLagMs)missing.push('Receipt too old at decision');
+  if(row.source.sourceAt===null)missing.push('Source measurement clock unavailable');
+  else if(row.source.sourceAt>at||at-row.source.sourceAt>POLICY.maxSourceLagMs)missing.push('Future or stale source measurement');
+  const eligible=age!==null&&age>=0&&age<=POLICY.ageMs[1]&&row.marketCapUsd!==null&&row.marketCapUsd>=5000&&row.marketCapUsd<=500000;
+  const outside=age!==null&&age>POLICY.ageMs[1]||row.marketCapUsd!==null&&(row.marketCapUsd<5000||row.marketCapUsd>500000);
+  let state=outside?'IGNORE':missing.length?'INSUFFICIENT EVIDENCE':'WATCH';
+  const activityKnown=[row.buys5m,row.sells5m,row.volume5mUsd,row.liquidityUsd].every(nonnegative);
+  if(state==='WATCH'&&!activityKnown){missing.push('Activity or liquidity unavailable');state='INSUFFICIENT EVIDENCE';}
+  if(state==='WATCH'&&row.liquidityUsd>=15000&&row.volume5mUsd>=500&&row.buys5m>=10&&
+      row.buys5m/(row.buys5m+row.sells5m)>=0.6&&!row.warnings.length)state='QUICK FLIP CANDIDATE';
+  const reasons=outside?['Outside experimental age/cap band']:missing.length?missing:state==='QUICK FLIP CANDIDATE'?['Observed activity meets experimental quick thresholds; independence and fills unproven']:['Eligible research observation; quick thresholds not met or warning present'];
+  return {state,eligibility:outside?'outside':eligible?'eligible':'unknown',ageMs:age,available,reasons,
+    recommendation:false,conviction:'withheld',ruleVersion:VERSION,ruleHash:RULE_HASH};
+}
+
+
+return {VERSION,HORIZONS,STATES,POLICY,RULE_HASH,instant,positive,nonnegative,check,mint,validate,classify};
+})();
+modules["new-pairs-metrics.mjs"]=(()=>{
+const {HORIZONS,POLICY}=modules["new-pairs-contract.mjs"];
+const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y);return (b[(b.length-1)>>1]+b[b.length>>1])/2;};
+function stats(rows,h,now){
+  const mature=rows.filter(r=>now>r.at+HORIZONS[h]+POLICY.graceMs||r.outcomes[h]);
+  const seen=mature.filter(r=>r.outcomes[h]?.state==='observed');
+  const values=seen.map(r=>r.outcomes[h].pct);
+  return {total:rows.length,matured:mature.length,observed:seen.length,missing:mature.length-seen.length,pending:rows.length-mature.length,
+    medianPct:median(values),meanPct:values.length?values.reduce((a,b)=>a+b,0)/values.length:null,worstObservedPct:values.length?Math.min(...values):null,
+    frequency:Object.fromEntries([25,50,100,200].map(n=>{const hits=values.filter(x=>x>=n).length;return [n,{hits,observedDenominator:seen.length,maturedDenominator:mature.length,
+      observedFraction:seen.length?hits/seen.length:null,allMaturedBounds:mature.length?[hits/mature.length,(hits+mature.length-seen.length)/mature.length]:null}];})),
+    missingPolicy:'Unknown; not zero return, not proven failed exit. Bounds are sensitivity, not estimated probabilities.'};
+}
+function sampled(r){
+  if(!r.baselineUsd)return null;
+  const points=Object.values(r.outcomes).filter(o=>o.state==='observed').sort((a,b)=>a.receiptAt-b.receiptAt);
+  if(!points.length)return null;
+  let high=r.baselineUsd,dd=0,peakAt=r.at,low=0;
+  for(const p of points){if(p.priceUsd>high){high=p.priceUsd;peakAt=p.receiptAt;}dd=Math.min(dd,100*(p.priceUsd/high-1));low=Math.min(low,p.pct);}
+  return {points:points.length,maxGainPct:100*(high/r.baselineUsd-1),adverseFromEntryPct:low,peakToTroughPct:dd,
+    timeToSampledPeakMs:peakAt-r.at,liquidityChangePct:r.row.liquidityUsd>0&&points.at(-1).liquidityUsd!==null?100*(points.at(-1).liquidityUsd/r.row.liquidityUsd-1):null,
+    discoveryPrecededSampled25:points.some(p=>p.pct>=25)?true:null,
+    discoveryPrecededActualMove:'unknown; pre-discovery and between-sample paths unavailable',completeIntraperiodHigh:false};
+}
+
+return {stats,sampled};
+})();
+modules["new-pairs-adapter.mjs"]=(()=>{
+
+const {VERSION,RULE_HASH,HORIZONS,STATES,POLICY,validate,classify}=modules["new-pairs-contract.mjs"];
+const {stats,sampled}=modules["new-pairs-metrics.mjs"];
+const {fresh,isMint,finite}=modules["../scout-forensics/model.mjs"];
+const need=(ok,msg)=>{if(!ok)throw Error(msg);};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const instant=x=>Number.isSafeInteger(x)&&x>0;
+const near=(a,b)=>finite(a)&&Math.abs(a-b)<=Math.max(1e-7,Math.abs(b)*1e-9);
+const NEW_PAIRS_UI='scout-new-pairs-ui/1';
+const newLabel=s=>({'IGNORE':'Outside this screen','WATCH':'Worth a closer look','QUICK FLIP CANDIDATE':'Early buying activity','INSUFFICIENT EVIDENCE':'Not enough evidence yet'})[s]||'Not enough evidence yet';
+function readNewPairsReport(r,now){
+ need(r&&JSON.stringify(r).length<=2000000&&r.version===VERSION&&r.ruleHash===RULE_HASH,'Unsupported New Pairs report');
+ need(['synthetic','public-research'].includes(r.mode)&&r.active===false&&r.sourceGo===false&&instant(r.asOf)&&r.asOf<=now+15000,'Report source or clock mismatch');
+ need(Array.isArray(r.rows)&&r.rows.length<=2500,'Report exceeds display bound');
+ const seen=new Set();
+ for(const d of r.rows){
+  need(isMint(d.mint)&&d.mint===d.row?.mint&&!seen.has(d.mint),'Duplicate or mismatched mint');seen.add(d.mint);
+  need(instant(d.at)&&d.at<=r.asOf&&d.receiptAt===d.row.receivedAt&&Number.isSafeInteger(d.alternatives)&&d.alternatives>=1,'Decision clock or identity mismatch');
+  validate(d.row,d.at,r.mode);
+  const expected=classify(d.row,d.at);
+  need(d.ruleHash===RULE_HASH&&d.ruleVersion===VERSION&&d.recommendation===false&&d.conviction==='withheld'&&d.eligibility===expected.eligibility,'Unknown decision rule');
+  need(d.state===(d.alternatives>1?'INSUFFICIENT EVIDENCE':expected.state),'Decision conflicts with frozen evidence');
+  const baseline=d.alternatives===1&&d.row.priceUsd>0&&d.at-d.row.receivedAt<=30000&&(d.row.source.sourceAt===null||d.at-d.row.source.sourceAt<=180000)?d.row.priceUsd:null;
+  need(d.baselineUsd===baseline,'Baseline conflict');
+  need(d.outcomes&&Object.keys(d.outcomes).every(h=>Object.hasOwn(HORIZONS,h)),'Unexpected outcome horizon');
+  for(const [h,o] of Object.entries(d.outcomes)){
+   const due=d.at+HORIZONS[h];
+   need(o.due===due&&due<=r.asOf&&['observed','missing','unpriced','conflict'].includes(o.state),'Invalid outcome state or clock');
+   if(o.state==='observed'){
+    need(baseline!==null&&instant(o.receiptAt)&&o.receiptAt>=due&&o.receiptAt<=due+POLICY.graceMs&&o.receiptAt<=r.asOf,'Late or unbound outcome');
+    need(o.sourceAt===null||instant(o.sourceAt)&&o.sourceAt>=due&&o.sourceAt<=o.receiptAt,'Invalid source clock');
+    need(finite(o.priceUsd)&&o.priceUsd>0&&near(o.pct,100*(o.priceUsd/baseline-1))&&/^[a-f0-9]{64}$/.test(o.responseHash)&&o.executionNetPct===null,'Outcome amount conflict');
+    need(o.liquidityUsd===null||finite(o.liquidityUsd)&&o.liquidityUsd>=0,'Invalid liquidity');
+   }else if(o.state==='missing')need(r.asOf>due+POLICY.graceMs,'Premature missing outcome');
+  }
+  need(same(d.sampled,sampled(d)),'Sampled extrema conflict');
+ }
+ for(const state of STATES)for(const h of Object.keys(HORIZONS))need(same(r.performance?.[state]?.[h],stats(r.rows.filter(d=>d.state===state),h,r.asOf)),'Performance denominator or value mismatch');
+ const total=r.rows.length,eligible=r.rows.filter(x=>x.eligibility==='eligible').length,candidates=r.rows.filter(x=>x.state==='QUICK FLIP CANDIDATE').length;
+ need(r.genuineSampleCount===(r.mode==='public-research'?total:0)&&r.syntheticSampleCount===(r.mode==='synthetic'?total:0)&&r.genuineEligibleCount===(r.mode==='public-research'?eligible:0)&&r.genuineCandidateCount===(r.mode==='public-research'?candidates:0),'Population separation mismatch');
+ need(r.health&&typeof r.health.stopped==='boolean'&&['scans','requests','uncertain','rejectedRows'].every(k=>Number.isSafeInteger(r.health[k])&&r.health[k]>=0)&&(r.health.lastScan===null||instant(r.health.lastScan)&&r.health.lastScan<=r.asOf),'Invalid collection health');
+ const c=r.matchedControls;
+ need(c&&Number.isSafeInteger(c.pairs)&&c.pairs>=0&&c.pairs<=candidates&&c.unmatched===candidates-c.pairs,'Control counts mismatch');
+ for(const h of Object.keys(HORIZONS)){
+  const x=c.horizons?.[h];need(x&&x.pairs===c.pairs&&Number.isSafeInteger(x.observed)&&x.observed>=0&&x.observed<=x.pairs&&x.missing===x.pairs-x.observed&&(x.observed===0?x.medianSpreadPoints===null:finite(x.medianSpreadPoints)),'Control outcome mismatch');
+ }
+ return {...r,uiVersion:NEW_PAIRS_UI,stale:!fresh(r.asOf,now),health:{...r.health,background:'unconfirmed'},authenticated:false};
+}
+function newPairItem(d,report){
+ const row=d.row;
+ return {mint:d.mint,newPair:d,reportAt:report.asOf,origin:'new',errors:{},
+ row:{mint:d.mint,pair:row.pool,symbol:d.mint.slice(0,5)+'…'+d.mint.slice(-5),name:'Token name unavailable',logo:null,marketCap:row.marketCapUsd,liquidity:row.liquidityUsd,volume5m:row.volume5mUsd,observedAt:row.receivedAt},
+ market:{mint:d.mint,pair:row.pool,marketCap:row.marketCapUsd,liquidity:row.liquidityUsd,volume5m:row.volume5mUsd,fetched:row.receivedAt},
+ profile:{mint:d.mint,createdAt:row.launchAt,fetched:row.receivedAt}};
+}
+function newPairsReason(d){
+ if(d.state==='IGNORE')return 'Outside the age or size range for this screen.';
+ if(d.state==='INSUFFICIENT EVIDENCE')return 'Launch timing or market evidence is incomplete.';
+ if(d.row.warnings.length)return 'Activity is present, with unresolved warnings.';
+ return d.state==='QUICK FLIP CANDIDATE'?'More buys than sells in the first observed window.':'Early activity needs a closer look.';
+}
+
+return {NEW_PAIRS_UI,newLabel,readNewPairsReport,newPairItem,newPairsReason};
+})();
+modules["private-port.mjs"]=(()=>{
+// Integration HOLD: B has not published a private ingestion/ack/health contract.
+// Replace only with a separately reviewed adapter to the real protected B service.
+// No guessed endpoint, client-side credentials, public collector writes or local-storage fallback.
+const privatePort=null;
+const newPairsPort=null;
+
+return {privatePort,newPairsPort};
+})();
+modules["private-checks.mjs"]=(()=>{
+
+const {isMint}=modules["../scout-forensics/model.mjs"];
+const PRIVATE_UI='scout-private-ui/1'; // Frontend port, NOT a claim of an implemented B wire contract.
+const validText=x=>typeof x==='string'&&x.length>0&&x.length<=160;
+function createPrivateChecks({port=null,clock=Date.now,id=()=>crypto.randomUUID(),changed=()=>{},timeoutMs=10000}={}){
+ const entries=new Map();let active=0,generation=0;
+ const set=(r,patch)=>{Object.assign(r,patch);changed();};
+ async function attempt(r){
+  if(r.status==='saving'||r.status==='confirmed')return;
+  if(active>=2){set(r,{status:'unavailable',reason:'Another check is still saving. Retry when it finishes.'});return;}
+  const g=generation;set(r,{status:'saving',reason:null});active++;let timer;const controller=new AbortController();
+  try{
+   if(!port||port.uiVersion!==PRIVATE_UI||!validText(port.contractVersion)||typeof port.save!=='function')throw Error('Private tracking is not connected.');
+   const ack=await Promise.race([port.save({mint:r.mint,checkId:r.checkId,requestedAt:r.at,signal:controller.signal}),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Save was not confirmed. Retry uses the same check identity.'));},timeoutMs);})]);
+   if(g!==generation)return;
+   if(ack?.checkId!==r.checkId||ack.mint!==r.mint||ack.contractVersion!==port.contractVersion||ack.durable!==true||!validText(ack.receiptId)||!Number.isSafeInteger(ack.savedAt)||ack.savedAt<r.at||ack.savedAt>clock()+15000)throw Error('Server confirmation could not be verified.');
+   set(r,{status:'confirmed',ack,reason:null});
+  }catch(e){if(g===generation)set(r,{status:'unavailable',reason:e.message||'Save unavailable.'});}
+  finally{clearTimeout(timer);controller.abort();active--;}
+ }
+ return {
+  begin(mint,{origin='manual',name=null}={}){
+   if(!isMint(mint))throw Error('Invalid mint');
+   if(entries.size>=100)throw Error('This tab has reached its check limit.');
+   const r={checkId:id(),mint,at:clock(),origin,name,status:'queued',reason:null,ack:null};
+   entries.set(r.checkId,r);void attempt(r);return r.checkId;
+  },
+  retry(checkId){const r=entries.get(checkId);if(r)void attempt(r);},
+  enrich(checkId,item){const r=entries.get(checkId);if(r&&r.mint===item.mint){r.name=item.row?.symbol;r.item=item;changed();}},
+  rows(){return [...entries.values()];},get(checkId){return entries.get(checkId)||null;},
+  clear(){generation++;entries.clear();changed();}
+ };
+}
+function trackingLabel(entry){return entry?.status==='confirmed'?'Tracking automatically ✓':entry?.status==='saving'?'Saving…':'Tracking unavailable — retry';}
+function radarPreference(storage){
+ const key='scout.radar.mode.v1';
+ return {read(){try{return storage.getItem(key)==='second'?'second':'new';}catch{return 'new';}},
+ write(value){if(!['new','second'].includes(value))return;try{storage.setItem(key,value);}catch{/* private browsing: keep the in-memory selection */}}};
+}
+
+return {PRIVATE_UI,createPrivateChecks,trackingLabel,radarPreference};
+})();
+modules["tracking-view.mjs"]=(()=>{
+
+const {esc,usd,pct,time,ago,short}=modules["../scout-forensics/view.mjs"];
+const {fresh}=modules["../scout-forensics/model.mjs"];
+const {composeCheck}=modules["quick-adapter.mjs"];
+const {HORIZONS,STATES}=modules["new-pairs-contract.mjs"];
+const {newLabel}=modules["new-pairs-adapter.mjs"];
+const {stats,sampled}=modules["new-pairs-metrics.mjs"];
+const {summarize}=modules["quick-tracking.mjs"];
+const {trackingLabel}=modules["private-checks.mjs"];
+const labels=Object.keys(HORIZONS),oldH=[1,5,15,60,360,1440];
+const value=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
+function displayRows({privateRows=[],newReport=null,quickReport=null,cohort='private',now}){
+ if(cohort==='private')return privateRows.map(r=>({id:r.checkId,mint:r.mint,name:r.name||short(r.mint),at:r.at,family:r.origin,
+  classification:r.item?composeCheck(r.item,now).label:'Not enough evidence yet',cap:r.item?.market?.marketCap??null,capLabel:'Check MC',
+  save:r,checks:labels.map(h=>({h,state:'unknown',pct:null})),sample:null,next:null}));
+ const out=[];
+ if(newReport)for(const d of newReport.rows){
+  const checks=labels.map(h=>({h,state:d.outcomes[h]?.state||'pending',pct:d.outcomes[h]?.state==='observed'?d.outcomes[h].pct:null,due:d.at+HORIZONS[h]}));
+  out.push({id:'new/'+d.mint,mint:d.mint,name:short(d.mint),at:d.at,family:'new',classification:newLabel(d.state),state:d.state,cap:d.row.marketCapUsd,capLabel:'Entry MC',checks,sample:d.sampled,next:checks.find(c=>c.state==='pending')?.due??null,source:d});
+ }
+ if(quickReport)for(const r of quickReport.rows.filter(x=>x.kind==='signal')){
+  const outcomes={};for(const c of r.checks)if(c.state==='seen')outcomes[labels[oldH.indexOf(c.h)]]={state:'observed',receiptAt:c.at,priceUsd:c.price,pct:c.pct,liquidityUsd:null};
+  out.push({id:'second/'+r.key,mint:r.mint,name:short(r.mint),at:r.at,family:'second',classification:({pass:'Skip for now',watch:'Needs a closer look',momentum:'Momentum to investigate'})[r.decision.state]||'Not enough evidence yet',cap:r.decision.cap??null,capLabel:'Entry MC',
+  checks:r.checks.map(c=>({h:labels[oldH.indexOf(c.h)],state:c.state==='seen'?'observed':c.state,pct:c.state==='seen'?c.pct:null,due:c.due})),sample:sampled({baselineUsd:r.entry,at:r.at,row:{liquidityUsd:null},outcomes}),next:r.checks.find(c=>['pending','due'].includes(c.state))?.due??null});
+ }
+ return out;
+}
+function filterTracking(rows,filter,now){
+ let out=rows.filter(r=>(!filter.family||r.family===filter.family)&&(!filter.classification||r.classification===filter.classification)&&(!filter.age||now-r.at<=Number(filter.age)*3600000));
+ return out.sort((a,b)=>filter.sort==='oldest'?a.at-b.at:b.at-a.at);
+}
+function cards(rows,now,synthetic){
+ return rows.length?rows.map(r=>'<article class="track-card" data-record="'+esc(r.id)+'"><div class="track-top"><h3>'+esc(r.name)+'</h3><button data-inspect="'+esc(r.mint)+'">Check</button></div>'+
+ '<p>'+esc(r.classification)+' · '+esc(ago(r.at,now))+'</p>'+
+ (r.save?'<p class="'+(r.save.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(r.save))+'</p>'+(r.save.status==='unavailable'?'<button class="text-action" data-retry="'+esc(r.id)+'">Retry tracking</button>':''):'')+
+ '<dl class="track-values">'+value(r.capLabel,usd(r.cap))+value('Best observed',r.sample?pct(r.sample.maxGainPct):'Unknown')+value('Worst drawdown',r.sample?pct(r.sample.peakToTroughPct):'Unknown')+'</dl>'+
+ '<div class="horizons">'+r.checks.map(c=>'<div><span>'+esc(c.h)+'</span>'+esc(c.state==='observed'?pct(c.pct):['pending','due'].includes(c.state)?'Pending':c.state==='missing'||c.state==='missed'?'Missed':'Unknown')+'</div>').join('')+'</div>'+
+ '<p>Next check: '+esc(r.next?(r.next<=now?'Update overdue':time(r.next)):'Unknown')+'</p>'+
+ '<details data-key="record-'+esc(r.id)+'"><summary>Evidence &amp; missing observations</summary><code>'+esc(r.mint)+'</code><button data-copy="'+esc(r.mint)+'">Copy CA</button>'+
+ '<p>'+esc(synthetic?'SYNTHETIC — no live acceptance':r.save?'Private manual check; never part of the public research population.':'Supplied public research report; source authenticity unconfirmed.')+'</p><p>Check time '+esc(time(r.at))+'</p>'+
+ (r.save?'<p>'+esc(r.save.reason||'Durable save receipt received; collection health remains unconfirmed.')+'</p><p>Receipt '+esc(r.save.ack?.receiptId||'Unavailable')+'</p><p>No private outcome contract is connected. Prices and future collection remain unknown.</p>':
+ '<p>Best and worst cover returned checkpoints only. Between-sample moves and executable returns are unknown.</p>')+'</details></article>').join(''):
+ '<div class="empty"><h3>No checks to show</h3><p>Paste a CA in Check to start.</p></div>';
+}
+function summaryTable(rows,now){
+ return '<div class="table-wrap"><table><caption>Observed price changes</caption><thead><tr><th>After</th><th>Median</th><th>Seen</th><th>Missing</th><th>+25%</th></tr></thead><tbody>'+
+ labels.map(h=>{const s=stats(rows,h,now),v=s.frequency[25];return '<tr><th scope="row">'+h+'</th><td>'+esc(s.medianPct===null?'—':pct(s.medianPct))+'</td><td>'+s.observed+'/'+s.total+'</td><td>'+s.missing+'</td><td>'+v.hits+'/'+v.observedDenominator+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function trackingContent({privateRows=[],newReport=null,quickReport=null,cohort='private',filter={},now,synthetic=false}){
+ const all=displayRows({privateRows,newReport,quickReport,cohort:cohort==='performance'?'public':cohort,now}),rows=filterTracking(all,filter,now);
+ const report=filter.family==='second'?quickReport:newReport||quickReport;
+ const health=cohort==='private'?'Background collection unconfirmed':newReport?.health.stopped?'New Pairs collection stopped':'Background collection unconfirmed';
+ const last=cohort==='private'?Math.max(0,...privateRows.filter(x=>x.ack).map(x=>x.ack.savedAt)):Math.max(0,newReport?.health.lastScan||0,quickReport?.health?.lastReceipt||0);
+ let html='<div class="health"><strong>'+health+'</strong><p>Last confirmed '+(cohort==='private'?'save':'report receipt')+': '+esc(last?ago(last,now):'Unknown')+'</p></div>';
+ if(report&&!fresh(report.asOf,now))html+='<p class="muted">Older report · refresh unavailable. Values remain at the recorded times.</p>';
+ if(cohort!=='performance')return html+'<p class="muted">'+rows.length+' of '+all.length+' checks</p>'+cards(rows,now,synthetic);
+ if(!newReport&&!quickReport)return html+'<div class="empty"><h3>Outcomes are not available yet</h3><p>No connected report. Missing data is not a zero return.</p></div>';
+ if(newReport&&filter.family!=='second'){
+  const source=newReport.rows.filter(d=>(!filter.classification||newLabel(d.state)===filter.classification)&&(!filter.age||now-d.at<=Number(filter.age)*3600000));
+  html+='<h3>New Pairs</h3><p class="muted">'+source.length+' observations · '+esc(newReport.mode==='synthetic'?'SYNTHETIC':'supplied research')+'</p>'+summaryTable(source,newReport.asOf);
+  html+='<details data-key="comparison"><summary>Comparison groups &amp; sample sizes</summary>';
+  for(const state of STATES.filter(s=>s!=='CONVICTION CANDIDATE')){const n=source.filter(d=>d.state===state);html+='<h4>'+esc(newLabel(state))+' · '+n.length+'</h4>'+summaryTable(n,newReport.asOf);}
+  const c=newReport.matchedControls;html+='<h4>Reported matched controls</h4><p>'+c.pairs+' pairs · '+c.unmatched+' unmatched candidates</p>'+labels.map(h=>'<p>'+h+': '+esc(c.horizons[h].medianSpreadPoints===null?'Unknown':c.horizons[h].medianSpreadPoints.toFixed(2)+' percentage points')+' · '+c.horizons[h].observed+'/'+c.horizons[h].pairs+' observed pairs · '+c.horizons[h].missing+' missing</p>').join('')+'<p>Original full-cohort comparison; filter selection does not rematch controls. Pair-level matching is reported, not independently reproduced by this display.</p></details>';
+ }
+ if(quickReport&&filter.family!=='new'){
+  html+='<h3>Second Wave</h3><details data-key="legacy-summary"><summary>Original quick/1 signal / control results</summary>';
+  for(const kind of ['signal','control']){const selected=quickReport.rows.filter(r=>r.kind===kind);html+='<h4>'+kind+' · '+selected.length+'</h4>'+oldH.map((h,i)=>{const s=summarize(selected,h);return '<p>'+labels[i]+' · median '+esc(s.median===null?'Unknown':pct(s.median))+' · '+s.observed+'/'+s.total+' observed · '+s.missing+' missing · '+s.positive+'/'+s.observed+' above baseline</p>';}).join('');}html+='</details>';
+ }
+ return html+'<details data-key="method"><summary>How these results are measured</summary><p>These are sampled price changes, not realized or executable returns. Missing outcomes are excluded from the observed hit denominator and remain visible. No probability or predictive confidence is claimed.</p><p>New Pairs uses first-decision time and 60-second receipt grace. quick/1 uses the original 60/180-second grace. Private checks are never pooled into public research.</p><p>Source '+esc(report?.version||'Unknown')+' · '+esc(time(report?.asOf))+'</p></details>';
+}
+
+return {displayRows,filterTracking,trackingContent};
+})();
 modules["quick-view.mjs"]=(()=>{
 
-const {esc,usd,time,short,pct}=modules["../scout-forensics/view.mjs"];
+const {esc,usd,time,ago}=modules["../scout-forensics/view.mjs"];
 const {fresh}=modules["../scout-forensics/model.mjs"];
 const {composeCheck,ageLabel}=modules["quick-adapter.mjs"];
-const {QUICK_HORIZONS,horizonLabel,summarize}=modules["quick-tracking.mjs"];
+const {newLabel,newPairsReason}=modules["new-pairs-adapter.mjs"];
 const metric=(name,value)=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>';
 function token(item,synthetic,now,heading='h2'){
  const r=item.row,m=item.market||r,logo=r.logo&&!synthetic?'<img src="'+esc(r.logo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':esc((r.symbol||'?').slice(0,1));
@@ -671,12 +967,13 @@ function token(item,synthetic,now,heading='h2'){
 }
 function quickCard(item,now,{synthetic=false,compact=false}={}){
  const v=composeCheck(item,now,{synthetic}),m=item.market||item.row,current=fresh(m.fetched??item.row.observedAt,now);
+ if(item.newPair){v.label=newLabel(item.newPair.state);v.state=({IGNORE:'pass',WATCH:'watch','QUICK FLIP CANDIDATE':'watch'})[item.newPair.state]||'unknown';v.reasons=[newPairsReason(item.newPair)];if(!fresh(item.newPair.at,now)){v.state='unknown';v.label='Not enough evidence yet';v.reasons=['The first observation is old. Check current evidence.'];}}
  const at=m.fetched??item.row.observedAt,knownTime=Number.isSafeInteger(at)&&at>0&&at<=now+15000;
  const state=current?v.state:'unknown',label=current?v.label:knownTime?'Evidence expired':'Evidence unavailable';
  const reasons=current?v.reasons:[knownTime?'Refresh to reassess this token.':'No current source observation is available.'];
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
- '<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'DEMO / SYNTHETIC':state==='unknown'?'Unverified / incomplete':'Preliminary · provider reported')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
- '<dl class="metrics">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+metric('5m volume',usd(m.volume5m))+'</dl>'+
+ '<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
+ '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+metric('5m volume',usd(m.volume5m))+'</dl>'+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
  '<dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl>'+walletEvidence(item,v,now,synthetic)+
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
@@ -685,7 +982,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  '<p>Market receipt: '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
  '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
- '<p class="clock">'+esc(synthetic?'Fixed synthetic clock':current?'Manual receipt':'Stale / unknown')+' · '+esc(time(m.fetched??item.row.observedAt))+'</p></article>';
+ '<p class="clock">'+esc(synthetic?'Synthetic snapshot':current?'Updated':'Last known')+' · '+esc(ago(m.fetched??item.row.observedAt,now))+'</p></article>';
 }
 function walletEvidence(item,v,now,synthetic){
  const w=item.wallet,f=v.flow;
@@ -707,26 +1004,8 @@ function fees(f,now){
  (f.processor?'<p>'+esc(f.processor.name)+' · processor-reported net USD '+esc(f.processor.netUSD??'Unknown')+'</p>':'')+
  '<p>Accrued balances are not verified distributions. Processor settlement is not a bank receipt. Final beneficiary receipt and endorsement remain unknown.</p>';
 }
-function trackingPanel(rows,{report=null,cohort='private',now,synthetic=false}){
- const stale=report?!fresh(report.asOf,now):false;
- const selected=cohort==='public'?rows.filter(r=>r.kind==='signal'):rows;
- const controls=cohort==='public'?rows.filter(r=>r.kind==='control'):[];
- const latest=selected.length?Math.max(...selected.map(r=>r.at)):null;
- const health=cohort==='private'?'This tab only · background collection off':'Background collection unconfirmed';
- return '<div class="tracking-head"><p class="kicker">'+esc(synthetic?'DEMO / SYNTHETIC':cohort==='private'?'PRIVATE MANUAL CHECKS':'SUPPLIED PUBLIC DISCOVERIES')+'</p><h2>'+selected.length+' checks recorded</h2><p>'+health+'</p><p class="clock">Last receipt '+esc(time(cohort==='public'?report?.health?.lastReceipt:latest))+'</p></div>'+
- (cohort==='public'&&!report?'<div class="empty"><h3>No public report connected</h3><p>Background discoveries cannot be confirmed from this browser.</p></div>':
- '<p class="muted">'+(stale?'Stale report · outcomes shown at its original timestamp.':cohort==='private'?'Private checks stay in memory until this tab closes.':'Supplied report; receipt authenticity and current collector health are unconfirmed.')+'</p>'+
- '<div class="table-wrap"><table><caption>Outcomes at each checkpoint</caption><thead><tr><th scope="col">After</th><th scope="col">Median</th><th scope="col">Up %</th><th scope="col">Seen</th><th scope="col">Missing</th></tr></thead><tbody>'+
- QUICK_HORIZONS.map(h=>{const s=summarize(selected,h);return '<tr><th scope="row">'+horizonLabel(h)+'</th><td>'+esc(s.median===null?'—':pct(s.median))+'</td><td>'+esc(s.hitRate===null?'—':Math.round(s.hitRate)+'%')+'</td><td>'+s.observed+'/'+s.total+'</td><td>'+s.missing+'</td></tr>';}).join('')+'</tbody></table></div>'+
- '<details data-key="method"><summary>Sample sizes &amp; missing outcomes</summary><p>Up % is the share of observed price outcomes above the baseline. Missing observations are excluded from that percentage, not counted as losses. These are price snapshots, not executable or net trading returns.</p>'+
- QUICK_HORIZONS.map(h=>{const s=summarize(selected,h);return '<p>'+horizonLabel(h)+': '+s.observed+' observed, '+s.pending+' pending/due, '+s.missing+' missing ('+s.noBaseline+' without a baseline).</p>';}).join('')+
- (cohort==='private'?'<p>Current manual responses provide no eligible post-classification price baseline. Outcomes remain unknown; market-cap changes are never substituted for price returns.</p>':'<p>Public discoveries and controls are separate from private checks. Next scheduled observation and background persistence cannot be confirmed by a report file.</p>')+'</details>'+
- (controls.length?'<details data-key="controls"><summary>Public controls · '+controls.length+'</summary>'+QUICK_HORIZONS.map(h=>{const s=summarize(controls,h);return '<p>'+horizonLabel(h)+' · median '+esc(s.median===null?'unknown':pct(s.median))+' · '+s.observed+'/'+s.total+' observed</p>';}).join('')+'</details>':'')+
- '<details data-key="records"><summary>Recorded checks · '+selected.length+'</summary>'+selected.map(r=>'<article class="receipt"><strong>'+esc(short(r.mint))+' · '+esc(r.decision.state)+'</strong><p>'+esc(time(r.at))+' · '+esc(r.source||'Supplied public report')+'</p><code>'+esc(r.mint)+'</code>'+r.checks.map(c=>'<p>'+horizonLabel(c.h)+' · '+esc(c.state)+(c.state==='seen'?' · '+esc(pct(c.pct)):'')+'</p>').join('')+'</article>').join('')+'</details>')+
- (report?'<details data-key="health"><summary>Collector report</summary><p>'+esc(report.health.source)+'</p><p>Reported scans '+esc(report.health.scans??'Unknown')+' · errors '+esc(report.health.errors??'Unknown')+'</p><p>Report time '+esc(time(report.asOf))+' · '+esc(stale?'stale':'recent')+'</p><p>Next checkpoint: unknown. No authenticated collector status is attached.</p></details>':'');
-}
 
-return {quickCard,trackingPanel};
+return {quickCard};
 })();
 modules["quick-fixtures.mjs"]=(()=>{
 
@@ -762,169 +1041,152 @@ modules["app.mjs"]=(()=>{
 
 const {createClient}=modules["../scout-forensics/client.mjs"];
 const {parseMintInput,isMint,normalizeScan}=modules["../scout-forensics/model.mjs"];
+const {esc}=modules["../scout-forensics/view.mjs"];
 const {walletView}=modules["../scout-forensics/wallet.mjs"];
 const {feeView}=modules["../scout-forensics/fees.mjs"];
 const {marketRow,shortlist}=modules["adapter.mjs"];
-const {composeCheck}=modules["quick-adapter.mjs"];
-const {createPrivateLog,readPublicReport}=modules["quick-tracking.mjs"];
-const {quickCard,trackingPanel}=modules["quick-view.mjs"];
+const {readPublicReport}=modules["quick-tracking.mjs"];
+const {quickCard}=modules["quick-view.mjs"];
+const {trackingContent}=modules["tracking-view.mjs"];
+const {createPrivateChecks,trackingLabel,radarPreference}=modules["private-checks.mjs"];
+const {privatePort,newPairsPort}=modules["private-port.mjs"];
+const {readNewPairsReport,newPairItem}=modules["new-pairs-adapter.mjs"];
 const {demoCheck,demoReport,QUICK_DEMO_TIME}=modules["quick-fixtures.mjs"];
-const $=s=>document.querySelector(s);
-const offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
-const client=createClient({offline});
-const logs={real:createPrivateLog(),synthetic:createPrivateLog()};
-const state={tab:'check',family:'second',item:null,radar:[],kind:'initial',coverage:'No population evaluated.',busy:false,synthetic:false,demoAt:QUICK_DEMO_TIME,cohort:'private',reports:{real:null,synthetic:null}};
+const $=s=>document.querySelector(s),offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
+let storage=null;try{storage=localStorage;}catch{/* browser privacy mode */}
+const preference=radarPreference(storage),client=createClient({offline});
+const state={tab:'check',family:preference.read(),item:null,radar:[],kind:'initial',coverage:'No scan yet.',busy:false,synthetic:false,demoAt:QUICK_DEMO_TIME,cohort:'private',filter:{sort:'newest'},reports:{real:null,synthetic:null},newReports:{real:null,synthetic:null}};
 let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
-const now=()=>state.synthetic?state.demoAt:Date.now();
+const now=()=>state.synthetic?state.demoAt:Date.now(),key=()=>state.synthetic?'synthetic':'real';
+let ready=false;
+const checks=createPrivateChecks({port:offline?null:privatePort,changed:()=>{if(ready)render();}});
 function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
-const key=()=>state.synthetic?'synthetic':'real';
-const log=()=>logs[key()];
 const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
 function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);state.busy=false;}
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
- const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,href:active.getAttribute('href')}:null;
- const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);
- node.innerHTML=html;
+ const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,href:active.getAttribute('href')}:null;
+ const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);node.innerHTML=html;
  for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
  if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
- if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
+ if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
  scrollTo(0,scroll);
 }
+function newItems(){const r=state.newReports[key()];return r?r.rows.filter(x=>x.state!=='IGNORE').slice(0,5).map(d=>newPairItem(d,r)):[];}
 function render(){
- $('.skip').href='#'+state.tab+'-panel';
- $('#demo-banner').hidden=!state.synthetic;
+ $('.skip').href='#'+state.tab+'-panel';$('#demo-banner').hidden=!state.synthetic;
  $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · read-only';
- for(const tab of document.querySelectorAll('[role=tab]')){
-  const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;
-  $('#'+tab.dataset.tab+'-panel').hidden=!selected;
- }
+ for(const tab of document.querySelectorAll('[role=tab]')){const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;$('#'+tab.dataset.tab+'-panel').hidden=!selected;}
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
- $('#check-status').textContent=state.busy&&state.tab==='check'?'Reading available evidence…':state.synthetic?'DEMO / SYNTHETIC · fixed clock':state.item?'Read-only snapshot · not a trading recommendation':'Looks up automatically after a valid CA.';
- paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>Follow the evidence.</h2><p>Paste any Solana token address.</p></div>');
+ $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
+ const record=state.item?.checkId?checks.get(state.item.checkId):null;
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
+ paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;
- $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Reading available candidates…':state.family==='new'?'New-pair discovery is not connected.':state.coverage;
+ const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.radar;
+ $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Checking candidates…':state.family==='new'?nr?nr.rows.length+' observed · '+rows.length+' shown':'New Pairs feed unavailable.':state.coverage;
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
- $('#scan').disabled=state.family==='new'||state.busy;
- paint($('#radar-results'),state.family==='new'?'<div class="empty"><h2>No new-pair feed connected</h2><p>Manual CA checks remain available.</p></div>':state.radar.length?state.radar.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>'+(state.kind==='unavailable'?'Retry manually. No examples substituted.':'Scan candidates, then check the evidence.')+'</p></div>');
- const report=state.reports[key()],rows=state.cohort==='private'?log().rows():report?.rows||[];
- paint($('#tracking-content'),trackingPanel(rows,{report:state.cohort==='public'?report:null,cohort:state.cohort,now:now(),synthetic:state.synthetic}));
+ $('#scan').disabled=state.busy||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
+ paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'No new-pair feed connected':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
+ paint($('#tracking-content'),trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }
-function show(tab){
- cancel();state.tab=tab;render();
- document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);
-}
+function show(tab){cancel();state.tab=tab;render();document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
 function apply(item,route,value){
  if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
  if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
  if(route==='profile')item.profile=value;
  if(route==='lookup')item.fees=feeView(value,item.mint,null,now());
- if(route==='wave')item.wave=value; // retained for the existing research handoff; never guessed as quick/1
+ if(route==='wave')item.wave=value;
+ if(item.checkId)checks.enrich(item.checkId,item);
 }
-async function lookup(mint,{force=false}={}){
+async function lookup(mint,{force=false,origin='manual'}={}){
  if(!isMint(mint))return;
- if(state.synthetic){changeMode(false);render();}
- if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000){
-  state.item??=placeholder(mint);state.tab='check';$('#check-error').textContent='Checked recently. Wait a few seconds, then refresh.';render();return;
- }
- lastMint=mint;lastAttempt=Date.now();
- cancel();changeMode(false);state.cohort='private';state.tab='check';state.item=placeholder(mint);state.busy=true;$('#check-error').textContent='';render();
+ cancel();changeMode(false);state.cohort='private';state.tab='check';$('#check-error').textContent='';
+ const cached=state.item?.mint===mint?state.item:null;
+ state.item=cached||placeholder(mint);state.item={...state.item,checkId:null};
+ try{state.item.checkId=checks.begin(mint,{origin});}catch(e){$('#check-error').textContent=e.message;}
+ if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000){$('#check-error').textContent='Checked recently. Wait a few seconds, then refresh.';render();return;}
+ lastMint=mint;lastAttempt=Date.now();state.item={...placeholder(mint),checkId:state.item.checkId};state.busy=true;render();
  const ticket=epoch,signal=(ctrl=new AbortController()).signal,item=state.item;
  try{
   await client.idle(signal);if(ticket!==epoch)return;
-  const queue=['market','intel','profile','lookup','wave'];
+  // Market + profile first; wallet and fee enrichment follows without blocking initial paint.
+  const queue=['market','profile','intel','lookup','wave'];
   async function lane(){while(queue.length&&ticket===epoch){
-   const route=queue.shift();
-   try{const data=await client.get(route,mint,signal);if(ticket!==epoch)return;apply(item,route,data);}
-   catch(e){if(ticket===epoch)item.errors[route]=e.message;}
+   const route=queue.shift();try{const data=await client.get(route,mint,signal);if(ticket!==epoch)return;apply(item,route,data);}catch(e){if(ticket===epoch)item.errors[route]=e.message;}
    if(ticket===epoch)render();
   }}
-  await Promise.all([lane(),lane()]);
-  if(ticket!==epoch)return;
+  await Promise.all([lane(),lane()]);if(ticket!==epoch)return;
   if(!item.market&&!item.intel&&!item.fees)$('#check-error').textContent=offline?'Offline review: no source request was made.':'Evidence unavailable. Refresh manually.';
-  const v=composeCheck(item,Date.now());
-  log().record(item,v.decision||{version:'quick/1',state:'unknown',reason:'incomplete'},Date.now());
  }catch(e){if(ticket===epoch)$('#check-error').textContent=e.message;}
  finally{if(ticket===epoch){state.busy=false;render();}}
 }
 function schedule(){
  cancel();$('#check-error').textContent='';$('#ca').removeAttribute('aria-invalid');
- const raw=$('#ca').value.trim(),mint=parseMintInput(raw);
- if(mint!==state.item?.mint)state.item=null;
- render();
+ const raw=$('#ca').value.trim(),mint=parseMintInput(raw);if(mint!==state.item?.mint)state.item=null;render();
  if(!mint){if(raw)$('#check-status').textContent='Paste a complete Solana CA.';return;}
- if(composing)return;
- debounce=setTimeout(()=>lookup(mint),400);
+ if(!composing)debounce=setTimeout(()=>lookup(mint),400);
 }
 async function scan(){
- if(state.family!=='second')return;
- cancel();changeMode(false);state.radar=[];state.busy=true;state.kind='initial';$('#radar-error').textContent='';render();
+ cancel();const family=state.family;changeMode(false);state.busy=true;state.kind='initial';$('#radar-error').textContent='';if(family==='second')state.radar=[];render();
  const ticket=epoch,signal=(ctrl=new AbortController()).signal;
  try{
-  await client.idle(signal);if(ticket!==epoch)return;
-  const raw=await client.get('radar',null,signal);if(ticket!==epoch)return;
-  const r=normalizeScan(raw);state.radar=shortlist(r.rows).map(row=>({mint:row.mint,row,errors:{}}));state.kind=r.checked?'quiet':'unavailable';
-  state.coverage=r.checked+'/'+r.universe+' checked · '+r.passed+' passed · '+state.radar.length+' shown. Second-wave behavior remains unverified.';
-  render();
+  if(family==='new'){
+   if(offline||!newPairsPort||typeof newPairsPort.read!=='function')throw Error('New Pairs feed unavailable.');
+   const r=readNewPairsReport(await newPairsPort.read({signal}),Date.now());if(ticket!==epoch)return;
+   if(r.mode!=='public-research')throw Error('Synthetic report refused in real-data mode.');state.newReports.real=r;return;
+  }
+  await client.idle(signal);if(ticket!==epoch)return;const raw=await client.get('radar',null,signal);if(ticket!==epoch)return;
+  const r=normalizeScan(raw);state.radar=shortlist(r.rows).map(row=>({mint:row.mint,row,errors:{},origin:'second'}));state.kind=r.checked?'quiet':'unavailable';state.coverage=state.radar.length+' candidates · '+r.checked+' checked';render();
   const queue=state.radar.flatMap(item=>['market','wave'].map(route=>({item,route})));
   async function lane(){while(queue.length&&ticket===epoch){const {item,route}=queue.shift();try{const d=await client.get(route,item.mint,signal);if(ticket!==epoch)return;apply(item,route,d);}catch(e){if(ticket===epoch)item.errors[route]=e.message;}if(ticket===epoch)render();}}
   await Promise.all([lane(),lane()]);
  }catch(e){if(ticket===epoch){state.kind='unavailable';$('#radar-error').textContent=e.message;}}
  finally{if(ticket===epoch){state.busy=false;render();}}
 }
-function synthetic(kind='watch'){
- cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME;state.item=demoCheck(kind);state.radar=[state.item];state.tab='check';state.coverage='DEMO / SYNTHETIC · one fictional example';$('#ca').value='';$('#check-error').textContent='';$('#review-tools').open=false;render();scrollTo(0,0);
+function synthetic(kind='watch',name=null){
+ cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME;state.item=demoCheck(kind);if(name){state.item.row.symbol=name+' · FIXTURE';state.item.row.name='Synthetic regression case';if(name==='WOFL'){state.item.mint='EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX';state.item.row.mint=state.item.mint;state.item.market.mint=state.item.mint;state.item.quickMint=state.item.mint;}if(name==='zCATS'){delete state.item.quickDecision;state.item.market.fetched=null;}if(name==='WOFL')state.item.market.fetched=QUICK_DEMO_TIME-180001;}
+ state.radar=[state.item];state.tab='check';state.family='second';state.coverage='One synthetic example';$('#ca').value='';$('#check-error').textContent='';$('#review-tools').open=false;render();scrollTo(0,0);
 }
-$('#ca').addEventListener('input',schedule);
-$('#ca').addEventListener('compositionstart',()=>{composing=true;cancel();});
-$('#ca').addEventListener('compositionend',()=>{composing=false;schedule();});
-$('#check-form').addEventListener('submit',e=>{
- e.preventDefault();clearTimeout(debounce);
- const mint=parseMintInput($('#ca').value);
- if(mint)lookup(mint);else{$('#check-error').textContent='Enter a valid Solana token address.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();}
-});
-$('#paste').addEventListener('click',async()=>{
- const ticket=epoch;
- try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}
- catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}
-});
+$('#ca').addEventListener('input',schedule);$('#ca').addEventListener('compositionstart',()=>{composing=true;cancel();});$('#ca').addEventListener('compositionend',()=>{composing=false;schedule();});
+$('#check-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);const mint=parseMintInput($('#ca').value);if(mint)lookup(mint);else{$('#check-error').textContent='Enter a valid Solana token address.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();}});
+$('#paste').addEventListener('click',async()=>{const ticket=epoch;try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}});
 $('#refresh').addEventListener('click',()=>{const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});});
 $('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)show(b.dataset.tab);
- if(b.dataset.family){cancel();state.family=b.dataset.family;render();}
+ if(b.dataset.family){cancel();state.family=b.dataset.family;preference.write(state.family);render();}
  if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
- if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;state.tab='check';if(state.synthetic){state.item=state.radar.find(i=>i.mint===b.dataset.inspect);render();}else lookup(b.dataset.inspect);scrollTo(0,0);}
+ if(b.dataset.retry)checks.retry(b.dataset.retry);
+ if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;if(state.synthetic){state.item=[...newItems(),...state.radar].find(i=>i.mint===b.dataset.inspect)||placeholder(b.dataset.inspect);state.tab='check';render();}else lookup(b.dataset.inspect,{origin:state.tab==='radar'?state.family:'manual'});scrollTo(0,0);}
  if(b.dataset.demo)synthetic(b.dataset.demo);
+ if(b.dataset.case)synthetic(({Afterglow:'watch',GI:'pass',FIREWORK:'momentum',zCATS:'watch',WOFL:'watch'})[b.dataset.case],b.dataset.case);
  if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
  if(b.hasAttribute('data-real')){cancel();changeMode(false);state.item=null;state.radar=[];state.tab='check';$('#ca').value='';render();}
- if(b.hasAttribute('data-clear')){log().clear();state.reports[key()]=null;render();toast('Cleared in this tab.');}
+ if(b.hasAttribute('data-clear')){if(!state.synthetic)checks.clear();state.reports[key()]=null;state.newReports[key()]=null;render();toast('Cleared this tab. Server records, if any, are unchanged.');}
  if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Select the displayed CA to copy it.');}}
 });
-document.querySelector('[role=tablist]').addEventListener('keydown',e=>{
- const list=['radar','check','tracking'],index=list.indexOf(state.tab);
- const target=e.key==='ArrowRight'?list[(index+1)%3]:e.key==='ArrowLeft'?list[(index+2)%3]:e.key==='Home'?'radar':e.key==='End'?'tracking':null;
- if(target){e.preventDefault();show(target);}
-});
+document.querySelector('[role=tablist]').addEventListener('keydown',e=>{const list=['radar','check','tracking'],index=list.indexOf(state.tab),target=e.key==='ArrowRight'?list[(index+1)%3]:e.key==='ArrowLeft'?list[(index+2)%3]:e.key==='Home'?'radar':e.key==='End'?'tracking':null;if(target){e.preventDefault();show(target);}});
+for(const input of document.querySelectorAll('[data-filter]'))input.addEventListener('change',()=>{state.filter[input.dataset.filter]=input.value;render();});
 $('#public-report').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
- cancel();const ticket=epoch;
+ const file=e.target.files[0];if(!file)return;cancel();const ticket=epoch;
  try{
-  if(file.size>2000000)throw Error('Report exceeds 2 MB.');
-  const value=JSON.parse(await file.text());if(ticket!==epoch)return;
-  const isDemo=value.synthetic===true,at=isDemo?value.asOf:Date.now(),r=readPublicReport(value,at);
-  changeMode(isDemo);if(isDemo)state.demoAt=at;state.reports[key()]=r;state.cohort='public';state.tab='tracking';$('#report-error').textContent='';render();
- }catch(err){if(ticket===epoch)$('#report-error').textContent=err.message;}
- e.target.value='';
+  if(file.size>2000000)throw Error('Report exceeds 2 MB.');const value=JSON.parse(await file.text());if(ticket!==epoch)return;
+  const isNew=value.version==='new-pairs/1',isDemo=isNew?value.mode==='synthetic':value.synthetic===true,at=isDemo?value.asOf:Date.now(),r=isNew?readNewPairsReport(value,at):readPublicReport(value,at);
+  changeMode(isDemo);if(isDemo)state.demoAt=at;if(isNew)state.newReports[key()]=r;else state.reports[key()]=r;
+  state.cohort='public';state.tab='tracking';$('#report-error').textContent='';render();
+ }catch(err){if(ticket===epoch)$('#report-error').textContent=err.message;}e.target.value='';
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();render();});
+window.addEventListener('offline',()=>{cancel();$('#check-error').textContent='You’re offline. Saved receipts stay visible.';render();});
+window.addEventListener('online',()=>{toast('Back online. Refresh when ready.');render();});
 setInterval(()=>{if(!state.synthetic)render();},15000);
-const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared)){$('#ca').value=shared;$('#check-status').textContent='Address filled. Press Enter to check it.';}
-render();
+const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared))$('#ca').value=shared;
+ready=true;render();
 
 return {};
 })();
