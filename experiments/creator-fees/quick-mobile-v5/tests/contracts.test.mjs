@@ -29,7 +29,7 @@ function flowRows(){
 }
 test('real A measure -> consumer flow, removes largest net buyer including its sales',()=>{
  const a={...measure(flowRows(),M,P,T),hash:'a'.repeat(64)},v=poolFlow(a,M,P,T);assert.equal(v.status,'PRELIMINARY');assert.equal(v.net,130);assert.equal(v.without,50);
- assert.match(v.line,/survives/);assert.match(v.reason,/do not prove/);
+ assert.match(v.line,/largest indexed address/);assert.match(v.reason,/Token recipients are unverified/);assert.match(v.reason,/do not prove independent buyers/);
  for(const mutate of [x=>x.mint=P,x=>x.pair=M,x=>x.net=999,x=>x.without=999,x=>x.top=null,x=>x.buyers=99,x=>x.trades.push(x.trades[0]),x=>x.hash='not-a-hash',x=>x.latest--]){
   const x=structuredClone(a);mutate(x);assert.equal(poolFlow(x,M,P,T).status,'UNKNOWN');
  }

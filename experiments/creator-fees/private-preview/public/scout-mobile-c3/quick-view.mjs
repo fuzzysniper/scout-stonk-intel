@@ -31,12 +31,12 @@ function walletEvidence(item,v,now,synthetic){
  const w=item.wallet,f=v.flow;
  const rows=(w?.facts||[]).map(x=>'<div class="receipt"><strong>'+esc(x.label)+': '+esc(x.value??'Unknown')+'</strong><p>'+esc(x.status)+' · '+esc(x.scope)+'</p></div>').join('');
  return '<details data-key="wallet"><summary>Wallet evidence</summary><h4>Pool buying &amp; selling</h4><p>'+esc(f.line)+'</p>'+
- (f.status==='PRELIMINARY'?'<dl class="metrics">'+metric('5m net USD',usd(f.net))+metric('Without largest buyer',usd(f.without))+metric('Net-buying addresses',f.buyers)+'</dl><p>'+esc(f.reason)+'</p><p>GeckoTerminal · '+esc(time(f.now))+'</p><code>'+esc(f.hash)+'</code>'+
+ (f.status==='PRELIMINARY'?'<dl class="metrics">'+metric('5m net USD',usd(f.net))+metric('Without largest from-address',usd(f.without))+metric('Net-buying from-addresses',f.buyers)+'</dl><p>'+esc(f.reason)+'</p><p>GeckoTerminal · '+esc(time(f.now))+'</p><code>'+esc(f.hash)+'</code>'+
  '<details data-key="swaps"><summary>Indexed transaction receipts · '+f.trades.length+'</summary>'+f.trades.map(e=>'<div class="receipt"><strong>'+esc(e.usd>0?'Buy':'Sell')+' · '+esc(usd(Math.abs(e.usd)))+'</strong><p>'+esc(time(e.t))+'</p><code>'+esc(e.w)+'</code>'+
  (!synthetic&&/^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(e.tx)?'<a href="https://explorer.solana.com/tx/'+esc(e.tx)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Transaction evidence</a>':'<p>Transaction link unavailable.</p>')+'</div>').join('')+'</details>':'<p>'+esc(f.reason)+'</p>')+
  '<h4>Holder &amp; address observations</h4>'+ (rows||'<p>No verified holder or address observation available.</p>')+
  (w?.updatedAt?'<p>'+esc(fresh(w.updatedAt,now)?'Source':'Stale source')+': '+esc(time(w.updatedAt))+'</p>':'')+
- '<p>RPC-reported finalized balances verify an account observation only. They do not establish ownership, a sale, independent demand or token safety. Creator exit here covers only returned indexed swaps, not the entire creator history.</p></details>';
+ '<p>RPC-reported finalized balances verify an account observation only. They do not establish ownership, a sale, independent demand or token safety. Creator exit here covers only returned indexed swaps, not the entire creator history. Indexed from-addresses are not verified token recipients; the #326 finalized receipt path is not connected.</p></details>';
 }
 function fees(f,now){
  if(!f)return '<p>Fee routing and distributions are unavailable.</p>';

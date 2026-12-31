@@ -21,7 +21,7 @@ export function poolFlow(value,mint,pair,now){
   need(near(f.net,total)&&near(f.without,total-largest)&&f.count===wallets.size&&f.buyers===[...wallets.values()].filter(x=>x>0).length,'Flow amounts conflict');
   need(largest===0?f.top===null:isMint(f.top)&&near(wallets.get(f.top),largest),'Largest buyer mismatch');
   need(Math.max(...f.trades.map(x=>x.t))===f.latest,'Receipt clock conflict');
-  return {...f,status:'PRELIMINARY',line:f.net<=0?'Net selling in the sampled pool':f.without<=0?'One buyer tips the balance':'Net buying survives the largest buyer',reason:'Indexer-reported swaps in one pool; addresses do not prove independent people or common ownership.'};
+  return {...f,status:'PRELIMINARY',line:f.net<=0?'More selling than buying in the sampled pool':f.without<=0?'Net buying depends on one reported address':'Net buying remains without the largest indexed address',reason:'Indexer-reported swaps grouped by from-address in one pool. Token recipients are unverified; these addresses do not prove independent buyers or common ownership.'};
  }catch(e){return {...unknown,reason:e.message};}
 }
 // Explicit projection of fields actually returned by A's existing protected endpoints.
