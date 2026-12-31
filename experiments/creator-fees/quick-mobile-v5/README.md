@@ -36,3 +36,5 @@ GitHub Actions runs native Node tests, Chromium/WebKit at 375/390/430, desktop, 
 
 No new dependencies, backend changes, credentials, paid services, activation, deployment or merge.
 Rollback: restore the pre-iteration #327 frontend/build files; no installed service or server record changed.
+
+The screenshot ZIP includes SYNTHETIC New Pairs fresh/outcome JSON reports emitted by the actual pinned B journal during browser tests. In the offline HTML, Tracking → Load a collector report opens them without a terminal or network request. They remain synthetic and cannot confirm collection or private saving.

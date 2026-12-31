@@ -131,14 +131,14 @@ async function importNew(page,fresh=false){
  await page.locator('#public-report').setInputFiles({name:'SYNTHETIC-real-B-journal.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(r))});await expect(page.locator('#report-error')).toBeEmpty();return r;
 }
 test('real #328 journal report displays five new candidates and opens exact mint',async({page},info)=>{
- const g=await guard(page),r=await importNew(page,true);await page.getByRole('tab',{name:'RADAR',exact:true}).click();await page.getByRole('button',{name:'New Pairs',exact:true}).click();
+ const g=await guard(page),r=await importNew(page,true);await info.attach('SYNTHETIC-new-pairs-fresh.json',{body:Buffer.from(JSON.stringify(r,null,2)),contentType:'application/json'});await page.getByRole('tab',{name:'RADAR',exact:true}).click();await page.getByRole('button',{name:'New Pairs',exact:true}).click();
  await expect(page.locator('#radar-results .quick-result')).toHaveCount(5);await expect(page.locator('#demo-banner')).toBeVisible();await expect(page.locator('#radar-results')).toContainText('Early buying activity');
  await noOverflow(page);await axe(page);await page.screenshot({path:info.outputPath('V5-SYNTHETIC-New-Pairs.png'),fullPage:true});
  await page.locator('#radar-results [data-inspect]').first().click();await expect(page.locator('#ca')).toHaveValue(r.rows[0].mint);await expect(page.locator('#check-result .quick-result')).toHaveAttribute('data-mint',r.rows[0].mint);
  expect(g.api).toEqual([]);expect(g.external).toEqual([]);expect(g.errors).toEqual([]);
 });
 test('real #328 report retains outcomes, sampled drawdown, controls and missing denominators',async({page},info)=>{
- const g=await guard(page);await importNew(page);
+ const g=await guard(page),r=await importNew(page);await info.attach('SYNTHETIC-new-pairs-outcomes.json',{body:Buffer.from(JSON.stringify(r,null,2)),contentType:'application/json'});
  await expect(page.locator('.track-card')).toHaveCount(8);await expect(page.locator('.track-card').first()).toContainText('-75%');await expect(page.locator('.track-card').first().locator('.horizons>div')).toHaveCount(6);
  await page.getByRole('button',{name:'PERFORMANCE',exact:true}).click();await page.getByText('Comparison groups & sample sizes',{exact:true}).click();
  await expect(page.locator('#tracking-content')).toContainText('Reported matched controls');await expect(page.locator('#tracking-content')).toContainText('missing');await axe(page);await noOverflow(page);
