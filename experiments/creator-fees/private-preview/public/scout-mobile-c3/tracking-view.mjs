@@ -7,6 +7,7 @@ import {newLabel} from './new-pairs-adapter.mjs';
 import {stats,sampled} from './new-pairs-metrics.mjs';
 import {summarize} from './quick-tracking.mjs';
 import {trackingLabel} from './private-checks.mjs';
+import {privateHealth,privateCards,privatePerformance,unmatchedReceipts} from './private-view.mjs';
 const labels=Object.keys(HORIZONS),oldH=[1,5,15,60,360,1440];
 const value=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
 export function displayRows({privateRows=[],newReport=null,quickReport=null,cohort='private',now}){
@@ -38,7 +39,7 @@ function cards(rows,now,synthetic){
  '<p>Next check: '+esc(r.next?(r.next<=now?'Update overdue':time(r.next)):'Unknown')+'</p>'+
  '<details data-key="record-'+esc(r.id)+'"><summary>Evidence &amp; missing observations</summary><code>'+esc(r.mint)+'</code><button data-copy="'+esc(r.mint)+'">Copy CA</button>'+
  '<p>'+esc(synthetic?'SYNTHETIC — no live acceptance':r.save?'Private manual check; never part of the public research population.':'Supplied public research report; source authenticity unconfirmed.')+'</p><p>Check time '+esc(time(r.at))+'</p>'+
- (r.save?'<p>'+esc(r.save.reason||'Durable save receipt received; collection health remains unconfirmed.')+'</p><p>Receipt '+esc(r.save.ack?.receiptId||'Unavailable')+'</p><p>No private outcome contract is connected. Prices and future collection remain unknown.</p>':
+ (r.save?'<p>'+esc(r.save.reason||'Durable save receipt received; collection health remains unconfirmed.')+'</p><p>Receipt '+esc(r.save.ack?.receiptId||'Unavailable')+'</p><p>No matching server outcome report has arrived. Prices and future collection remain unknown.</p>':
  '<p>Best and worst cover returned checkpoints only. Between-sample moves and executable returns are unknown.</p>')+'</details></article>').join(''):
  '<div class="empty"><h3>No checks to show</h3><p>Paste a CA in Check to start.</p></div>';
 }
@@ -46,18 +47,21 @@ function summaryTable(rows,now){
  return '<div class="table-wrap"><table><caption>Observed price changes</caption><thead><tr><th>After</th><th>Median</th><th>Seen</th><th>Missing</th><th>+25%</th></tr></thead><tbody>'+
  labels.map(h=>{const s=stats(rows,h,now),v=s.frequency[25];return '<tr><th scope="row">'+h+'</th><td>'+esc(s.medianPct===null?'—':pct(s.medianPct))+'</td><td>'+s.observed+'/'+s.total+'</td><td>'+s.missing+'</td><td>'+v.hits+'/'+v.observedDenominator+'</td></tr>';}).join('')+'</tbody></table></div>';
 }
-export function trackingContent({privateRows=[],newReport=null,quickReport=null,cohort='private',filter={},now,synthetic=false}){
+export function trackingContent({privateRows=[],newReport=null,quickReport=null,cohort='private',filter={},now,synthetic=false,privateSession=null}){
+ if(cohort==='private'&&privateSession?.report)return '<h2 class="sr-only">Your private checks</h2>'+privateHealth(privateSession,now)+privateCards(privateSession,now,filter)+unmatchedReceipts(privateRows,privateSession.report,privateSession.health,now);
  const all=displayRows({privateRows,newReport,quickReport,cohort:cohort==='performance'?'public':cohort,now}),rows=filterTracking(all,filter,now);
  const report=filter.family==='second'?quickReport:newReport||quickReport;
  const health=cohort==='private'?'Background collection unconfirmed':newReport?.health.stopped?'Report says collection stopped':'Background collection unconfirmed';
  const last=cohort==='private'?Math.max(0,...privateRows.filter(x=>x.ack).map(x=>x.ack.savedAt)):Math.max(0,newReport?.health.lastScan||0,quickReport?.health?.lastReceipt||0);
  let html='<h2 class="sr-only">'+(cohort==='performance'?'Performance observations':cohort==='private'?'Your checks':'Public research observations')+'</h2><div class="health"><strong>'+health+'</strong><p>'+ (cohort==='private'?'Last confirmed save':'Last reported observation')+': '+esc(last?ago(last,now):'Unknown')+'</p></div>';
  if(report&&!fresh(report.asOf,now))html+='<p class="muted">Older report · refresh unavailable. Values remain at the recorded times.</p>';
+ if(cohort==='private'&&privateSession)html='<h2 class="sr-only">Your checks</h2>'+privateHealth(privateSession,now);
  if(cohort!=='performance')return html+'<p class="muted">'+rows.length+' of '+all.length+' checks</p>'+cards(rows,now,synthetic);
+ if(privateSession&&cohort==='performance')html='<h2 class="sr-only">Performance observations</h2>'+privateHealth(privateSession,now)+privatePerformance(privateSession)+html;
  if(!newReport&&!quickReport)return html+'<div class="empty"><h3>Outcomes are not available yet</h3><p>No connected report. Missing data is not a zero return.</p></div>';
  if(newReport&&filter.family!=='second'){
   const source=newReport.rows.filter(d=>(!filter.classification||newLabel(d.state)===filter.classification)&&(!filter.age||now-d.at<=Number(filter.age)*3600000));
-  html+='<h3>New Pairs</h3><p class="muted">'+source.length+' observations · '+esc(newReport.mode==='synthetic'?'SYNTHETIC':'supplied research')+'</p>'+summaryTable(source,newReport.asOf);
+  html+='<h3>Genesis · new-pairs research</h3><p class="muted">'+source.length+' observations · '+esc(newReport.mode==='synthetic'?'SYNTHETIC':'supplied research')+'</p>'+summaryTable(source,newReport.asOf);
   html+='<details data-key="comparison"><summary>Comparison groups &amp; sample sizes</summary>';
   for(const state of STATES.filter(s=>s!=='CONVICTION CANDIDATE')){const n=source.filter(d=>d.state===state);html+='<h4>'+esc(newLabel(state))+' · '+n.length+'</h4>'+summaryTable(n,newReport.asOf);}
   const c=newReport.matchedControls;html+='<h4>Reported matched controls</h4><p>'+c.pairs+' pairs · '+c.unmatched+' unmatched candidates</p>'+labels.map(h=>'<p>'+h+': '+esc(c.horizons[h].medianSpreadPoints===null?'Unknown':c.horizons[h].medianSpreadPoints.toFixed(2)+' percentage points')+' · '+c.horizons[h].observed+'/'+c.horizons[h].pairs+' observed pairs · '+c.horizons[h].missing+' missing</p>').join('')+'<p>Original full-cohort comparison; filter selection does not rematch controls. Pair-level matching is reported, not independently reproduced by this display.</p></details>';

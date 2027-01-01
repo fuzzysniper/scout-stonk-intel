@@ -15,3 +15,6 @@ select{font:inherit;min-height:44px;width:100%;max-width:100%;border:1px solid #
 @media(max-width:390px){.wordmark{font-size:.7rem}#mode{font-size:.65rem}.check-metrics dt{font-size:.68rem}}
 
 .compact .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Genesis: one result, one evidence state; details stay secondary. */
+h1{font-size:1.25rem;margin-bottom:12px}header{margin-bottom:14px}.bond-stage{font-size:.75rem;color:var(--muted);margin:0 0 8px}.verdict h3{font-size:1.35rem;letter-spacing:-.02em}.kicker{font-size:.68rem}.token{margin-top:10px}.segments button{padding:9px 5px;font-size:.8rem}.compact .token p{font-size:.78rem}#save-status{margin-bottom:6px}.track-card h3{overflow-wrap:anywhere}.tracking-head h2{font-size:1.2rem}

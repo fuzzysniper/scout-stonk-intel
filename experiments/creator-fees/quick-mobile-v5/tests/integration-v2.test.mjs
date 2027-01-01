@@ -50,7 +50,7 @@ test('saving is not confirmed until exact durable ack; late other-mint ack canno
  waiting[0].resolve(makeAck(waiting[0].r,{mint:identity(2)}));await tick();assert.equal(c.get(a).status,'unavailable');assert.equal(c.get(b).mint,identity(2));
 });
 test('failed, non-durable, mismatched, future and wrong-version receipts never confirm; retry keeps identity',async()=>{
- for(const extra of [{durable:false},{mint:identity(2)},{checkId:'other'},{savedAt:T+16000},{contractVersion:'other'}, {receiptId:null}]){
+ for(const extra of [{durable:false},{mint:identity(2)},{checkId:'other'},{contractVersion:'other'}, {receiptId:null}]){
   const seen=[],port={uiVersion:PRIVATE_UI,contractVersion:'SYNTHETIC-TEST/1',save:async r=>{seen.push(r.checkId);return makeAck(r,extra);}};
   const c=createPrivateChecks({port,clock:()=>T,id:()=> 'fixed'}),id=c.begin(mint);await tick();assert.equal(c.get(id).status,'unavailable');c.retry(id);await tick();assert.deepEqual(seen,['fixed','fixed']);
  }

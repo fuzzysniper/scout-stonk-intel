@@ -10,6 +10,9 @@ import {quickCard} from './quick-view.mjs';
 import {trackingContent} from './tracking-view.mjs';
 import {createPrivateChecks,trackingLabel,radarPreference} from './private-checks.mjs';
 import {privatePort,newPairsPort} from './private-port.mjs';
+import {createPrivateSession} from './private-session.mjs';
+import {workerActive} from './tracking-report.mjs';
+import {privateItem} from './genesis-adapter.mjs';
 import {readNewPairsReport,newPairItem} from './new-pairs-adapter.mjs';
 import {demoCheck,demoReport,QUICK_DEMO_TIME} from './quick-fixtures.mjs';
 const $=s=>document.querySelector(s),offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
@@ -19,10 +22,17 @@ const state={tab:'check',family:preference.read(),item:null,radar:[],kind:'initi
 let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
 const now=()=>state.synthetic?state.demoAt:Date.now(),key=()=>state.synthetic?'synthetic':'real';
 let ready=false;
+const session=createPrivateSession({port:offline?null:privatePort,changed:()=>{if(ready){applyPrivate();render();}}});
 const checks=createPrivateChecks({port:offline?null:privatePort,changed:()=>{if(ready)render();}});
+function applyPrivate(){
+ if(state.synthetic||!state.item)return;
+ const r=checks.get(state.item.checkId),id=r?.ack?.receiptId||state.item.serverObservation?.observationId;
+ const d=session.state.report?.observations.find(d=>d.observationId===id&&d.mint===state.item.mint);
+ if(d){const previous=state.item;state.item={...privateItem(d),checkId:previous.checkId,fees:previous.fees,errors:previous.errors};}
+}
 function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
 const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
-function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);state.busy=false;}
+function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);session.cancel();state.busy=false;}
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
@@ -41,19 +51,19 @@ function render(){
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
  $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
- paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record,workerActive(session.state.health,Date.now())))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;
- const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.radar;
- $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Checking candidates…':state.family==='new'?nr?nr.rows.length+' observed · '+rows.length+' shown':'New Pairs feed unavailable.':state.coverage;
+ const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
+ $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Checking candidates…':state.family==='new'?nr?nr.rows.length+' observed · '+rows.length+' shown':'Genesis discovery unavailable.':state.family==='graduation'?'Graduation discovery unavailable.':state.coverage;
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
- $('#scan').disabled=state.busy||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
- paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'No new-pair feed connected':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
- paint($('#tracking-content'),trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic}));
+ $('#scan').disabled=state.busy||state.family==='graduation'||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
+ paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'Genesis discovery unavailable':state.family==='graduation'?'Graduation data unavailable':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
+ paint($('#tracking-content'),trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }
-function show(tab){cancel();state.tab=tab;render();document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
+function show(tab){cancel();state.tab=tab;render();if(tab==='tracking'&&!state.synthetic&&!offline)void session.refresh();document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
 function apply(item,route,value){
  if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
  if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
@@ -65,14 +75,24 @@ function apply(item,route,value){
 async function lookup(mint,{force=false,origin='manual'}={}){
  if(!isMint(mint))return;
  cancel();changeMode(false);state.cohort='private';state.tab='check';$('#check-error').textContent='';
- const cached=state.item?.mint===mint?state.item:null;
+ const cached=state.item?.mint===mint?state.item:newItems().find(x=>x.mint===mint)||null;
+ if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000){state.item=cached||placeholder(mint);$('#check-error').textContent='Checked recently. Wait a few seconds, then refresh.';render();return;}
  state.item=cached||placeholder(mint);state.item={...state.item,checkId:null};
  try{state.item.checkId=checks.begin(mint,{origin});}catch(e){$('#check-error').textContent=e.message;}
- if(!force&&mint===lastMint&&Date.now()-lastAttempt<10000){$('#check-error').textContent='Checked recently. Wait a few seconds, then refresh.';render();return;}
- lastMint=mint;lastAttempt=Date.now();state.item={...placeholder(mint),checkId:state.item.checkId};state.busy=true;render();
+ lastMint=mint;lastAttempt=Date.now();state.item={...(cached||placeholder(mint)),checkId:state.item.checkId};state.busy=true;render();
  const ticket=epoch,signal=(ctrl=new AbortController()).signal,item=state.item;
  try{
+  await checks.settled(item.checkId);if(ticket!==epoch)return;
+  const saved=checks.get(item.checkId);
+  if(!offline&&!saved?.serviceInactive){
+   // An accepted OR ambiguous request may already own acquisition. Never double it.
+   await session.refresh();if(ticket!==epoch)return;
+   applyPrivate();
+   if(!state.item.serverObservation?.evidence)$('#check-error').textContent=saved?.status==='confirmed'?'Saved. Waiting for the worker’s first evidence.':'Save unconfirmed. Retry tracking with the same check identity.';
+   return;
+  }
   await client.idle(signal);if(ticket!==epoch)return;
+  // Literal inactive response: no B job could be admitted. Preserve the existing bounded lookup.
   // Market + profile first; wallet and fee enrichment follows without blocking initial paint.
   const queue=['market','profile','intel','lookup','wave'];
   async function lane(){while(queue.length&&ticket===epoch){
@@ -94,8 +114,9 @@ async function scan(){
  cancel();const family=state.family;changeMode(false);state.busy=true;state.kind='initial';$('#radar-error').textContent='';if(family==='second')state.radar=[];render();
  const ticket=epoch,signal=(ctrl=new AbortController()).signal;
  try{
+  if(family==='graduation')throw Error('Graduation discovery unavailable.');
   if(family==='new'){
-   if(offline||!newPairsPort||typeof newPairsPort.read!=='function')throw Error('New Pairs feed unavailable.');
+   if(offline||!newPairsPort||typeof newPairsPort.read!=='function')throw Error('Genesis discovery unavailable.');
    const r=readNewPairsReport(await newPairsPort.read({signal}),Date.now());if(ticket!==epoch)return;
    if(r.mode!=='public-research')throw Error('Synthetic report refused in real-data mode.');state.newReports.real=r;return;
   }
@@ -114,20 +135,25 @@ function synthetic(kind='watch',name=null){
 $('#ca').addEventListener('input',schedule);$('#ca').addEventListener('compositionstart',()=>{composing=true;cancel();});$('#ca').addEventListener('compositionend',()=>{composing=false;schedule();});
 $('#check-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(debounce);const mint=parseMintInput($('#ca').value);if(mint)lookup(mint);else{$('#check-error').textContent='Enter a valid Solana token address.';$('#ca').setAttribute('aria-invalid','true');$('#ca').focus();}});
 $('#paste').addEventListener('click',async()=>{const ticket=epoch;try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}});
-$('#refresh').addEventListener('click',()=>{const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});});
+$('#refresh').addEventListener('click',async()=>{
+ const r=checks.get(state.item?.checkId);
+ if(r&&!r.serviceInactive&&!offline){if(r.status==='unavailable'){checks.retry(r.checkId);await checks.settled(r.checkId);}await session.refresh();applyPrivate();render();return;}
+ const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});
+});
+$('#refresh-tracking').addEventListener('click',()=>{if(!state.synthetic&&!offline)void session.refresh();});
 $('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)show(b.dataset.tab);
  if(b.dataset.family){cancel();state.family=b.dataset.family;preference.write(state.family);render();}
  if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
- if(b.dataset.retry)checks.retry(b.dataset.retry);
+ if(b.dataset.retry){checks.retry(b.dataset.retry);await checks.settled(b.dataset.retry);if(!offline&&!state.synthetic)await session.refresh();}
  if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;if(state.synthetic){state.item=[...newItems(),...state.radar].find(i=>i.mint===b.dataset.inspect)||placeholder(b.dataset.inspect);state.tab='check';render();}else lookup(b.dataset.inspect,{origin:state.tab==='radar'?state.family:'manual'});scrollTo(0,0);}
  if(b.dataset.demo)synthetic(b.dataset.demo);
  if(b.dataset.case)synthetic(({Afterglow:'watch',GI:'pass',FIREWORK:'momentum',zCATS:'watch',WOFL:'watch'})[b.dataset.case],b.dataset.case);
  if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
  if(b.hasAttribute('data-real')){cancel();changeMode(false);state.item=null;state.radar=[];state.tab='check';$('#ca').value='';render();}
- if(b.hasAttribute('data-clear')){if(!state.synthetic)checks.clear();state.reports[key()]=null;state.newReports[key()]=null;render();toast('Cleared this tab. Server records, if any, are unchanged.');}
+ if(b.hasAttribute('data-clear')){if(!state.synthetic){checks.clear();session.clear();}state.reports[key()]=null;state.newReports[key()]=null;render();toast('Cleared this tab. Server records, if any, are unchanged.');}
  if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);toast('Exact CA copied.');}catch{toast('Select the displayed CA to copy it.');}}
 });
 document.querySelector('[role=tablist]').addEventListener('keydown',e=>{const list=['radar','check','tracking'],index=list.indexOf(state.tab),target=e.key==='ArrowRight'?list[(index+1)%3]:e.key==='ArrowLeft'?list[(index+2)%3]:e.key==='Home'?'radar':e.key==='End'?'tracking':null;if(target){e.preventDefault();show(target);}});
@@ -144,6 +170,12 @@ $('#public-report').addEventListener('change',async e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();render();});
 window.addEventListener('offline',()=>{cancel();$('#check-error').textContent='You’re offline. Saved receipts stay visible.';render();});
 window.addEventListener('online',()=>{toast('Back online. Refresh when ready.');render();});
+document.addEventListener('toggle',async e=>{
+ if(e.target?.dataset?.key!=='fees'||!e.target.open||!state.item||state.item.fees||offline||state.synthetic||state.busy)return;
+ const ticket=epoch,item=state.item,signal=(ctrl=new AbortController()).signal;
+ try{const value=await client.get('lookup',item.mint,signal);if(ticket===epoch&&state.item?.mint===item.mint){apply(state.item,'lookup',value);render();}}
+ catch{if(ticket===epoch){state.item.errors.lookup='Fee evidence unavailable. Close and reopen to retry.';render();}}
+},true);
 setInterval(()=>{if(!state.synthetic)render();},15000);
 const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared))$('#ca').value=shared;
 ready=true;render();

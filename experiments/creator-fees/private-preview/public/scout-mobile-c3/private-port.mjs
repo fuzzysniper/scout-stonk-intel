@@ -1,5 +1,8 @@
-// Integration HOLD: B has not published a private ingestion/ack/health contract.
-// Replace only with a separately reviewed adapter to the real protected B service.
-// No guessed endpoint, client-side credentials, public collector writes or local-storage fallback.
-export const privatePort=null;
-export const newPairsPort=null;
+// Exact #329 browser transport, wrapped only for bounded reads and strict receipt validation.
+// This enables calls to existing same-origin contracts, NOT storage, owner enrollment or sources.
+// B's literal installation gates remain OFF. Offline review cannot issue any request.
+import {createTrackingPorts} from './tracking-transport.mjs';
+const enabled=globalThis.SCOUT_OFFLINE!==true&&typeof location!=='undefined'&&location.protocol!=='file:';
+const ports=createTrackingPorts({enabled});
+export const privatePort=ports.privatePort;
+export const newPairsPort=ports.newPairsPort;
