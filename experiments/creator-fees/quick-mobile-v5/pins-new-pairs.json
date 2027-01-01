@@ -1,0 +1,10 @@
+{
+  "pr": 328,
+  "head": "ba5032b9d107bd6a7881cd54e8c8e38673f98542",
+  "files": {
+    "contract.mjs": "06045a3472bb317d888b2d8c28a80bd33ba7066d",
+    "journal.mjs": "afaece19a7a67175beba26f5ec1829f9d6255ccc",
+    "report.mjs": "e013e49adb622bfd0aef684f202a3d56eb6ca9d0",
+    "fixtures.mjs": "52693b931be50581f7f5df4cb50db56c0c3c757f"
+  }
+}

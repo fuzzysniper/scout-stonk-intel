@@ -1,0 +1,132 @@
+
+name: SCOUT V5 private quick mobile
+on:
+  push:
+    branches: [research/scout-v5-quick-mobile]
+  pull_request:
+    branches: [research/radar-v4-live-pool]
+    paths:
+      - 'experiments/creator-fees/private-preview/public/scout-mobile-c3/**'
+      - 'experiments/creator-fees/quick-mobile-v5/**'
+      - 'experiments/creator-fees/radar-mobile-c3/build.mjs'
+      - 'experiments/creator-fees/radar-mobile-c3/review.html'
+      - '.github/workflows/scout-quick-v5.yml'
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  UNFARMD_DATA_ACTIVATION: disabled
+  UNFARMD_CONTINUOUS_ACTIVATION: disabled
+  SCOUT_LIVE_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_API_ENABLED: 'false'
+  SCOUT_CONTINUOUS_CONTROL_ENABLED: 'false'
+jobs:
+  mobile-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - name: Exact B325/A324 contracts, local SQLite and scope
+        run: node --test experiments/creator-fees/quick-mobile-v5/tests/*.test.mjs experiments/creator-fees/quick-mobile-v5/vendor/quick.test.mjs
+      - name: Preserved consumer and API regressions
+        run: |
+          node --test experiments/creator-fees/radar-mobile-c3/tests/adapter.test.mjs experiments/creator-fees/radar-mobile-c3/tests/vendor/experiments/creator-fees/wallet-intelligence-b2/test/market.test.mjs
+          node --test experiments/creator-fees/radar-forensics/tests/b319.test.mjs experiments/creator-fees/radar-forensics/tests/supply.test.mjs experiments/creator-fees/radar-forensics/tests/tracking.test.mjs
+          node --test experiments/creator-fees/radar-mobile-v4/tests/api.test.mjs experiments/creator-fees/radar-mobile-v4/tests/b314.test.mjs experiments/creator-fees/radar-mobile-v4/tests/client.test.mjs experiments/creator-fees/radar-mobile-v4/tests/compatibility.test.mjs experiments/creator-fees/radar-mobile-v4/tests/wave.test.mjs
+          node --test experiments/creator-fees/radar-mobile-v3/tests/unit.test.mjs experiments/creator-fees/radar-mobile-v3/tests/client.test.mjs experiments/creator-fees/radar-mobile-v3/tests/relationships.test.mjs experiments/creator-fees/radar-mobile-v3/tests/b314.test.mjs
+      - name: Reproducible offline HTML
+        run: |
+          node experiments/creator-fees/radar-mobile-c3/build.mjs
+          git diff --exit-code -- experiments/creator-fees/private-preview/public/scout-mobile-c3/index.html experiments/creator-fees/radar-mobile-c3/review.html
+      - run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
+      - run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Quick Check mobile, WebKit, paste, keyboard, accessibility and failure states
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/quick-mobile-v5/playwright.config.mjs
+      - name: Preserved forensic, V4 and V3 browser behavior
+        run: |
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-forensics/playwright.config.mjs
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v4/playwright.config.mjs
+          node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/radar-mobile-v3/playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scout-v5-offline-review-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            experiments/creator-fees/quick-mobile-v5/test-results/
+            experiments/creator-fees/radar-mobile-c3/review.html
+          retention-days: 7
+          compression-level: 0
+  typecheck-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - name: Owned code zero-warning lint
+        run: npx eslint experiments/creator-fees/private-preview/public/scout-mobile-c3/app.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/quick-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/new-pairs-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/private-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/tracking-*.mjs experiments/creator-fees/private-preview/public/scout-mobile-c3/genesis-*.mjs experiments/creator-fees/quick-mobile-v5/tests/*.mjs experiments/creator-fees/radar-mobile-c3/build.mjs --max-warnings 0
+      - run: npm run lint
+      - run: NODE_OPTIONS=--import=$PWD/tests/security114/local-only.mjs npm run build
+
+  genesis-backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: '24.19.0'}
+      - name: Exact immutable B329 dependency; no branch or backend edits
+        run: |
+          git fetch origin 8ce52e546546092e8003485bfeb0afdb94489edb
+          git worktree add --detach "$RUNNER_TEMP/scout-b329" 8ce52e546546092e8003485bfeb0afdb94489edb
+          echo "SCOUT_B_CONTRACT=$RUNNER_TEMP/scout-b329" >> "$GITHUB_ENV"
+          echo "SCOUT_C_CONTRACT=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - run: npm ci --prefix "$SCOUT_B_CONTRACT" --ignore-scripts
+      - name: Disposable PostgreSQL 18 binaries; synthetic TLS fixture only
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          npm install --prefix "$RUNNER_TEMP/genesis-pg" --ignore-scripts --save-exact @embedded-postgres/linux-x64@18.7.0-beta.19
+          pg_root="$RUNNER_TEMP/genesis-pg/node_modules/@embedded-postgres/linux-x64"
+          node "$pg_root/scripts/hydrate-symlinks.js"
+          "$pg_root/native/bin/postgres" --version
+          echo "SCOUT_TEST_PG_BIN=$pg_root/native/bin" >> "$GITHUB_ENV"
+          echo "SCOUT_TEST_PG_SHARE=$pg_root/native/share/postgresql" >> "$GITHUB_ENV"
+      - name: Original B guards and real PG/TLS against current C; no replaced tests
+        env: {NODE_ENV: test}
+        run: |
+          cd "$SCOUT_B_CONTRACT"
+          node tests/scout-tracking/unit.test.mjs
+          node tests/scout-tracking/scope.test.mjs
+          node tests/scout-tracking/consumer.test.mjs
+          node tests/scout-tracking/postgres.test.mjs
+      - name: Current C exact transport, metrics, clocks and negative cases
+        run: node --test experiments/creator-fees/quick-mobile-v5/tests/genesis.test.mjs
+      - run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
+      - run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Actual B HTTP + encrypted PostgreSQL + source parser + worker + current mobile
+        env: {NODE_ENV: test}
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/quick-mobile-v5/genesis-browser.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genesis-local-pg-mobile-${{ github.event.pull_request.head.sha || github.sha }}
+          path: experiments/creator-fees/quick-mobile-v5/genesis-results/
+          retention-days: 7
