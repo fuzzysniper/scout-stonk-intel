@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08120f">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>GENESIS · UNFARMD</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 32" width="32" height="30" fill="currentColor"><path d="M11 5a4 4 0 0 1 7-3 4.2 4.2 0 0 1 7 3c2-1 5 1 4 5l7-1q-1 7-8 6l-1 5h-2l-1-5-1 9c-1 10-11 10-12 0l-1-9-2 5H6l-1-5Q0 15 0 9l7 1Q6 4 11 5Z"/></svg>UNFARMD <span>/ GENESIS</span></div>
+    <div class="lock"><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" stroke="currentColor" fill="none" stroke-width="1.5"><rect x="1.5" y="7" width="11" height="8" rx="2"/><path d="M4 7V4a3 3 0 1 1 6 0v3"/></svg>Private</div>
+  </header>
+  <h1>Quick check</h1>
+  <form id="check">
+    <div class="input">
+      <label for="mint" class="sr">Solana mint address</label>
+      <input id="mint" placeholder="Paste Solana CA" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="128" enterkeyhint="search" required>
+      <button type="button" id="paste">Paste</button>
+      <button id="submit">Check</button>
+    </div>
+    <p class="hint">Read only · Each check requests 24h tracking.</p>
+  </form>
+  <p id="error" role="alert" hidden></p>
+  <p id="notice" class="sr" role="status"></p>
+  <section id="result" hidden aria-label="Selected check">
+    <article>
+      <div class="line"><span id="stage" class="badge"></span><time id="time"></time></div>
+      <div class="headline"><div><h2 id="symbol"></h2><p id="name"></p></div><div class="cap"><span>MCAP · USD</span><strong id="cap"></strong></div></div>
+      <dl class="strip">
+        <div><dt>Liquidity</dt><dd id="liq"></dd></div>
+        <div><dt>5m vol</dt><dd id="vol"></dd></div>
+        <div><dt>5m buys / sells</dt><dd id="flow"></dd></div>
+      </dl>
+      <details><summary>Entry evidence</summary>
+        <dl id="evidence"></dl>
+      </details>
+    </article>
+    <div class="line section"><h2>Forward checks</h2><button id="refresh" class="link">Refresh</button></div>
+    <p class="worker" id="worker"></p>
+    <div id="points"></div>
+    <p class="hint" id="returns">Indicative SOL price change from entry in the same market. Excludes fees, slippage and price impact. — means unavailable.</p>
+  </section>
+  <section id="history" aria-label="Recent checks">
+    <div class="line section"><h2>Recent checks</h2><button id="forget" class="link" hidden>Clear list</button></div>
+    <p id="storage"></p>
+    <ul id="recent"></ul>
+    <div id="empty"><div class="timeline" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p>No checks on this device yet.</p>
+      <p class="hint">See the first follow-up at 15 seconds, then eight more through 24 hours when tracking is active.</p>
+    </div>
+    <p id="privacy" class="hint" hidden>This device keeps check IDs and times only. Clearing the list leaves server records unchanged.</p>
+  </section>
+</main>
+</body>
+</html>

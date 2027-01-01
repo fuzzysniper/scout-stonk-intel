@@ -1,0 +1,7 @@
+.workflow*/
+.next/
+.vercel/
+node_modules/
+app/.well-known/workflow/
+.env*
+/.swc

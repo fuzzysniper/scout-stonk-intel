@@ -1,0 +1,65 @@
+{
+  "started": "2027-01-01T13:26:56.805Z",
+  "mint": "4GKiQSEWPvEdHq9jtHgECk9ttHxMvrLEwmbArQBH1Gpw",
+  "pool": "62rU73xaJFW62UjXVZWdUqHr8AYKjuUEuqM7jxmLEaF1",
+  "vault": "CQXAw5bJL3Xv1sYoQrSkjDfzqNWhn66cnCbkHXzyxjcF",
+  "receiptSHA256": "cfaf76c4111146957fd841209c1259f93c7a5df380d93fddd32875c726340bae",
+  "rpcURL": "https://api.mainnet-beta.solana.com",
+  "commitment": "finalized",
+  "calls": [
+    {
+      "method": "getSignaturesForAddress",
+      "http": 200,
+      "responseSHA256": "af32c96a58636953e2fae26ffa9dafb494990c906f2f72d942448623e11fa4a4",
+      "received": "2027-01-01T13:27:01.736Z",
+      "latencyMs": 4929
+    },
+    {
+      "method": "getTransaction",
+      "http": 200,
+      "responseSHA256": "3550d329a4545ccdddc17c808a28dfbf4e6294bae6fd9535911112e9e52e2da9",
+      "received": "2027-01-01T13:27:01.903Z",
+      "latencyMs": 167
+    },
+    {
+      "method": "getTransaction",
+      "http": 200,
+      "responseSHA256": "524fa31974253dfc5b8dc55f44a3e42191b899474a0334e7f82e5f587f95175e",
+      "received": "2027-01-01T13:27:02.078Z",
+      "latencyMs": 174
+    },
+    {
+      "method": "getTransaction",
+      "http": 200,
+      "responseSHA256": "c5b6584c8f1d57542ca0643c2754dacc005e0106152a7bac515b69d54dc23036",
+      "received": "2027-01-01T13:27:02.243Z",
+      "latencyMs": 164
+    }
+  ],
+  "candidates": [
+    {
+      "signature": "5WWavAkNtN92TQ7Szgevi7GVGAWZZQa1kc3VSpzrVKQNS94r2374c6yNKcqaDaq5NnLEYKyCwzXA6j4mAGxjutZw",
+      "slot": 488609560,
+      "state": "missing or mismatched evidence"
+    },
+    {
+      "signature": "2HtPkKX9HbBLwsKrmaX94GxGWH26MZdfSqTRJDk2M8ZjjVSnRiF86duiAwTPBVtTLpQeoACa2qRrYdov8zgcBEUw",
+      "slot": 488609544,
+      "state": "net receipt"
+    },
+    {
+      "signature": "4jvPK7hECw93LfUJDLBu9FPnxQgP3sgtY1nYtBYp4uMauRGPLe8BbYQSE8y176bABNko49SVRBree1Q42KKhmWiG",
+      "slot": 488609541,
+      "state": "missing or mismatched evidence"
+    }
+  ],
+  "throttled": 0,
+  "validatedTransactions": 1,
+  "receiptCalls": 1,
+  "netReceipts": 1,
+  "scope": "Bounded pool sample only. Net receipts cannot establish buys, control or retention.",
+  "listed": 100,
+  "listedFailures": 97,
+  "distinctNetRecipients": 1,
+  "elapsedMs": 5438
+}

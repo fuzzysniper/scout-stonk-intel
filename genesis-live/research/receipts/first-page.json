@@ -1,0 +1,27 @@
+{
+  "started": "2027-01-01T13:26:35.499Z",
+  "mint": "4GKiQSEWPvEdHq9jtHgECk9ttHxMvrLEwmbArQBH1Gpw",
+  "pool": "62rU73xaJFW62UjXVZWdUqHr8AYKjuUEuqM7jxmLEaF1",
+  "vault": "CQXAw5bJL3Xv1sYoQrSkjDfzqNWhn66cnCbkHXzyxjcF",
+  "receiptSHA256": "cfaf76c4111146957fd841209c1259f93c7a5df380d93fddd32875c726340bae",
+  "rpcURL": "https://api.mainnet-beta.solana.com",
+  "commitment": "finalized",
+  "calls": [
+    {
+      "method": "getSignaturesForAddress",
+      "http": 200,
+      "responseSHA256": "3a3e5f918db87962a65cb759b208dad00ab01d1ab20eb76ee9208c0df8add835",
+      "received": "2027-01-01T13:26:39.564Z",
+      "latencyMs": 4063
+    }
+  ],
+  "candidates": [],
+  "throttled": 0,
+  "validatedTransactions": 0,
+  "receiptCalls": 0,
+  "netReceipts": 0,
+  "scope": "Bounded pool sample only. Net receipts cannot establish buys, control or retention.",
+  "listed": 3,
+  "distinctNetRecipients": 0,
+  "elapsedMs": 4066
+}

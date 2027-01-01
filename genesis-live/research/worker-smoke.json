@@ -1,0 +1,60 @@
+{
+  "scope": "local workflow, no browser, stopped after 5m",
+  "acceptedAt": 1798809534998,
+  "points": [
+    {
+      "horizon": "initial",
+      "status": "observed",
+      "due": null,
+      "deadline": null,
+      "receivedAt": 1798809539246,
+      "slot": 488607314,
+      "responseHash": "dc9d15a52cf3c913e0a0f85a111c5358517359cdd4f20a39b6b825a5a0df3d1d"
+    },
+    {
+      "horizon": "15s",
+      "status": "missed",
+      "due": 1798809549998,
+      "deadline": 1798809554998,
+      "receivedAt": 1798809555003,
+      "slot": null,
+      "responseHash": null
+    },
+    {
+      "horizon": "30s",
+      "status": "observed",
+      "due": 1798809564998,
+      "deadline": 1798809569998,
+      "receivedAt": 1798809569836,
+      "slot": 488607455,
+      "responseHash": "09ffadd1661f586734fb3394af667a040f5b26cf98f05f16f7858977b4ca98d4"
+    },
+    {
+      "horizon": "60s",
+      "status": "observed",
+      "due": 1798809594998,
+      "deadline": 1798809604998,
+      "receivedAt": 1798809600587,
+      "slot": 488607601,
+      "responseHash": "9215ccf74b86bf80f226fc17550bfa6fe5b8aee38de86cfc9dbeb3e287f9cca7"
+    },
+    {
+      "horizon": "3m",
+      "status": "observed",
+      "due": 1798809714998,
+      "deadline": 1798809729998,
+      "receivedAt": 1798809719209,
+      "slot": 488608145,
+      "responseHash": "4fb1e7ec4a48e480fc863a1ab3dfeed5842712d27a98026a3fa64cc4c02f2215"
+    },
+    {
+      "horizon": "5m",
+      "status": "observed",
+      "due": 1798809834998,
+      "deadline": 1798809849998,
+      "receivedAt": 1798809839374,
+      "slot": 488608711,
+      "responseHash": "737006d942a9a5315928e45500cb1815e4a2c0ef48a5a02e14d9bfbdbfd08c11"
+    }
+  ]
+}
