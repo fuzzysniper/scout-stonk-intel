@@ -13,10 +13,11 @@ export function createGenesisSession({port=null,changed=()=>{}}={}){
    state.index=index;
    // Purged or omitted rows cannot retain old payloads in memory.
    for(const key of Object.keys(state.details))if(!index.rows.some(r=>r.id===key&&!r.purged))delete state.details[key];
-   const ids=id?[id]:index.rows.slice(0,state.limit).filter(r=>!r.purged).map(r=>r.id);
+   const ids=id?[id]:[...index.rows].sort((a,b)=>b.acceptedAt-a.acceptedAt).slice(0,state.limit).filter(r=>!r.purged).map(r=>r.id);
    for(const key of ids){
     const row=index.rows.find(r=>r.id===key);if(!row||row.purged)continue;
     try{const detail=readGenesisDetail(await port.detail({id:key,signal}),{id:key,mint:mint||row.mint});if(ticket!==epoch)return;
+     if(detail.row.acceptedAt!==row.acceptedAt||detail.row.primary!==row.primary||detail.row.purged!==row.purged)throw Error('Index/detail identity mismatch.');
      if(state.details[key]&&detail.asOf<state.details[key].asOf)throw Error('Older detail refused.');state.details[key]=detail;
     }catch{if(ticket!==epoch)return;state.error='Some evidence could not be refreshed. Previous receipts are last known.';}
    }

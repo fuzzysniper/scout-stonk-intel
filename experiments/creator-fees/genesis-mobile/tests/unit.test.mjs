@@ -57,3 +57,19 @@ test('current frontend scope: no backend/source/security/dependency edits; suppr
 test('private preview renders receipt facts, never estimates missing metrics or pools cohorts',()=>{
  const v=fixture(),detail=readGenesisDetail(v.report,{id:ID,mint:M});const html=genesisTracking({index:v.index,details:{[ID]:detail},health:null,limit:5},[],Date.now());assert.match(html,/Server accepted tracking/);assert.match(html,/Background collection unconfirmed/);assert(!html.includes('Tracking automatically'));assert.match(html,/Missed checks/);
 });
+
+test('oldest-first B index still preloads the newest five records shown by the mobile view',async()=>{
+ const v=fixture(),rows=Array.from({length:6},(_,i)=>({...v.index.rows[0],id:String(i+1).repeat(8)+'-1111-4111-8111-111111111111',acceptedAt:v.index.rows[0].acceptedAt-i*100})).reverse(),requested=[];
+ const s=createGenesisSession({port:{index:async()=>({...v.index,total:6,rows}),health:async()=>v.health,detail:async({id})=>{requested.push(id);return fixture({id}).report;}}});
+ await s.refresh();assert.equal(requested.length,5);assert.equal(requested[0],rows.at(-1).id);assert(!requested.includes(rows[0].id));
+});
+
+test('index/detail immutable admission metadata must agree before showing the record',async()=>{
+ const v=fixture(),bad=structuredClone(v.report);bad.rows[0].acceptedAt-=1;
+ const s=createGenesisSession({port:{index:async()=>v.index,health:async()=>v.health,detail:async()=>bad}});
+ await s.refresh();assert.equal(s.state.details[ID],undefined);assert.match(s.state.error,/could not be refreshed/);
+});
+
+test('missing source clock is unknown, not proof of stale evidence',()=>{
+ const v=fixture();v.report.rows[0].initial.sourceAt=null;v.report.rows[0].checkpoints[0].evidence.sourceAt=null;const d=readGenesisDetail(v.report,{id:ID,mint:M});const s=genesisSummary(d.row,v.report.asOf);assert.equal(s.label,'INSUFFICIENT DATA');assert.match(s.reason,/freshness is unknown/);
+});

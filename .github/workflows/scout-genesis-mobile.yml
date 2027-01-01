@@ -49,6 +49,8 @@ jobs:
           git diff --exit-code -- experiments/creator-fees/private-preview/public/scout-mobile-c3/index.html experiments/creator-fees/radar-mobile-c3/review.html
       - run: npm ci --prefix experiments/consumer-mvp/web --ignore-scripts
       - run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js install --with-deps chromium webkit
+      - name: Fast 375px smoke before the complete viewport matrix
+        run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/genesis-mobile/playwright.config.mjs --project=375 --max-failures=1
       - name: Current mobile and adapted legacy UI regressions
         run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/genesis-mobile/playwright.config.mjs
       - name: Unchanged forensic, V4 and V3 browser tests
