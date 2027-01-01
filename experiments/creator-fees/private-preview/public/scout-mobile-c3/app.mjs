@@ -53,7 +53,7 @@ function render(){
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
  paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record,workerActive(session.state.health,Date.now())))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
- $('#refresh').hidden=!state.item;
+ $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
  $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Checking candidates…':state.family==='new'?nr?nr.rows.length+' observed · '+rows.length+' shown':'Genesis discovery unavailable.':state.family==='graduation'?'Graduation discovery unavailable.':state.coverage;
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));

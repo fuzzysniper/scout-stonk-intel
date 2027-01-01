@@ -25,7 +25,8 @@ export function quickCard(item,now,{synthetic=false,compact=false}={}){
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
  '<details data-key="receipts"><summary>Exact CA &amp; source receipts</summary><code>'+esc(item.mint)+'</code><button data-copy="'+esc(item.mint)+'">Copy CA</button>'+
  (!synthetic?'<a href="https://explorer.solana.com/address/'+esc(item.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open mint evidence</a>':'<p>All figures in this example are synthetic.</p>')+
- '<p>Market receipt: '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ '<p>'+esc(item.serverObservation?'Oldest evidence clock':'Market receipt')+': '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ (item.serverObservation?.evidence?.sources||[]).map(s=>'<div class="receipt"><strong>'+esc(s.provider)+' · reported source</strong><p>Received '+esc(time(s.receivedAt))+' · measured '+esc(time(s.sourceAt))+'</p><code>'+esc(s.responseHash)+'</code></div>').join('')+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
  '<p>Current manual endpoints do not export bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
  '<p class="clock">'+esc(synthetic?'Synthetic snapshot':current?'Updated':'Last known')+' · '+esc(ago(m.fetched??item.row.observedAt,now))+'</p></article>';

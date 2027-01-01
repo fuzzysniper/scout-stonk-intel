@@ -1250,7 +1250,8 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
  '<details data-key="receipts"><summary>Exact CA &amp; source receipts</summary><code>'+esc(item.mint)+'</code><button data-copy="'+esc(item.mint)+'">Copy CA</button>'+
  (!synthetic?'<a href="https://explorer.solana.com/address/'+esc(item.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open mint evidence</a>':'<p>All figures in this example are synthetic.</p>')+
- '<p>Market receipt: '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ '<p>'+esc(item.serverObservation?'Oldest evidence clock':'Market receipt')+': '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ (item.serverObservation?.evidence?.sources||[]).map(s=>'<div class="receipt"><strong>'+esc(s.provider)+' · reported source</strong><p>Received '+esc(time(s.receivedAt))+' · measured '+esc(time(s.sourceAt))+'</p><code>'+esc(s.responseHash)+'</code></div>').join('')+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
  '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
  '<p class="clock">'+esc(synthetic?'Synthetic snapshot':current?'Updated':'Last known')+' · '+esc(ago(m.fetched??item.row.observedAt,now))+'</p></article>';
@@ -1370,7 +1371,7 @@ function render(){
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
  paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record,workerActive(session.state.health,Date.now())))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
- $('#refresh').hidden=!state.item;
+ $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
  $('#radar-status').textContent=state.busy&&state.tab==='radar'?'Checking candidates…':state.family==='new'?nr?nr.rows.length+' observed · '+rows.length+' shown':'Genesis discovery unavailable.':state.family==='graduation'?'Graduation discovery unavailable.':state.coverage;
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));

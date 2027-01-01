@@ -1,5 +1,6 @@
 import {test,expect} from '../../../consumer-mvp/web/node_modules/@playwright/test/index.mjs';
 import AxeBuilder from '../../../consumer-mvp/web/node_modules/@axe-core/playwright/dist/index.mjs';
+import {readPrivateReport} from '../../private-preview/public/scout-mobile-c3/tracking-report.mjs';
 const base='http://127.0.0.1:4182';
 const cases=['EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX','9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump',...['2','3','4','5','6'].map(x=>'1'.repeat(31)+x)];
 test('real B329 owner HTTP → encrypted PG/TLS → source parser/worker → C; browser closure keeps accepted check',async({browser},info)=>{
@@ -19,9 +20,10 @@ test('real B329 owner HTTP → encrypted PG/TLS → source parser/worker → C; 
  const id=rows[0].observationId;
  await page.close(); // no tab storage survives; backend work remains independent.
  await expect.poll(async()=>{await context.request.post('/__synthetic_worker');const r=await context.request.get('/api/scout-tracking',{headers:{'sec-fetch-site':'same-origin'}});return (await r.json()).observations.find(x=>x.observationId===id)?.checkStatus;},{intervals:[2200],timeout:40000}).toBe('completed');
+ const restored=await context.request.get('/api/scout-tracking',{headers:{'sec-fetch-site':'same-origin'}});readPrivateReport(await restored.json());
  page=await context.newPage();watch(page);await page.goto('/scout-mobile-c3/');expect(await page.evaluate(()=>localStorage.length)).toBe(0);
  await page.getByRole('tab',{name:'TRACKING',exact:true}).click();
- const card=page.locator('[data-record="'+id+'"]');await expect(card).toBeVisible();await expect(card).toContainText('PG DEMO');await expect(card).toContainText('$25K');await expect(card).toContainText('Tracking automatically ✓');await expect(card.locator('.horizons>div')).toHaveCount(6);await expect(card).toContainText('Bond stage unknown');
+ const card=page.locator('[data-record="'+id+'"]');try{await expect(card).toBeVisible();}catch(error){console.log('LOCAL_SYNTHETIC_UI_FAILURE',JSON.stringify({errors,view:await page.locator('#tracking-content').innerText()}));throw error;}await expect(card).toContainText('PG DEMO');await expect(card).toContainText('$25K');await expect(card).toContainText('Tracking automatically ✓');await expect(card.locator('.horizons>div')).toHaveCount(6);await expect(card).toContainText('Bond stage unknown');
  await expect(page.locator('#tracking-content')).toContainText('Background collection active');
  await expect.poll(async()=>{await context.request.post('/__synthetic_worker');const r=await context.request.get('/api/scout-tracking',{headers:{'sec-fetch-site':'same-origin'}});return (await r.json()).observations.find(x=>x.observationId===id)?.baseline.state;},{intervals:[2200],timeout:40000}).toBe('observed');
  await page.getByRole('button',{name:'Refresh',exact:true}).click();await expect(page.locator('#tracking-content')).not.toContainText('Updating private records');
