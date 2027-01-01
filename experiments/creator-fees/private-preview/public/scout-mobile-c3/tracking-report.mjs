@@ -17,7 +17,7 @@ export function readPrivateReport(r){
  need(r?.version==='scout-private-tracking/1'&&r.status==='available'&&r.population==='authenticated-owner-only'&&clock(r.asOf)&&Array.isArray(r.observations)&&r.observations.length<=500&&count(r.total)&&r.total>=r.observations.length&&r.truncated===(r.total>r.observations.length)&&r.nextCursor===null);
  const ids=new Set();
  for(const d of r.observations){
-  need(text(d.observationId,160)&&d.observationId.length>0&&!ids.has(d.observationId));ids.add(d.observationId);
+  need(typeof d.observationId==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(d.observationId)&&!ids.has(d.observationId));ids.add(d.observationId);
   need(clock(d.acceptedAt)&&d.acceptedAt<=r.asOf&&typeof d.primary==='boolean'&&typeof d.purged==='boolean'&&(d.purged?d.mint===null:isMint(d.mint))&&['queued','completed','failed','uncertain'].includes(d.checkStatus)&&optionalTime(d.decisionAt)&&(d.decisionAt===null||d.decisionAt>=d.acceptedAt&&d.decisionAt<=r.asOf)&&['PASS','WATCH','MOMENTUM','INSUFFICIENT EVIDENCE',null].includes(d.classification)&&d.ruleVersion==='quick/1'&&Array.isArray(d.reasons)&&d.reasons.length<=20&&d.reasons.every(x=>text(x))&&d.executionCosts===null);
   if(d.evidence!==null){
    const e=d.evidence;need(e&&e.mint===d.mint&&(e.pool===null||isMint(e.pool))&&(e.quoteMint===null||isMint(e.quoteMint))&&(e.name===null||text(e.name,100))&&(e.symbol===null||text(e.symbol,24))&&amount(e.marketCapUsd)&&amount(e.liquidityUsd)&&amount(e.ageMs)&&Array.isArray(e.sources)&&e.sources.length<=10&&Array.isArray(e.warnings)&&e.warnings.length<=20&&e.warnings.every(x=>text(x)));
@@ -31,7 +31,7 @@ export function readPrivateReport(r){
   const values=[];
   for(const [h,ms] of Object.entries(HORIZONS)){
    const q=d.checkpoints[h];need(q&&['pending','observed','missing','unpriced','unavailable','uncertain'].includes(q.state)&&optionalTime(q.dueAt)&&optionalTime(q.receivedAt)&&optionalTime(q.sourceAt)&&amount(q.priceUsd)&&amount(q.liquidityUsd)&&(q.reason===null||text(q.reason))&&(q.returnPct===null||number(q.returnPct)));
-   if(q.dueAt!==null)need(d.decisionAt!==null&&q.dueAt===d.decisionAt+ms);
+   if(q.dueAt!==null)need(d.purged&&d.decisionAt===null?q.dueAt>=d.acceptedAt:d.decisionAt!==null&&q.dueAt===d.decisionAt+ms);
    if(q.state==='observed'){
     need(b.state==='observed'&&q.priceUsd>0&&q.dueAt!==null&&q.receivedAt>=q.dueAt&&q.receivedAt<=q.dueAt+60000&&q.receivedAt<=r.asOf&&(q.sourceAt===null||q.sourceAt>=q.dueAt&&q.sourceAt<=q.receivedAt)&&near(q.returnPct,100*(q.priceUsd/b.priceUsd-1)));values.push(q.returnPct);
    }else need(q.returnPct===null);

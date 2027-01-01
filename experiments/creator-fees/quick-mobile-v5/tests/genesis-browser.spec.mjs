@@ -3,7 +3,7 @@ import AxeBuilder from '../../../consumer-mvp/web/node_modules/@axe-core/playwri
 const base='http://127.0.0.1:4182';
 const cases=['EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX','9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump',...['2','3','4','5','6'].map(x=>'1'.repeat(31)+x)];
 test('real B329 owner HTTP → encrypted PG/TLS → source parser/worker → C; browser closure keeps accepted check',async({browser},info)=>{
- const context=await browser.newContext({...info.project.use,baseURL:base}),mint=cases[['375','390','430','webkit-375','webkit-390','webkit-430','desktop'].indexOf(info.project.name)];
+ const context=await browser.newContext({viewport:info.project.use.viewport,isMobile:!!info.project.use.isMobile,hasTouch:!!info.project.use.hasTouch,baseURL:base}),mint=cases[['375','390','430','webkit-375','webkit-390','webkit-430','desktop'].indexOf(info.project.name)];
  await context.addCookies([{name:'scout_synthetic_owner',value:'local-only',url:base,httpOnly:true,sameSite:'Strict'}]);
  const requests=[],external=[],errors=[];let page=await context.newPage();
  const watch=p=>{p.on('request',r=>{requests.push(r.url());if(!r.url().startsWith(base))external.push(r.url());});p.on('pageerror',e=>errors.push(e.message));};watch(page);

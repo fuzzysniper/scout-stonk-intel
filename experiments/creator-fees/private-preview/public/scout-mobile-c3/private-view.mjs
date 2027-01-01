@@ -2,7 +2,7 @@ import {esc,usd,pct,time,ago,short} from '../scout-forensics/view.mjs';
 import {healthText,workerActive} from './tracking-report.mjs';
 import {trackingLabel} from './private-checks.mjs';
 const metric=(l,v)=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(v)+'</dd></div>';
-const summaryState=s=>({'INSUFFICIENT EVIDENCE':'INSUFFICIENT DATA','PASS':'PASS — review warnings'})[s]||s||'Waiting for evidence';
+const summaryState=s=>({'INSUFFICIENT EVIDENCE':'INSUFFICIENT DATA','PASS':'Warnings to review'})[s]||s||'Waiting for evidence';
 export function privateHealth(s,now){
  const h=s?.health;return '<div class="health" role="status"><strong>'+esc(s?.loading?'Updating private records…':healthText(h,now))+'</strong><p>Worker heartbeat · '+esc(h?.lastSuccessfulTickAt?ago(h.lastSuccessfulTickAt,now):'Unknown')+'</p></div>'+
  (s?.error?'<p class="muted">'+esc(s.error)+'</p>':'')+

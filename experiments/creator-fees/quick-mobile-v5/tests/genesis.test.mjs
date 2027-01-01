@@ -66,3 +66,9 @@ test('Genesis is display vocabulary only; expiry clears momentum, unsupported st
  const i=demoCheck('momentum');assert.equal(genesisDecision(i,T).stateLabel,'MOMENTUM');assert.equal(genesisDecision(i,T+180001).stateLabel,'INSUFFICIENT DATA');assert.equal(genesisDecision(i,T).roundTrip,null);assert.equal(genesisDecision(i,T).stage,'Bond stage unknown');
  assert.equal(genesisDecision(demoCheck('watch'),T).stateLabel,'WATCH');
 });
+
+test('retention tombstones retain known schedule without fabricating erased mint/decision evidence',()=>{
+ const r=reportFixture(),d=r.observations[0];Object.assign(d,{purged:true,mint:null,evidence:null,decisionAt:null,classification:null,checkStatus:'failed',sampled:null,baseline:{state:'missing',priceUsd:null,receivedAt:null,sourceAt:null,pool:null}});
+ for(const q of Object.values(d.checkpoints))Object.assign(q,{state:'missing',receivedAt:null,sourceAt:null,priceUsd:null,liquidityUsd:null,returnPct:null});
+ assert.equal(readPrivateReport(r).observations[0].mint,null);
+});
