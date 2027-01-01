@@ -87,3 +87,8 @@ test('completed observation windows never imply continuing per-token monitoring'
  const health={status:'healthy',asOf:T+61000,lastSuccessfulTickAt:T+61000,uncertain:0};
  const html=privateCards({report:readPrivateReport(report),health},T+61000);assert.match(html,/No pending checkpoints/);assert.doesNotMatch(html,/Tracking automatically/);
 });
+
+test('flat reported flow cannot be labeled distribution; genuinely greater selling retains its warning',()=>{
+ const i=demoCheck('watch');Object.assign(i.quickDecision,{state:'pass',reason:'net selling or flat',buys:100,sells:100});
+ assert.equal(genesisDecision(i,T).stateLabel,'WATCH');i.quickDecision.sells=101;assert.equal(genesisDecision(i,T).stateLabel,'DISTRIBUTING');
+});

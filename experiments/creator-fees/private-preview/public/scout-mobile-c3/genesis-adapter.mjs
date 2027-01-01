@@ -15,7 +15,7 @@ export function genesisDecision(item,now,{synthetic=false}={}){
  let state='INSUFFICIENT DATA';
  if(current){
   if(item.newPair)state=item.newPair.state==='QUICK FLIP CANDIDATE'?'EARLY':item.newPair.state==='WATCH'?'WATCH':'INSUFFICIENT DATA';
-  else state=v.state==='momentum'?'MOMENTUM':v.state==='watch'?'WATCH':v.state==='pass'?(v.decision?.reason==='net selling or flat'?'DISTRIBUTING':'HIGH RISK'):'INSUFFICIENT DATA';
+  else state=v.state==='momentum'?'MOMENTUM':v.state==='watch'?'WATCH':v.state==='pass'?(v.decision?.reason==='net selling or flat'?(v.decision.sells>v.decision.buys?'DISTRIBUTING':'WATCH'):'HIGH RISK'):'INSUFFICIENT DATA';
  }
  const row=item.newPair?.row,stage=fresh(row?.receivedAt,now)?({'pre-graduation':'Pre-bond · reported',migrated:'Post-bond · reported'})[row.stage]||'Bond stage unknown':'Bond stage unknown';
  return {...v,stateLabel:state,current,stage,progress:null,roundTrip:null};

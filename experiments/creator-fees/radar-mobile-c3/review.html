@@ -1040,7 +1040,7 @@ function genesisDecision(item,now,{synthetic=false}={}){
  let state='INSUFFICIENT DATA';
  if(current){
   if(item.newPair)state=item.newPair.state==='QUICK FLIP CANDIDATE'?'EARLY':item.newPair.state==='WATCH'?'WATCH':'INSUFFICIENT DATA';
-  else state=v.state==='momentum'?'MOMENTUM':v.state==='watch'?'WATCH':v.state==='pass'?(v.decision?.reason==='net selling or flat'?'DISTRIBUTING':'HIGH RISK'):'INSUFFICIENT DATA';
+  else state=v.state==='momentum'?'MOMENTUM':v.state==='watch'?'WATCH':v.state==='pass'?(v.decision?.reason==='net selling or flat'?(v.decision.sells>v.decision.buys?'DISTRIBUTING':'WATCH'):'HIGH RISK'):'INSUFFICIENT DATA';
  }
  const row=item.newPair?.row,stage=fresh(row?.receivedAt,now)?({'pre-graduation':'Pre-bond · reported',migrated:'Post-bond · reported'})[row.stage]||'Bond stage unknown':'Bond stage unknown';
  return {...v,stateLabel:state,current,stage,progress:null,roundTrip:null};
@@ -1245,7 +1245,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  if(item.newPair){v.label=newLabel(item.newPair.state);v.state=({IGNORE:'pass',WATCH:'watch','QUICK FLIP CANDIDATE':'watch'})[item.newPair.state]||'unknown';v.reasons=[newPairsReason(item.newPair)];if(!fresh(item.newPair.at,now)){v.state='unknown';v.label='Not enough evidence yet';v.reasons=['The first observation is old. Check current evidence.'];}}
  const at=m.fetched??item.row.observedAt,knownTime=Number.isSafeInteger(at)&&at>0&&at<=now+15000;
  const state=current?v.state:'unknown',label=g.stateLabel;
- const reasons=current?v.reasons:[knownTime?'Refresh to reassess this token.':'No current source observation is available.'];
+ const reasons=current?v.reasons:[knownTime?'Evidence expired. Refresh to reassess.':'No current source observation is available.'];
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
  (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
@@ -1257,6 +1257,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  '<details data-key="receipts"><summary>Exact CA &amp; source receipts</summary><code>'+esc(item.mint)+'</code><button data-copy="'+esc(item.mint)+'">Copy CA</button>'+
  (!synthetic?'<a href="https://explorer.solana.com/address/'+esc(item.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open mint evidence</a>':'<p>All figures in this example are synthetic.</p>')+
  '<p>'+esc(item.serverObservation?'Oldest evidence clock':'Market receipt')+': '+esc(time(m.fetched??item.row.observedAt))+'</p><p>Classification source: '+esc(time(v.sourceAt))+'</p>'+
+ (item.serverObservation?'<p>Age basis: '+esc(item.serverObservation.evidence?.ageBasis||'Unknown')+'</p>':'')+
  (item.serverObservation?.evidence?.sources||[]).map(s=>'<div class="receipt"><strong>'+esc(s.provider)+' · reported source</strong><p>Received '+esc(time(s.receivedAt))+' · measured '+esc(time(s.sourceAt))+'</p><code>'+esc(s.responseHash)+'</code></div>').join('')+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
  '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
