@@ -6,6 +6,7 @@ import {createPrivateSession} from '../../private-preview/public/scout-mobile-c3
 import {genesisDecision,privateItem} from '../../private-preview/public/scout-mobile-c3/genesis-adapter.mjs';
 import {demoCheck,QUICK_DEMO_TIME as T,DEMO_MINT as M} from '../../private-preview/public/scout-mobile-c3/quick-fixtures.mjs';
 import {performance} from '../../private-preview/public/scout-mobile-c3/tracking-metrics.mjs';
+import {privateCards} from '../../private-preview/public/scout-mobile-c3/private-view.mjs';
 const U='00000000-0000-4000-8000-000000000001',V='00000000-0000-4000-8000-000000000002';
 const ack=(extra={})=>({version:'scout-private-check/1',status:'accepted',requestId:U,mint:M,observationId:V,acceptedAt:T,primary:true,duplicate:false,background:'queued',sourceGo:false,...extra});
 test('exact B transport bytes and original performance slice are pinned',()=>{
@@ -79,4 +80,10 @@ test('B SQL operation clock and payload insertion clock may differ; never retime
  const bad=structuredClone(r);bad.observations[0].checkpoints['5m'].dueAt++;assert.throws(()=>readPrivateReport(bad));
  const beforeSource=structuredClone(r);for(const q of Object.values(beforeSource.observations[0].checkpoints))q.dueAt-=5;assert.throws(()=>readPrivateReport(beforeSource));
  const late=structuredClone(r);late.observations[0].checkpoints['1m'].receivedAt=T+120001;assert.throws(()=>readPrivateReport(late));
+});
+
+test('completed observation windows never imply continuing per-token monitoring',()=>{
+ const report=reportFixture();for(const q of Object.values(report.observations[0].checkpoints))if(q.state==='pending')q.state='missing';
+ const health={status:'healthy',asOf:T+61000,lastSuccessfulTickAt:T+61000,uncertain:0};
+ const html=privateCards({report:readPrivateReport(report),health},T+61000);assert.match(html,/No pending checkpoints/);assert.doesNotMatch(html,/Tracking automatically/);
 });

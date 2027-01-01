@@ -27,7 +27,7 @@ test('real B329 owner HTTP → encrypted PG/TLS → source parser/worker → C; 
  await expect(page.locator('#tracking-content')).toContainText('Background collection active');
  await expect.poll(async()=>{await context.request.post('/__synthetic_worker');const r=await context.request.get('/api/scout-tracking',{headers:{'sec-fetch-site':'same-origin'}});return (await r.json()).observations.find(x=>x.observationId===id)?.baseline.state;},{intervals:[2200],timeout:40000}).toBe('observed');
  await page.getByRole('button',{name:'Refresh',exact:true}).click();await expect(page.locator('#tracking-content')).not.toContainText('Updating private records');
- await page.screenshot({path:info.outputPath('GENESIS-LOCAL-PG-restored-'+info.project.name+'.png'),fullPage:true});
+ const image=await page.screenshot({path:info.outputPath('GENESIS-LOCAL-PG-restored-'+info.project.name+'.png'),fullPage:true});if(info.project.name==='390')console.log('GENESIS_IMAGE='+image.toString('base64'));
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByRole('button',{name:'PERFORMANCE',exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('primary checks');
