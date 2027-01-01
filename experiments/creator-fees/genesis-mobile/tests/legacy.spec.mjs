@@ -8,7 +8,7 @@ import {open as newOpen,ingest} from '../../quick-mobile-v5/vendor/new-pairs/jou
 import {demoScan} from '../../private-preview/public/scout-forensics/fixtures.mjs';
 const origin='http://127.0.0.1:4181',WOFL='EhxwYnkgFB5aJcU7xeR9toJk9tk8PGKSSzpA96UgiFhX',DIDI='9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump';
 async function guard(page){
- const api=[],external=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});page.on('pageerror',e=>errors.push(e.message));
+ const api=[],external=[],errors=[];page.on('request',r=>{if(r.url().includes('/api/'))api.push(r.url());if(/^https?:/.test(r.url())&&!r.url().startsWith(origin+'/'))external.push(r.url());});page.on('pageerror',e=>{errors.push(e.message);console.log('SYNTHETIC_BROWSER_ERROR',e.message);});
  await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());return {api,external,errors};
 }
 const noOverflow=async page=>expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
