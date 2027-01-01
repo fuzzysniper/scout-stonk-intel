@@ -3,8 +3,9 @@
     "deploymentEnabled": {
       "research/new-pairs-v5": false,
       "service/new-pairs-private-tracking": false,
-      "research/genesis-private-v1": false
+      "research/genesis-private-v1": false,
+      "service/genesis-private-bridge-v1": false
     }
   },
-  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = 'research/genesis-private-v1' ] || [ \"$VERCEL_GIT_COMMIT_REF\" = 'service/new-pairs-private-tracking' ] || [ \"$VERCEL_GIT_COMMIT_REF\" = 'research/new-pairs-v5' ] || (git log -1 --format=%s | grep -Fq '[scout-collector-323]' && git diff --quiet HEAD^ HEAD -- . ':(exclude)vercel.json' ':(exclude)radar-ops/**' ':(exclude).github/workflows/radar-continuous.yml')"
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = 'service/genesis-private-bridge-v1' ] || [ \"$VERCEL_GIT_COMMIT_REF\" = 'research/genesis-private-v1' ] || [ \"$VERCEL_GIT_COMMIT_REF\" = 'service/new-pairs-private-tracking' ] || [ \"$VERCEL_GIT_COMMIT_REF\" = 'research/new-pairs-v5' ] || (git log -1 --format=%s | grep -Fq '[scout-collector-323]' && git diff --quiet HEAD^ HEAD -- . ':(exclude)vercel.json' ':(exclude)radar-ops/**' ':(exclude).github/workflows/radar-continuous.yml')"
 }
