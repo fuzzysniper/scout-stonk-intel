@@ -1,11 +1,14 @@
 import {readGenesisIndex,readGenesisDetail,readGenesisHealth,readGenesisPerformance} from './genesis-model.mjs';
 export function createGenesisSession({port=null,changed=()=>{}}={}){
- let epoch=0,controller;const state={version:'genesis-ui/1',index:null,details:{},health:null,performance:null,loading:false,error:null,limit:5,selected:null};
+ let epoch=0,controller,settling=Promise.resolve();const state={version:'genesis-ui/1',index:null,details:{},health:null,performance:null,loading:false,error:null,limit:5,selected:null};
  async function refresh({id=null,mint=null,performance=false}={}){
   const ticket=++epoch;controller?.abort();controller=new AbortController();const signal=controller.signal;
+  const previous=settling;let release;settling=new Promise(resolve=>{release=resolve;});
   state.loading=true;state.error=null;state.health=null;if(id)state.selected=id;changed();
-  if(!port){state.loading=false;state.error='Private history unavailable.';changed();return;}
+  if(!port){state.loading=false;state.error='Private history unavailable.';changed();release();return;}
   try{
+   // Abort drains before replacement reads, preserving the transport's two-request bound.
+   await previous;if(ticket!==epoch)return;
    const values=await Promise.allSettled([port.index({signal}),port.health({signal})]);if(ticket!==epoch)return;
    try{if(values[1].status==='fulfilled')state.health=readGenesisHealth(values[1].value);}catch{/* health never inferred */}
    const index=readGenesisIndex(values[0].status==='fulfilled'?values[0].value:null);
@@ -23,7 +26,7 @@ export function createGenesisSession({port=null,changed=()=>{}}={}){
    }
    if(performance){try{const v=readGenesisPerformance(await port.performance({signal}));if(ticket!==epoch)return;if(state.performance&&v.asOf<state.performance.asOf)throw Error();state.performance=v;}catch{if(ticket===epoch){state.performance=null;state.error='Performance unavailable.';}}}
   }catch{if(ticket===epoch){state.error='Private history unavailable. Previous receipts are last known.';state.health=null;}}
-  finally{if(ticket===epoch){state.loading=false;changed();}}
+  finally{release();if(ticket===epoch){state.loading=false;changed();}}
  }
  return {state,refresh,cancel(){epoch++;controller?.abort();state.loading=false;},clear(){epoch++;controller?.abort();Object.assign(state,{index:null,details:{},health:null,performance:null,loading:false,error:null,limit:5,selected:null});changed();}};
 }

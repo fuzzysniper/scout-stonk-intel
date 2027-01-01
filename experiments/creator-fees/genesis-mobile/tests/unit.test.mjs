@@ -44,7 +44,7 @@ test('missing, overdue, no evidence, zero liquidity and unverified worker remain
 });
 test('late private response cannot replace newer selected report; purged index removes memory payload',async()=>{
  const v=fixture();let release;const port={index:()=>new Promise(r=>{release=r;}),health:async()=>v.health,detail:async()=>v.report};
- const s=createGenesisSession({port});const old=s.refresh();s.cancel();port.index=async()=>v.index;await s.refresh();release({...v.index,asOf:v.index.asOf-1});await old;assert.equal(s.state.index.asOf,v.index.asOf);assert.ok(s.state.details[ID]);
+ const s=createGenesisSession({port});const old=s.refresh();await Promise.resolve();s.cancel();port.index=async()=>v.index;const latest=s.refresh();release({...v.index,asOf:v.index.asOf-1});await latest;await old;assert.equal(s.state.index.asOf,v.index.asOf);assert.ok(s.state.details[ID]);
  port.index=async()=>({...v.index,rows:v.index.rows.map(r=>({...r,purged:true,mint:null}))});await s.refresh();assert.equal(s.state.details[ID],undefined);
 });
 test('current frontend scope: no backend/source/security/dependency edits; suppression only adds this branch',()=>{
@@ -82,4 +82,14 @@ test('offline browser refuses transport before any private request',async()=>{
  const previous=Object.getOwnPropertyDescriptor(globalThis.navigator,'onLine');let calls=0;
  try{Object.defineProperty(globalThis.navigator,'onLine',{value:false,configurable:true});await assert.rejects(createGenesisPort({enabled:true,fetcher:async()=>{calls++;return json({});}}).index(),/Offline/);assert.equal(calls,0);}
  finally{if(previous)Object.defineProperty(globalThis.navigator,'onLine',previous);else delete globalThis.navigator.onLine;}
+});
+
+test('replacement refresh waits for aborted reads to drain before using the two-request budget',async()=>{
+ const v=fixture();let active=0,release,hold=true,max=0;
+ const gate=new Promise(r=>{release=r;});
+ async function read(value){if(active>=2)throw Error('Private request limit reached.');active++;max=Math.max(max,active);try{if(hold)await gate;return value;}finally{active--;}}
+ const s=createGenesisSession({port:{index:()=>read(v.index),health:()=>read(v.health),detail:()=>read(v.report)}});
+ const first=s.refresh();await Promise.resolve();assert.equal(active,2);
+ const latest=s.refresh();await Promise.resolve();hold=false;release();await Promise.all([first,latest]);
+ assert.equal(max,2);assert.equal(s.state.error,null);assert.equal(s.state.index.asOf,v.index.asOf);assert.ok(s.state.details[ID]);
 });
