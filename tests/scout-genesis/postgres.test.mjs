@@ -107,3 +107,14 @@ test('eight one-use read tickets, immutable horizon offsets and hard lifetime li
   await assert.rejects(db.owner.query('UPDATE scout_genesis.control SET credits=80001'),/check constraint/);
  }finally{await f.close();}
 });
+test('bounded index, ten-record tracking and owner-isolated exact-id detail preserve all 500 metadata records',async()=>{
+ const f=await fixture(),{db,stores}=f;try{
+  // Pure synthetic LOAD fixture, not source acquisition or 500 independent research observations.
+  const ids=[];for(let n=0;n<500;n++){const i=input();ids.push(i.id);await db.owner.query('INSERT INTO scout_genesis.checks VALUES($1,$2,$3,$4,clock_timestamp(),$5)',[i.id,owner,i.requestId,i.mintTag,n===0]);await db.owner.query("INSERT INTO scout_genesis.payloads(check_id,kind,sealed) VALUES($1,'input',$2)",[i.id,i.sealed]);}
+  const idx=await stores.reader.step('index',{owner});assert.equal(idx.rows.length,500);assert.equal(idx.total,500);assert(idx.rows.every(r=>r.payloads===undefined&&r.sealed));
+  const page=await stores.reader.step('view',{owner,limited:true});assert.equal(page.rows.length,10);assert.equal(page.total,500);
+  const detail=await stores.reader.step('view',{owner,id:ids[0]});assert.equal(detail.rows.length,1);assert.equal(detail.rows[0].id,ids[0]);assert.equal((await stores.reader.step('view',{owner:'f'.repeat(64),id:ids[0]})).rows.length,0);
+  const {indexView}=await import('../../lib/scout-genesis/report.mjs');const safe=indexView(idx,owner,codec);assert(Buffer.byteLength(JSON.stringify(safe))<2000000);assert.equal(safe.rows[0].mint,M);assert(!JSON.stringify(safe).includes('sealed'));
+  console.log(JSON.stringify({demo:'SYNTHETIC_500_RECORD_INDEX',genuineN:0,indexBytes:Buffer.byteLength(JSON.stringify(safe)),fullTrackingPage:page.rows.length,isolatedDetail:true}));
+ }finally{await f.close();}
+});

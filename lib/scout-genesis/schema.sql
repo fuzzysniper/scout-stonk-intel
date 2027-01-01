@@ -58,14 +58,14 @@ DECLARE c scout_genesis.control%ROWTYPE;r scout_genesis.checks%ROWTYPE;j scout_g
 BEGIN
  IF NOT ((op='enqueue' AND pg_has_role(session_user,'scout_genesis_ingest','MEMBER')) OR
  (op IN('claim','ticket','finish','fail','purge','notify','hold') AND pg_has_role(session_user,'scout_genesis_worker','MEMBER')) OR
- (op IN('view','health') AND pg_has_role(session_user,'scout_genesis_reader','MEMBER')) OR
+ (op IN('view','index','health') AND pg_has_role(session_user,'scout_genesis_reader','MEMBER')) OR
  (op='stop' AND pg_has_role(session_user,'scout_genesis_stopper','MEMBER'))) THEN RAISE EXCEPTION 'genesis_role';END IF;
  SELECT * INTO STRICT c FROM scout_genesis.control WHERE id FOR UPDATE;t:=clock_timestamp();
  IF jsonb_typeof(x) IS DISTINCT FROM 'object' THEN RAISE EXCEPTION 'genesis_input';END IF;
  IF c.last_clock>t THEN UPDATE scout_genesis.control SET stopped=true WHERE id;INSERT INTO scout_genesis.events(kind) VALUES('clock_rollback');RETURN jsonb_build_object('status','stopped');END IF;
  UPDATE scout_genesis.control SET last_clock=t WHERE id;
  IF op IN('stop','hold') THEN UPDATE scout_genesis.control SET stopped=true WHERE id;INSERT INTO scout_genesis.events(kind) VALUES('stop');RETURN jsonb_build_object('status','stopped');END IF;
- IF op IN('view','health') THEN
+ IF op IN('view','index','health') THEN
   own:=x->>'owner';IF own IS NULL OR own!~'^[a-f0-9]{64}$' THEN RAISE EXCEPTION 'genesis_owner';END IF;
   IF op='health' THEN RETURN jsonb_build_object('status',CASE WHEN c.stopped THEN 'stopped' WHEN NOT c.enabled OR NOT c.source_enabled OR c.source_expires IS NULL OR c.source_expires<=t THEN 'inactive' WHEN c.backoff_until>t OR c.credits>=80000 OR coalesce((SELECT credits FROM scout_genesis.days WHERE day=(t AT TIME ZONE 'UTC')::date),0)>=c.daily_limit THEN 'blocked' WHEN c.last_tick IS NULL OR c.last_tick<t-interval '10 seconds' THEN 'delayed' ELSE 'healthy' END,
    'at',t,'lastTick',c.last_tick,'lastSource',c.last_source,'reservedCalls',c.credits,'dailyLimit',c.daily_limit,'reservedToday',coalesce((SELECT credits FROM scout_genesis.days WHERE day=(t AT TIME ZONE 'UTC')::date),0),'backoffUntil',c.backoff_until,
@@ -73,12 +73,20 @@ BEGIN
    'overdue',(SELECT count(*) FROM scout_genesis.jobs q JOIN scout_genesis.checks a ON a.id=q.check_id WHERE a.owner=own AND q.state='pending' AND q.deadline<t),
    'missing',(SELECT count(*) FROM scout_genesis.jobs q JOIN scout_genesis.checks a ON a.id=q.check_id WHERE a.owner=own AND q.state IN('missing','failed')),
    'uncertain',(SELECT count(*) FROM scout_genesis.jobs q JOIN scout_genesis.checks a ON a.id=q.check_id WHERE a.owner=own AND q.state='uncertain'));END IF;
+  IF op='index' THEN
+   SELECT coalesce(jsonb_agg(v ORDER BY v->>'accepted_at'),'[]'::jsonb) INTO result FROM (
+    SELECT to_jsonb(a)||jsonb_build_object('purged',EXISTS(SELECT 1 FROM scout_genesis.tombstones z WHERE z.check_id=a.id),
+     'sealed',(SELECT p.sealed FROM scout_genesis.payloads p WHERE p.check_id=a.id AND p.kind='input'),
+     'states',(SELECT coalesce(jsonb_object_agg(s.state,s.n),'{}') FROM (SELECT q.state,count(*) n FROM scout_genesis.jobs q WHERE q.check_id=a.id GROUP BY q.state) s)) v
+    FROM scout_genesis.checks a WHERE a.owner=own ORDER BY a.accepted_at DESC,a.id DESC LIMIT 500) rows;
+   RETURN jsonb_build_object('status','available','at',t,'rows',result,'total',(SELECT count(*) FROM scout_genesis.checks WHERE owner=own));
+  END IF;
   SELECT coalesce(jsonb_agg(v ORDER BY v->>'accepted_at'),'[]'::jsonb) INTO result FROM (
    SELECT to_jsonb(a)||jsonb_build_object('purged',EXISTS(SELECT 1 FROM scout_genesis.tombstones z WHERE z.check_id=a.id),
    'payloads',(SELECT coalesce(jsonb_agg(to_jsonb(p)),'[]') FROM scout_genesis.payloads p WHERE p.check_id=a.id),
    'episodes',(SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.episode),'[]') FROM scout_genesis.episodes e WHERE e.check_id=a.id),
    'jobs',(SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.due),'[]') FROM scout_genesis.jobs q WHERE q.check_id=a.id)) v
-   FROM scout_genesis.checks a WHERE a.owner=own ORDER BY a.accepted_at DESC,a.id DESC LIMIT 500) rows;
+   FROM scout_genesis.checks a WHERE a.owner=own AND (x->>'id' IS NULL OR a.id=(x->>'id')::uuid) ORDER BY a.accepted_at DESC,a.id DESC LIMIT CASE WHEN x->>'limited'='true' THEN 10 ELSE 500 END) rows;
   RETURN jsonb_build_object('status','available','at',t,'rows',result,'total',(SELECT count(*) FROM scout_genesis.checks WHERE owner=own));
  END IF;
  IF op='purge' THEN
