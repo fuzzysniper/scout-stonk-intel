@@ -2,7 +2,7 @@
 export type GenesisStage='PRE_BOND'|'MIGRATING'|'POST_BOND'|'UNKNOWN';
 export type GenesisHorizon='15s'|'30s'|'60s'|'3m'|'5m'|'15m'|'1h'|'6h'|'24h';
 export type GenesisCheck={version:'genesis-check/1';requestId:string;mint:string};
-export type GenesisAck={version:'genesis-check/1';status:'accepted';requestId:string;mint:string;observationId:string;acceptedAt:number;primary:boolean;duplicate:boolean;background:'queued-not-yet-verified';sourceGo:false};
+export type GenesisAck={version:'genesis-check/1';status:'accepted';requestId:string;mint:string;observationId:string;acceptedAt:number;primary:boolean;duplicate:boolean;background:'not-verified';sourceGo:false};
 export type GenesisEconomicResult={sizeUsd:5|25|100;state:'paper_exit'|'observed_exit_failure'|'unavailable';netReturn:number|null;reason?:string|null;lossSensitivity:{fullLossNetReturn:number}|null};
 export type GenesisCheckpoint={kind:string;dueAt:number;deadline:number;state:'pending'|'leased'|'done'|'failed'|'missing'|'uncertain';reason:string|null;evidence:GenesisEvidence|null;economics:GenesisEconomicResult[]};
 export type GenesisEvidence={version:'genesis-normalized/1';synthetic:boolean;mint:string;pool:string|null;quoteMint:string|null;stage:GenesisStage;state:'observed'|'failed_launch'|'disappeared'|'unavailable'|'unsupported';receivedAt:number;sourceAt:number|null;priceUsd:number|null;priceVerified:boolean;liquidityUsd:number|null;ageMs:number|null;classification:'PASS'|'WATCH'|'MOMENTUM'|'INSUFFICIENT EVIDENCE';ruleVersion:string;sources:{id:string;responseHash:string;receivedAt:number;rights:'private-research-approved'|'synthetic'}[];quotes:unknown[];graduation:unknown|null};
