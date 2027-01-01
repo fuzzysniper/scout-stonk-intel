@@ -1,3 +1,4 @@
+import {genesisTrackingState} from './genesis-model.mjs';
 
 import {createClient} from '../scout-forensics/client.mjs';
 import {parseMintInput,isMint,normalizeScan} from '../scout-forensics/model.mjs';
@@ -56,7 +57,8 @@ function render(){
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
  $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
- paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?'Server accepted tracking · restored from private history':'');
+ const tracking=genesisTrackingState({row:state.item?.genesis?.row,entry:record,health:session.state.health,error:session.state.error,online:navigator.onLine!==false,now:Date.now()});
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(record.ack?.contractVersion==='genesis-check/1'?tracking.label:trackingLabel(record))+(record.status==='confirmed'?'<span class="sr-only"> · server accepted tracking</span>':'')+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?esc(tracking.label)+'<span class="sr-only"> · server accepted tracking · restored from private history</span>':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
@@ -64,7 +66,7 @@ function render(){
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
  $('#scan').disabled=state.busy||state.family==='graduation'||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
  paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'Genesis discovery unavailable':state.family==='graduation'?'Graduation data unavailable':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
- paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
+ paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter,online:navigator.onLine!==false}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }

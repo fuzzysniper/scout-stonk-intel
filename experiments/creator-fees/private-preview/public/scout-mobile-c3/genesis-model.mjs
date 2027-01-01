@@ -1,3 +1,4 @@
+import {validateAdapterEvidence,validateVenueRecords} from './genesis-bridge.mjs';
 import {isMint} from '../scout-forensics/model.mjs';
 import {uuid} from './genesis-transport.mjs';
 export const GENESIS_HORIZONS=Object.freeze({'15s':15000,'30s':30000,'60s':60000,'3m':180000,'5m':300000,'15m':900000,'1h':3600000,'6h':21600000,'24h':86400000});
@@ -23,6 +24,7 @@ function evidence(e,mint,asOf){
  need(e.ageMs===null||n(e.ageMs));need(typeof e.priceVerified==='boolean'&&(e.pool===null||isMint(e.pool))&&(e.quoteMint===null||isMint(e.quoteMint)));
  need(['PASS','WATCH','MOMENTUM','INSUFFICIENT EVIDENCE'].includes(e.classification)&&text(e.ruleVersion)&&Array.isArray(e.sources)&&e.sources.length>0&&e.sources.length<=8&&Array.isArray(e.quotes)&&e.quotes.length<=6);
  for(const s of e.sources)need(/^[a-z0-9_-]{1,40}$/.test(s.id)&&hash(s.responseHash)&&n(s.receivedAt)&&s.receivedAt<=e.receivedAt&&s.rights===(e.synthetic?'synthetic':'private-research-approved'));
+ validateAdapterEvidence(e);
  if(e.graduation!==null){const g=e.graduation;need(g&&e.stage==='POST_BOND'&&g.mint===mint&&isMint(g.fromPool)&&g.fromPool!==g.toPool&&g.toPool===e.pool&&g.identityVerified===true&&n(g.occurredAt)&&g.occurredAt<=e.receivedAt&&hash(g.responseHash)&&e.sources.some(s=>s.responseHash===g.responseHash));}
 }
 export function readGenesisDetail(x,{id,mint=null}={}){
@@ -38,6 +40,7 @@ export function readGenesisDetail(x,{id,mint=null}={}){
   need(Array.isArray(c.economics)&&c.economics.length===3);const sizes=new Set();for(const e of c.economics){need([5,25,100].includes(e.sizeUsd)&&!sizes.has(e.sizeUsd)&&['paper_exit','observed_exit_failure','unavailable'].includes(e.state)&&(e.netReturn===null||finite(e.netReturn)));sizes.add(e.sizeUsd);need(e.state==='paper_exit'?finite(e.netReturn):e.netReturn===null);}
  }
  need(kinds.has('e0/initial'));for(const ep of eps)for(const h of Object.keys(GENESIS_HORIZONS))need(kinds.has('e'+ep+'/'+h));
+ validateVenueRecords(r);
  return {row:r,asOf:x.asOf};
 }
 export function readGenesisHealth(x){
@@ -63,4 +66,22 @@ export function genesisSummary(r,now){
  const reason=!e?'The server accepted this check; the first observation is not available.':unknownClock?'The source clock is unavailable or ahead of this device; freshness is unknown.':!current?'This is the last observed evidence. Refresh before reassessing.':e.state==='failed_launch'?'The source reports a failed launch.':e.state==='disappeared'?'The token disappeared from the returned source; the cause is unknown.':e.state!=='observed'?'The source could not establish current token evidence.':e.classification==='PASS'?'The server’s evidence supports caution; inspect the source receipts.':e.classification==='MOMENTUM'?'The server reports momentum in this observation, not a prediction.':e.classification==='WATCH'?'The available evidence warrants a closer look.':'There is not enough evidence to assess this token.';
  const pending=r.checkpoints.filter(c=>['pending','leased'].includes(c.state)),future=pending.filter(c=>c.deadline>=now).sort((a,b)=>a.dueAt-b.dueAt);
  return {e,current,label,reason,phase:phaseLabel(e?.stage),lastObserved:e?.receivedAt??null,nextDue:future[0]?.dueAt??null,missed:r.checkpoints.filter(c=>c.state==='missing').length,overdue:pending.filter(c=>c.deadline<now).length};
+}
+
+export function genesisTrackingState({row=null,entry=null,health=null,error=null,online=true,now=Date.now()}={}){
+ const saved=!!row||entry?.status==='confirmed',missed=row?.checkpoints?.filter(c=>c.state==='missing').length||0;
+ const overdue=row?.checkpoints?.filter(c=>['pending','leased'].includes(c.state)&&c.deadline<now).length||0;
+ const tail=missed?' · '+missed+' missed':'';
+ if(!saved)return {state:entry?.status==='saving'?'saving':'unavailable',label:entry?.status==='saving'?'Saving…':'Tracking unavailable — retry',missed};
+ if(!online)return {state:'unavailable',label:'Saved · offline'+tail,missed};
+ const freshHealth=health&&health.asOf<=now&&now-health.asOf<=120000;
+ if(freshHealth&&health.status==='stopped')return {state:'stopped',label:'Saved · collection stopped'+tail,missed};
+ if(freshHealth&&health.status==='blocked')return {state:'unavailable',label:'Saved · collection blocked'+tail,missed};
+ if(overdue||freshHealth&&health.status==='delayed')return {state:'delayed',label:'Delayed'+(overdue?' · '+overdue+' overdue':'')+tail,missed};
+ if(error)return {state:'unavailable',label:'Saved · status unavailable'+tail,missed};
+ const pending=row?.checkpoints?.some(c=>['pending','leased'].includes(c.state));
+ if(genesisWorkerActive(health,now)&&pending)return {state:'active',label:'Actively tracking'+tail,missed};
+ if(missed)return {state:'missed',label:'Saved · '+missed+' missed checks',missed};
+ if(Array.isArray(row?.checkpoints)&&!pending)return {state:'saved',label:'Saved · checks complete',missed};
+ return {state:'saved',label:'Saved · tracking unconfirmed',missed};
 }

@@ -26,6 +26,10 @@ h1{font-size:1.25rem;margin-bottom:12px}header{margin-bottom:14px}.bond-stage{fo
 .genesis-result .horizons strong{font-size:.78rem;font-weight:500}
 .track-values dd{font-variant-numeric:tabular-nums}
 .graduation{padding:8px 0}.bond-stage span{white-space:normal}
+
+/* GENESIS essentials stay readable before technical disclosures. */
+.genesis-result .token-age{font-size:.75rem;margin-top:3px}.genesis-facts{gap:12px}.genesis-facts>div:last-child dd{font-size:.9rem}.genesis-result .token{margin-bottom:8px}.genesis-result .main-reason{font-size:.94rem;line-height:1.4;margin-bottom:8px}.genesis-result .verdict{padding-bottom:8px}.genesis-result .verdict h3{font-size:1.2rem;margin-bottom:8px}[data-tracking-state=delayed],[data-tracking-state=missed]{color:var(--amber)}[data-tracking-state=active]{color:var(--mint)}
+.flow-summary{font-size:.82rem;color:var(--muted);margin:0 0 12px}
 </style></head><body><a class="skip" href="#check-panel">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD <span>/ SCOUT</span></span><span id="mode">Private · read-only</span></header>
 <section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="save-status" role="status"></div><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
 <section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="true">Genesis</button><button data-family="graduation" aria-pressed="false">Graduation</button><button data-family="second" aria-pressed="false">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>
@@ -1296,7 +1300,63 @@ function createGenesisPort({enabled=false,fetcher=globalThis.fetch,timeoutMs=100
 
 return {uuid,genesisReceipt,createGenesisPort};
 })();
+modules["genesis-bridge.mjs"]=(()=>{
+// Small dependency-free validator so the original normalized port can retain sanitized A facts.
+const {isMint}=modules["../scout-forensics/model.mjs"];
+const mint=isMint;
+const need=(ok,reason)=>{if(!ok)throw Error(reason);};
+const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join()===ks.slice().sort().join();
+const integer=n=>Number.isSafeInteger(n)&&n>=0;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+function validateBridgeEvidence(x){
+ need(exact(x,['version','adapterCommit','mint','stage','pool','quoteMint','curve','slot','finality','sourceAt','requestStartedAt','receivedAt','finalizedReceivedAt','responseHash','accounts','reserveMarkSol','markKind','economics','reason']),'genesis_bridge_metadata');
+ need(x.version==='genesis-live-bridge/1'&&x.adapterCommit==='f40ccb5cd4673841b481555b9e43eaed6982abdf'&&mint(x.mint),'genesis_bridge_metadata_identity');
+ need(['PRE_BOND','MIGRATING','POST_BOND','UNKNOWN'].includes(x.stage)&&[x.pool,x.quoteMint,x.curve].every(v=>v===null||mint(v)),'genesis_bridge_metadata_venue');
+ need(x.sourceAt===null&&[x.requestStartedAt,x.receivedAt,x.finalizedReceivedAt].every(integer)&&x.requestStartedAt<=x.finalizedReceivedAt&&x.finalizedReceivedAt<=x.receivedAt,'genesis_bridge_metadata_clock');
+ need((x.slot===null||integer(x.slot)&&x.slot>0)&&['finalized','unavailable'].includes(x.finality)&&(x.responseHash===null||hash(x.responseHash)),'genesis_bridge_metadata_source');
+ need(Array.isArray(x.accounts)&&x.accounts.length<=6,'genesis_bridge_accounts');
+ const seen=new Set();for(const a of x.accounts){need(exact(a,['address','owner','size','sha256'])&&mint(a.address)&&mint(a.owner)&&integer(a.size)&&a.size>0&&a.size<=49152&&hash(a.sha256)&&!seen.has(a.address),'genesis_bridge_account');seen.add(a.address);}
+ need(x.reserveMarkSol===null||typeof x.reserveMarkSol==='number'&&Number.isFinite(x.reserveMarkSol)&&x.reserveMarkSol>=0,'genesis_bridge_mark');
+ need(x.markKind==='marginal-reserve-ratio-not-executable'&&x.economics==='unavailable'&&[null,'unverified_or_unavailable'].includes(x.reason),'genesis_bridge_limits');
+ return x;
+}
+
+/** Observation grouping, NOT a verified migration time or a new priced paper position.
+ * Missing/failed windows are kept separately, never assigned a retrospectively guessed stage. */
+function venueRecords(row){
+ const groups=[],unobserved=[];let last=null;
+ for(const j of [...row.checkpoints].sort((a,b)=>a.dueAt-b.dueAt||a.kind.localeCompare(b.kind))){
+  const e=j.evidence,info=e?.adapterEvidence;
+  if(!info){unobserved.push({kind:j.kind,state:j.state,reason:j.reason??'no_bridge_evidence'});continue;}
+  validateBridgeEvidence(info);
+  const identity=JSON.stringify([e.stage,e.pool,e.quoteMint]);
+  if(identity!==last){groups.push({stage:e.stage,pool:e.pool,quoteMint:e.quoteMint,firstObservedAt:e.receivedAt,verifiedTransitionAt:null,pricedBaseline:null,records:[]});last=identity;}
+  groups.at(-1).records.push({kind:j.kind,dueAt:j.dueAt,receivedAt:e.receivedAt,sourceAt:e.sourceAt,slot:info.slot,responseHash:info.responseHash});
+ }
+ return {version:'genesis-venue-records/1',groups,unobserved,missingCount:unobserved.filter(x=>['missing','failed','uncertain'].includes(x.state)).length,pendingCount:unobserved.filter(x=>['pending','leased'].includes(x.state)).length,independentSamples:false,economicContinuity:'unverified; no cost-basis reset or compounded returns'};
+}
+
+// C display boundary: retain B's exact /1 semantics, never promote marks or receipt clocks.
+function validateAdapterEvidence(e){
+ const x=e.adapterEvidence;if(x===undefined)return;
+ validateBridgeEvidence(x);
+ need(x.mint===e.mint&&x.stage===e.stage&&x.pool===e.pool&&x.quoteMint===e.quoteMint&&x.receivedAt===e.receivedAt,'Bridge identity conflict');
+ need(e.sourceAt===null&&e.priceUsd===null&&e.priceVerified===false&&e.liquidityUsd===null&&e.ageMs===null&&e.quotes.length===0&&e.graduation===null&&e.classification==='INSUFFICIENT EVIDENCE','Bridge economics conflict');
+ need(e.sources.length===1&&e.sources[0].id==='solana-finalized'&&e.sources[0].responseHash===x.responseHash&&e.sources[0].receivedAt===x.finalizedReceivedAt,'Bridge source conflict');
+ const known=e.stage!=='UNKNOWN';
+ need(known?x.finality==='finalized'&&integer(x.slot)&&x.slot>0&&x.reason===null&&x.quoteMint==='So11111111111111111111111111111111111111112'&&mint(x.curve)&&x.accounts.length===(e.stage==='POST_BOND'?6:3):x.finality==='unavailable'&&x.slot===null&&x.accounts.length===0,'Bridge finality conflict');
+ need(e.stage==='PRE_BOND'?x.pool===x.curve:e.stage==='POST_BOND'?mint(x.pool):x.pool===null,'Bridge venue conflict');
+}
+function validateVenueRecords(r){
+ const has=r.checkpoints.some(c=>c.evidence?.adapterEvidence);
+ need(has?r.venueRecords!==undefined:r.venueRecords===undefined,'Bridge grouping unavailable');
+ if(has)need(JSON.stringify(r.venueRecords)===JSON.stringify(venueRecords(r)),'Bridge grouping conflicts with receipts');
+}
+
+return {validateBridgeEvidence,venueRecords,validateAdapterEvidence,validateVenueRecords};
+})();
 modules["genesis-model.mjs"]=(()=>{
+const {validateAdapterEvidence,validateVenueRecords}=modules["genesis-bridge.mjs"];
 const {isMint}=modules["../scout-forensics/model.mjs"];
 const {uuid}=modules["genesis-transport.mjs"];
 const GENESIS_HORIZONS=Object.freeze({'15s':15000,'30s':30000,'60s':60000,'3m':180000,'5m':300000,'15m':900000,'1h':3600000,'6h':21600000,'24h':86400000});
@@ -1322,6 +1382,7 @@ function evidence(e,mint,asOf){
  need(e.ageMs===null||n(e.ageMs));need(typeof e.priceVerified==='boolean'&&(e.pool===null||isMint(e.pool))&&(e.quoteMint===null||isMint(e.quoteMint)));
  need(['PASS','WATCH','MOMENTUM','INSUFFICIENT EVIDENCE'].includes(e.classification)&&text(e.ruleVersion)&&Array.isArray(e.sources)&&e.sources.length>0&&e.sources.length<=8&&Array.isArray(e.quotes)&&e.quotes.length<=6);
  for(const s of e.sources)need(/^[a-z0-9_-]{1,40}$/.test(s.id)&&hash(s.responseHash)&&n(s.receivedAt)&&s.receivedAt<=e.receivedAt&&s.rights===(e.synthetic?'synthetic':'private-research-approved'));
+ validateAdapterEvidence(e);
  if(e.graduation!==null){const g=e.graduation;need(g&&e.stage==='POST_BOND'&&g.mint===mint&&isMint(g.fromPool)&&g.fromPool!==g.toPool&&g.toPool===e.pool&&g.identityVerified===true&&n(g.occurredAt)&&g.occurredAt<=e.receivedAt&&hash(g.responseHash)&&e.sources.some(s=>s.responseHash===g.responseHash));}
 }
 function readGenesisDetail(x,{id,mint=null}={}){
@@ -1337,6 +1398,7 @@ function readGenesisDetail(x,{id,mint=null}={}){
   need(Array.isArray(c.economics)&&c.economics.length===3);const sizes=new Set();for(const e of c.economics){need([5,25,100].includes(e.sizeUsd)&&!sizes.has(e.sizeUsd)&&['paper_exit','observed_exit_failure','unavailable'].includes(e.state)&&(e.netReturn===null||finite(e.netReturn)));sizes.add(e.sizeUsd);need(e.state==='paper_exit'?finite(e.netReturn):e.netReturn===null);}
  }
  need(kinds.has('e0/initial'));for(const ep of eps)for(const h of Object.keys(GENESIS_HORIZONS))need(kinds.has('e'+ep+'/'+h));
+ validateVenueRecords(r);
  return {row:r,asOf:x.asOf};
 }
 function readGenesisHealth(x){
@@ -1364,7 +1426,25 @@ function genesisSummary(r,now){
  return {e,current,label,reason,phase:phaseLabel(e?.stage),lastObserved:e?.receivedAt??null,nextDue:future[0]?.dueAt??null,missed:r.checkpoints.filter(c=>c.state==='missing').length,overdue:pending.filter(c=>c.deadline<now).length};
 }
 
-return {GENESIS_HORIZONS,GENESIS_DIGEST,readGenesisIndex,readGenesisDetail,readGenesisHealth,genesisWorkerActive,readGenesisPerformance,latestGenesis,phaseLabel,genesisSummary};
+function genesisTrackingState({row=null,entry=null,health=null,error=null,online=true,now=Date.now()}={}){
+ const saved=!!row||entry?.status==='confirmed',missed=row?.checkpoints?.filter(c=>c.state==='missing').length||0;
+ const overdue=row?.checkpoints?.filter(c=>['pending','leased'].includes(c.state)&&c.deadline<now).length||0;
+ const tail=missed?' · '+missed+' missed':'';
+ if(!saved)return {state:entry?.status==='saving'?'saving':'unavailable',label:entry?.status==='saving'?'Saving…':'Tracking unavailable — retry',missed};
+ if(!online)return {state:'unavailable',label:'Saved · offline'+tail,missed};
+ const freshHealth=health&&health.asOf<=now&&now-health.asOf<=120000;
+ if(freshHealth&&health.status==='stopped')return {state:'stopped',label:'Saved · collection stopped'+tail,missed};
+ if(freshHealth&&health.status==='blocked')return {state:'unavailable',label:'Saved · collection blocked'+tail,missed};
+ if(overdue||freshHealth&&health.status==='delayed')return {state:'delayed',label:'Delayed'+(overdue?' · '+overdue+' overdue':'')+tail,missed};
+ if(error)return {state:'unavailable',label:'Saved · status unavailable'+tail,missed};
+ const pending=row?.checkpoints?.some(c=>['pending','leased'].includes(c.state));
+ if(genesisWorkerActive(health,now)&&pending)return {state:'active',label:'Actively tracking'+tail,missed};
+ if(missed)return {state:'missed',label:'Saved · '+missed+' missed checks',missed};
+ if(Array.isArray(row?.checkpoints)&&!pending)return {state:'saved',label:'Saved · checks complete',missed};
+ return {state:'saved',label:'Saved · tracking unconfirmed',missed};
+}
+
+return {GENESIS_HORIZONS,GENESIS_DIGEST,readGenesisIndex,readGenesisDetail,readGenesisHealth,genesisWorkerActive,readGenesisPerformance,latestGenesis,phaseLabel,genesisSummary,genesisTrackingState};
 })();
 modules["genesis-session.mjs"]=(()=>{
 const {readGenesisIndex,readGenesisDetail,readGenesisHealth,readGenesisPerformance}=modules["genesis-model.mjs"];
@@ -1399,9 +1479,31 @@ function createGenesisSession({port=null,changed=()=>{}}={}){
 
 return {createGenesisSession};
 })();
+modules["genesis-display.mjs"]=(()=>{
+
+const {fresh,clean,isMint,finite}=modules["../scout-forensics/model.mjs"];
+const {pressure}=modules["adapter.mjs"];
+const {ageLabel}=modules["quick-adapter.mjs"];
+const {genesisSummary}=modules["genesis-model.mjs"];
+function genesisDisplay(item,now){
+ const r=item.genesis.row,s=genesisSummary(r,now),e=s.e;
+ const identity=item.row?.mint===r.mint?item.row:{},market=item.market?.mint===r.mint?item.market:null;
+ const samePool=market&&(!e?.pool||market.pair===e.pool),flow=samePool?pressure(market,r.mint,now):{text:'Buying / selling unknown',at:null,scope:'No current same-pool activity receipt.'};
+ const age=item.profile?.mint===r.mint&&fresh(item.profile.fetched,now)?ageLabel(item.profile.createdAt,now):e?.ageMs!=null?(e.ageMs<60000?Math.floor(e.ageMs/1000)+'s':Math.floor(e.ageMs/60000)+'m')+' observed':identity.ageMs!=null&&finite(identity.ageMs)&&identity.ageMs>=0?Math.floor(identity.ageMs/60000)+'m observed':'Unknown';
+ const cap=finite(identity.marketCap)&&identity.marketCap>=0?identity.marketCap:null;
+ const liquidity=e?.liquidityUsd??(samePool&&fresh(market.fetched,now)&&finite(market.liquidity)&&market.liquidity>=0?market.liquidity:null);
+ let reason=s.reason;
+ if(e?.adapterEvidence?.finality==='finalized'&&e.sourceAt===null)reason=flow.at?'The phase is verified; buying and selling counts are provider-reported.':({PRE_BOND:'A pre-bond curve was verified. Buying and selling remain unmeasured.',MIGRATING:'The curve has completed. A usable post-bond pool is not established.',POST_BOND:'A post-bond pool was verified. Buying and selling remain unmeasured.'})[e.stage]||s.reason;
+ const sourceAge=e?.sourceAt!=null&&e.sourceAt<=now?Math.floor((now-e.sourceAt)/1000)+'s':'unknown';
+ return {...s,reason,symbol:clean(identity.symbol,24),name:clean(identity.name,80),age,cap,capAt:identity.observedAt??null,liquidity,flow,sourceAge,receiptAge:e&&e.receivedAt<=now?Math.floor((now-e.receivedAt)/1000)+'s':null,hasMint:isMint(r.mint)};
+}
+
+return {genesisDisplay};
+})();
 modules["genesis-view.mjs"]=(()=>{
+const {genesisDisplay}=modules["genesis-display.mjs"];
 const {esc,usd,time,short}=modules["../scout-forensics/view.mjs"];
-const {GENESIS_HORIZONS,genesisSummary,genesisWorkerActive,phaseLabel}=modules["genesis-model.mjs"];
+const {GENESIS_HORIZONS,genesisSummary,genesisWorkerActive,phaseLabel,genesisTrackingState}=modules["genesis-model.mjs"];
 const metric=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
 const synthetic=r=>r.initial?.synthetic===true||r.checkpoints.some(c=>c.evidence?.synthetic===true);
 const pct=n=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'Unknown';
@@ -1423,22 +1525,24 @@ function clockSummary(r,now){
 function details(r,now){
  return '<details data-key="genesis-details-'+r.id+'"><summary>Details &amp; nine checkpoints</summary>'+clockSummary(r,now)+checkpoints(r,now)+
  r.episodes.filter(e=>e.episode===1).map(e=>'<section class="graduation"><h4>Graduation · separate episode</h4><p>Observed '+esc(time(e.observedAt))+' · '+esc(phaseLabel(e.stage))+'</p><p>Original entry stays unchanged. This is not another independent token.</p>'+checkpoints(r,now,1)+'</section>').join('')+
+ venueDetails(r)+
  '<details data-key="economics-'+r.id+'"><summary>Observed paper outcomes</summary><p>Exact-size server estimates, not trades. Missing exits are not zero returns.</p>'+r.checkpoints.filter(c=>!c.kind.endsWith('initial')&&!c.kind.endsWith('event')).map(c=>'<div class="receipt"><strong>'+esc(c.kind.replace('e0/','Initial · ').replace('e1/','Graduation · '))+'</strong><p>'+esc(time(c.dueAt))+'</p>'+c.economics.map(e=>'<p>$'+e.sizeUsd+': '+esc(e.state==='paper_exit'?pct(e.netReturn):e.state==='observed_exit_failure'?'Observed exit failure':'Unavailable')+'</p>').join('')+'</div>').join('')+'</details>'+
  '<details data-key="genesis-receipts-'+r.id+'"><summary>Exact CA &amp; evidence</summary><code>'+esc(r.mint||'Deleted under retention policy')+'</code>'+(r.mint?'<button data-copy="'+esc(r.mint)+'">Copy CA</button><a href="https://explorer.solana.com/address/'+esc(r.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Mint account</a>':'')+'<p>Server accepted '+esc(time(r.acceptedAt))+'</p>'+evidenceReceipts(r)+'<p>No on-chain receipt establishes profitability, endorsement or safety.</p></details></details>';
 }
 function genesisCard(item,now,feeHTML){
- const r=item.genesis.row,s=genesisSummary(r,now),syn=synthetic(r),identity=item.row||{};
+ const r=item.genesis.row,s=genesisDisplay(item,now),syn=synthetic(r);
  return '<article class="quick-result genesis-result" data-mint="'+esc(r.mint)+'">'+
  (syn?'<p class="synthetic-label">DEMO / SYNTHETIC · No live token claims</p>':'')+
- '<div class="token"><span class="logo" aria-label="Logo unavailable">'+esc((identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:'?').slice(0,1))+'</span><div><h2>'+esc(identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:short(r.mint))+'</h2><p>'+esc(identity.name&&identity.name!=='Token investigation'?identity.name:'Token identity unavailable')+'</p></div><strong>'+esc(usd(identity.marketCap))+'<small>market cap'+(identity.marketCap!=null?' · previous receipt':'')+'</small></strong></div>'+
- '<p class="bond-stage">'+esc(s.phase)+(s.e&&!s.current?' · last observed':'')+' <span>· Data age '+esc(s.e?.sourceAt&&s.e.sourceAt<=now?Math.floor((now-s.e.sourceAt)/1000)+'s':'unknown')+'</span></p>'+
+ '<div class="token"><span class="logo" aria-label="Logo unavailable">'+esc((s.symbol&&s.symbol!=='TOKEN'?s.symbol:'?').slice(0,1))+'</span><div><h2>'+esc(s.symbol&&s.symbol!=='TOKEN'?s.symbol:short(r.mint))+'</h2><p>'+esc(s.name&&s.name!=='Token investigation'?s.name:'Token identity unavailable')+'</p><p class="token-age">Age · '+esc(s.age)+'</p></div><strong>'+esc(usd(s.cap))+'<small>market cap'+(s.cap!==null?' · prior receipt':'')+'</small></strong></div>'+
+ '<p class="bond-stage">'+esc(s.phase)+' <span>· Data age '+esc(s.sourceAge)+(s.receiptAge!==null?' · received '+esc(s.receiptAge)+' ago':'')+'</span></p>'+
+ '<dl class="metrics genesis-facts">'+metric('Liquidity',usd(s.liquidity))+metric('Buying / selling · 5m',s.flow.at?s.flow.text:'Unknown')+'</dl>'+
  '<div class="verdict '+(s.label==='PASS'?'pass':s.current?'watch':'unknown')+'"><h3>'+esc(s.label)+'</h3><p class="main-reason">'+esc(s.reason)+'</p></div>'+
- '<dl class="metrics">'+metric('Liquidity',usd(s.e?.liquidityUsd))+metric('Observed age',s.e?.ageMs!=null?Math.floor(s.e.ageMs/1000)+'s':'Unknown')+'</dl>'+
- details(r,now)+'<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+ (feeHTML||'<p>Fee evidence unavailable.</p>')+'</details></article>';
+ details(r,now)+'<details data-key="market-context"><summary>Market &amp; activity evidence</summary><p>Market cap receipt: '+esc(time(s.capAt))+'</p><p>'+esc(s.flow.scope)+'</p><p>Activity receipt: '+esc(time(s.flow.at))+'</p><p>These observations do not establish independent buyers or executable liquidity.</p></details>'+
+ '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+ (feeHTML||'<p>Fee evidence unavailable.</p>')+'</details></article>';
 }
-function genesisTracking(session,attempts,now,{performance=false,filter={}}={}){
- const index=session.index,h=session.health,active=genesisWorkerActive(h,now);
- let html='<h2 class="sr-only">Your GENESIS checks</h2><div class="health"><strong>'+esc(active?'Background collection active':h?.status==='stopped'?'Collection stopped':h?.status==='inactive'?'Collection inactive':h?.status==='blocked'?'Collection blocked':'Background collection unconfirmed')+'</strong><p>Last worker observation '+esc(time(h?.lastSource?Date.parse(h.lastSource):null))+'</p></div>';
+function genesisTracking(session,attempts,now,{performance=false,filter={},online=true}={}){
+ const index=session.index,h=session.health,active=online&&!session.error&&genesisWorkerActive(h,now);
+ let html='<h2 class="sr-only">Your GENESIS checks</h2><div class="health"><strong>'+esc(active?'Background collection active':h?.status==='stopped'?'Collection stopped':h?.status==='inactive'?'Collection inactive':h?.status==='blocked'?'Collection blocked':h?.status==='delayed'?'Collection delayed':!online?'Offline · last known records':'Background collection unconfirmed')+'</strong><p>Last worker observation '+esc(time(h?.lastSource?Date.parse(h.lastSource):null))+'</p></div>';
  if(session.loading)html+='<p role="status">Updating private records…</p>';
  if(session.error)html+='<p class="error">'+esc(session.error)+'</p>';
  if(performance){
@@ -1454,13 +1558,20 @@ function genesisTracking(session,attempts,now,{performance=false,filter={}}={}){
  rows.sort((a,b)=>filter.sort==='oldest'?a.acceptedAt-b.acceptedAt:b.acceptedAt-a.acceptedAt);
  html+='<p class="muted">'+index.rows.length+' of '+index.total+' retained checks'+(index.truncated?' · partial index':'')+'</p>';
  html+=rows.slice(0,session.limit).map(r=>{
-  const d=session.details[r.id],s=d?genesisSummary(d.row,now):null,syn=d&&synthetic(d.row);
+  const d=session.details[r.id],s=d?genesisSummary(d.row,now):null,syn=d&&synthetic(d.row),status=genesisTrackingState({row:d?.row||r,health:h,error:session.error,online,now});
   return '<article class="track-card" data-record="'+r.id+'">'+(syn?'<p class="synthetic-label">DEMO / SYNTHETIC</p>':'')+'<div class="track-top"><h3>'+esc(r.mint?short(r.mint):'Expired private record')+'</h3>'+(!r.purged?'<button data-genesis="'+r.id+'">Details</button>':'')+'</div><p>Server accepted tracking · '+esc(time(r.acceptedAt))+'</p>'+
-  (s?'<p>'+esc(s.phase)+' · '+esc(s.label)+'</p>'+clockSummary(d.row,now)+checkpoints(d.row,now):'<p>'+esc(r.purged?'Payload deleted; historical counters retained.':'Open details for phase, clocks and nine checkpoints.')+'</p>')+'</article>';
+  (s?'<p data-tracking-state="'+status.state+'">'+esc(status.label)+'</p><p>'+esc(s.phase)+' · '+esc(s.label)+'</p>'+clockSummary(d.row,now)+checkpoints(d.row,now):'<p>'+esc(r.purged?'Payload deleted; historical counters retained.':'Open details for phase, clocks and nine checkpoints.')+'</p>')+'</article>';
  }).join('');
  if(!rows.length)html+='<p>No checks match this view.</p>';
  if(rows.length>session.limit)html+='<button data-more-checks>Show more checks</button>';
  return html;
+}
+
+function venueDetails(r){
+ if(!r.venueRecords)return '';
+ return '<details data-key="venues-'+r.id+'"><summary>Phase observations &amp; account evidence</summary><p>Observed phases, not a verified graduation time or a new priced entry. Source time, execution and returns remain unknown.</p>'+
+ r.venueRecords.groups.map(g=>'<div class="receipt"><strong>'+esc(phaseLabel(g.stage))+'</strong><p>First observed '+esc(time(g.firstObservedAt))+'</p><code>'+esc(g.pool||'Pool unavailable')+'</code>'+g.records.map(x=>'<p>'+esc(x.kind)+' · slot '+esc(x.slot??'Unknown')+' · '+esc(time(x.receivedAt))+'</p><code>'+esc(x.responseHash)+'</code>').join('')+'</div>').join('')+
+ r.checkpoints.filter(c=>c.evidence?.adapterEvidence).map(c=>{const a=c.evidence.adapterEvidence;return '<details data-key="accounts-'+r.id+'-'+c.kind.replace('/','-')+'"><summary>'+esc(c.kind)+' · accounts</summary><p>Finalized receipt '+esc(time(a.finalizedReceivedAt))+'. Source time unknown.</p>'+a.accounts.map(x=>'<code>'+esc(x.address)+'</code><a href="https://explorer.solana.com/address/'+esc(x.address)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Account evidence</a><code>'+esc(x.sha256)+'</code>').join('')+'</details>';}).join('')+'</details>';
 }
 
 return {genesisCard,genesisTracking};
@@ -1473,7 +1584,7 @@ const privatePort=createGenesisPort({enabled:globalThis.SCOUT_OFFLINE!==true&&ty
 return {privatePort};
 })();
 modules["quick-view.mjs"]=(()=>{
-
+const {pressure}=modules["adapter.mjs"];
 const {esc,usd,time,ago}=modules["../scout-forensics/view.mjs"];
 const {fresh}=modules["../scout-forensics/model.mjs"];
 const {composeCheck,ageLabel}=modules["quick-adapter.mjs"];
@@ -1495,6 +1606,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
  (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
+ (!compact?'<p class="flow-summary">'+esc(pressure(item.market,item.mint,now).text)+'</p>':'')+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
  '<details data-key="check-details"><summary>Details &amp; evidence</summary>'+(current?reasons.slice(1).map(r=>'<p>'+esc(r)+'</p>').join(''):'')+'<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
  '<details data-key="narrative"><summary>Narrative &amp; verified links</summary><p>No verified narrative or endorsement supplied. The exact-mint receipt remains available below.</p></details>'+
@@ -1569,7 +1681,7 @@ function demoReport(){
 return {QUICK_DEMO_TIME,DEMO_MINT,DEMO_PAIR,demoCheck,demoReport};
 })();
 modules["app.mjs"]=(()=>{
-
+const {genesisTrackingState}=modules["genesis-model.mjs"];
 const {createClient}=modules["../scout-forensics/client.mjs"];
 const {parseMintInput,isMint,normalizeScan}=modules["../scout-forensics/model.mjs"];
 const {esc}=modules["../scout-forensics/view.mjs"];
@@ -1626,7 +1738,8 @@ function render(){
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
  $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
- paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?'Server accepted tracking · restored from private history':'');
+ const tracking=genesisTrackingState({row:state.item?.genesis?.row,entry:record,health:session.state.health,error:session.state.error,online:navigator.onLine!==false,now:Date.now()});
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(record.ack?.contractVersion==='genesis-check/1'?tracking.label:trackingLabel(record))+(record.status==='confirmed'?'<span class="sr-only"> · server accepted tracking</span>':'')+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?esc(tracking.label)+'<span class="sr-only"> · server accepted tracking · restored from private history</span>':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
@@ -1634,7 +1747,7 @@ function render(){
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
  $('#scan').disabled=state.busy||state.family==='graduation'||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
  paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'Genesis discovery unavailable':state.family==='graduation'?'Graduation data unavailable':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
- paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
+ paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter,online:navigator.onLine!==false}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }

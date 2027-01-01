@@ -26,3 +26,7 @@ h1{font-size:1.25rem;margin-bottom:12px}header{margin-bottom:14px}.bond-stage{fo
 .genesis-result .horizons strong{font-size:.78rem;font-weight:500}
 .track-values dd{font-variant-numeric:tabular-nums}
 .graduation{padding:8px 0}.bond-stage span{white-space:normal}
+
+/* GENESIS essentials stay readable before technical disclosures. */
+.genesis-result .token-age{font-size:.75rem;margin-top:3px}.genesis-facts{gap:12px}.genesis-facts>div:last-child dd{font-size:.9rem}.genesis-result .token{margin-bottom:8px}.genesis-result .main-reason{font-size:.94rem;line-height:1.4;margin-bottom:8px}.genesis-result .verdict{padding-bottom:8px}.genesis-result .verdict h3{font-size:1.2rem;margin-bottom:8px}[data-tracking-state=delayed],[data-tracking-state=missed]{color:var(--amber)}[data-tracking-state=active]{color:var(--mint)}
+.flow-summary{font-size:.82rem;color:var(--muted);margin:0 0 12px}

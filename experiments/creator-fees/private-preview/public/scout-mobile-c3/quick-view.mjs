@@ -1,3 +1,4 @@
+import {pressure} from './adapter.mjs';
 
 import {esc,usd,time,ago} from '../scout-forensics/view.mjs';
 import {fresh} from '../scout-forensics/model.mjs';
@@ -20,6 +21,7 @@ export function quickCard(item,now,{synthetic=false,compact=false}={}){
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
  (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
+ (!compact?'<p class="flow-summary">'+esc(pressure(item.market,item.mint,now).text)+'</p>':'')+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
  '<details data-key="check-details"><summary>Details &amp; evidence</summary>'+(current?reasons.slice(1).map(r=>'<p>'+esc(r)+'</p>').join(''):'')+'<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
  '<details data-key="narrative"><summary>Narrative &amp; verified links</summary><p>No verified narrative or endorsement supplied. The exact-mint receipt remains available below.</p></details>'+

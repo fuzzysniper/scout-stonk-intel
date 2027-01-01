@@ -1,13 +1,14 @@
+import {bridgeFixture} from './bridge-fixtures.mjs';
 import {test,expect} from '../../../consumer-mvp/web/node_modules/@playwright/test/index.mjs';
 import AxeBuilder from '../../../consumer-mvp/web/node_modules/@axe-core/playwright/dist/index.mjs';
 import {fixture,ack,M,ID,ID2} from './fixtures.mjs';
 const M2='11111111111111111111111111111113',base='http://127.0.0.1:4181';
 async function audit(page){const external=[],errors=[],calls=[];page.on('request',r=>{if(r.url().includes('/api/'))calls.push(r);if(!r.url().startsWith(base+'/'))external.push(r.url());});page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort());return {external,errors,calls};}
-async function wire(page,{graduated=false,stale=false,missing=false,delay=null}={}){
+async function wire(page,{graduated=false,stale=false,missing=false,delay=null,bridge=false}={}){
  const records=new Map();let saves=0;
  await page.route('**/api/scout-genesis**',async route=>{
  const req=route.request(),path=new URL(req.url()).pathname;
- if(req.method()==='POST'){saves++;const x=req.postDataJSON();if(delay)await delay(x);const id=x.mint===M?ID:ID2;records.set(id,fixture({mint:x.mint,id,graduated,stale,missing}));return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({...ack(x.mint,x.requestId),observationId:id,acceptedAt:records.get(id).report.rows[0].acceptedAt})}).catch(()=>{});}
+ if(req.method()==='POST'){saves++;const x=req.postDataJSON();if(delay)await delay(x);const id=x.mint===M?ID:ID2;records.set(id,bridge?await bridgeFixture({post:graduated}):fixture({mint:x.mint,id,graduated,stale,missing}));return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({...ack(x.mint,x.requestId),observationId:id,acceptedAt:records.get(id).report.rows[0].acceptedAt})}).catch(()=>{});}
  const values=[...records.values()];let data;
  if(path.endsWith('/index'))data={version:'genesis-index/1',asOf:Date.now(),sourceGo:false,total:values.length,truncated:false,rows:values.flatMap(v=>v.index.rows)};
  else if(path.endsWith('/health'))data=values[0]?.health||{version:'genesis-health/1',asOf:Date.now(),sourceGo:false,status:'inactive'};
@@ -57,4 +58,33 @@ test('graduation preserves original and separate nine-horizon episode, sources o
 test('malformed detail fails closed, no fake substitute or extra provider calls',async({page})=>{
  const g=await audit(page),w=await wire(page);await page.route('**/api/scout-genesis/check/*',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({version:'scout-private-tracking/1',rows:[]})}));
  await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('#save-status')).toContainText('server accepted');await page.getByRole('tab',{name:'TRACKING',exact:true}).click();await expect(page.locator('#tracking-content')).toContainText('Some evidence could not be refreshed');await expect(page.locator('.genesis-result')).toHaveCount(0);expect(w.saves).toBe(1);expect(g.calls.every(r=>new URL(r.url()).pathname.startsWith('/api/scout-genesis'))).toBe(true);await checks(page,g);
+});
+
+test('native bridge: one unknown assessment, original receipts; Genesis default and Second Wave preserved',async({page},info)=>{
+ const g=await audit(page);await wire(page,{bridge:true});await page.goto('/scout-mobile-c3/');
+ await page.getByRole('tab',{name:'RADAR',exact:true}).click();await expect(page.getByRole('button',{name:'Genesis',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.getByRole('button',{name:'Second Wave',exact:true})).toBeVisible();
+ await page.getByRole('tab',{name:'CHECK',exact:true}).click();await paste(page,M);
+ await expect(page.locator('.genesis-result')).toBeVisible();await expect(page.locator('.main-reason')).toHaveCount(1);await expect(page.locator('.main-reason')).toContainText('pre-bond curve was verified');
+ await expect(page.locator('.bond-stage')).toContainText('Data age unknown');await expect(page.locator('.genesis-facts')).toContainText('Buying / selling');await expect(page.locator('.genesis-facts')).toContainText('Unknown');await expect(page.locator('.token-age')).toContainText('Unknown');
+ await expect(page.locator('#save-status')).toContainText('Actively tracking');await expect(page.locator('.genesis-result details[open]')).toHaveCount(0);
+ const reason=await page.locator('.main-reason').boundingBox(),nav=await page.locator('.bottom-nav').boundingBox();expect(reason.y+reason.height).toBeLessThan(nav.y);
+ await page.screenshot({path:info.outputPath('GENESIS-NATIVE-SYNTHETIC-essentials.png'),fullPage:true});
+ if(info.project.name==='390')console.log('GENESIS_NATIVE_IMAGE='+(await page.screenshot()).toString('base64'));
+ await page.getByText('Details & nine checkpoints',{exact:true}).click();await page.getByText('Phase observations & account evidence',{exact:true}).click();
+ await expect(page.locator('#check-result')).toContainText('not a verified graduation time');await expect(page.locator('#check-result')).toContainText('slot 200');await checks(page,g);
+});
+test('native post-bond evidence does not create a priced graduation or hide missed checks',async({page},info)=>{
+ const g=await audit(page);await wire(page,{bridge:true,graduated:true});await page.goto('/scout-mobile-c3/');await paste(page,M);
+ await expect(page.locator('.bond-stage')).toContainText('Post-bond');await expect(page.locator('.verdict h3')).toHaveText('INSUFFICIENT DATA');
+ await expect(page.locator('#save-status')).toContainText('missed');await page.getByText('Details & nine checkpoints',{exact:true}).click();
+ await expect(page.locator('#check-result [data-checkpoints="0"]>div')).toHaveCount(9);await expect(page.locator('#check-result [data-checkpoints="1"]')).toHaveCount(0);
+ await page.getByText('Phase observations & account evidence',{exact:true}).click();await expect(page.locator('#check-result')).toContainText('Pre-bond');await expect(page.locator('#check-result')).toContainText('Post-bond');
+ await page.screenshot({path:info.outputPath('GENESIS-NATIVE-SYNTHETIC-phase-change.png'),fullPage:true});await checks(page,g);
+});
+test('a save alone stays unconfirmed; delayed, unavailable and stopped statuses never claim active',async({page})=>{
+ const g=await audit(page);await wire(page);let status='inactive';
+ await page.route('**/api/scout-genesis/health',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({version:'genesis-health/1',asOf:Date.now(),sourceGo:false,status})}));
+ await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('#save-status')).toContainText('tracking unconfirmed');
+ for(const [next,label] of [['delayed','Delayed'],['stopped','collection stopped']]){status=next;await page.locator('#refresh').click();await expect(page.locator('#save-status')).toContainText(label);await expect(page.locator('#save-status')).not.toContainText('Actively tracking');}
+ await page.context().setOffline(true);await expect(page.locator('#save-status')).toContainText('offline');await expect(page.locator('#save-status')).not.toContainText('Actively tracking');await page.context().setOffline(false);await checks(page,g);
 });

@@ -31,8 +31,17 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/scout-b330" d1f7d22338c238ed0dfd43c88aef1ceb2e3435c0
           git worktree add --detach "$RUNNER_TEMP/scout-parent-c" af727758ba2cb5678e617ec6634084476459f807
           echo "SCOUT_B_GENESIS=$RUNNER_TEMP/scout-b330" >> "$GITHUB_ENV"
+      - name: Pin native A331 and reviewed B333 bridge
+        run: |
+          git fetch origin f40ccb5cd4673841b481555b9e43eaed6982abdf
+          git fetch origin 01ac11f3b63d003df0ebe0c9082ab62f8ddc9131
+          git worktree add --detach "$RUNNER_TEMP/scout-a331" f40ccb5cd4673841b481555b9e43eaed6982abdf
+          git worktree add --detach "$RUNNER_TEMP/scout-b333" 01ac11f3b63d003df0ebe0c9082ab62f8ddc9131
+          echo "SCOUT_GENESIS_A=$RUNNER_TEMP/scout-a331/genesis-live" >> "$GITHUB_ENV"
+          echo "SCOUT_B_BRIDGE=$RUNNER_TEMP/scout-b333" >> "$GITHUB_ENV"
+          npm ci --prefix "$RUNNER_TEMP/scout-a331/genesis-live" --ignore-scripts
       - name: New contract, negative cases and exact scope
-        run: node --test experiments/creator-fees/genesis-mobile/tests/unit.test.mjs
+        run: node --test experiments/creator-fees/genesis-mobile/tests/unit.test.mjs experiments/creator-fees/genesis-mobile/tests/bridge.test.mjs
       - name: Preserved parent scope and all current consumer unit regressions
         run: |
           cd "$RUNNER_TEMP/scout-parent-c"
@@ -82,7 +91,17 @@ jobs:
           git fetch origin d1f7d22338c238ed0dfd43c88aef1ceb2e3435c0
           git worktree add --detach "$RUNNER_TEMP/scout-b330" d1f7d22338c238ed0dfd43c88aef1ceb2e3435c0
           echo "SCOUT_B_GENESIS=$RUNNER_TEMP/scout-b330" >> "$GITHUB_ENV"
+      - name: Pin native A331 and reviewed B333 bridge
+        run: |
+          git fetch origin f40ccb5cd4673841b481555b9e43eaed6982abdf
+          git fetch origin 01ac11f3b63d003df0ebe0c9082ab62f8ddc9131
+          git worktree add --detach "$RUNNER_TEMP/scout-a331" f40ccb5cd4673841b481555b9e43eaed6982abdf
+          git worktree add --detach "$RUNNER_TEMP/scout-b333" 01ac11f3b63d003df0ebe0c9082ab62f8ddc9131
+          echo "SCOUT_GENESIS_A=$RUNNER_TEMP/scout-a331/genesis-live" >> "$GITHUB_ENV"
+          echo "SCOUT_B_BRIDGE=$RUNNER_TEMP/scout-b333" >> "$GITHUB_ENV"
+          npm ci --prefix "$RUNNER_TEMP/scout-a331/genesis-live" --ignore-scripts
       - run: npm ci --prefix "$SCOUT_B_GENESIS" --ignore-scripts
+      - run: npm ci --prefix "$SCOUT_B_BRIDGE" --ignore-scripts
       - name: Disposable PostgreSQL 18
         run: |
           sudo apt-get update
@@ -105,11 +124,21 @@ jobs:
       - name: Actual owner HTTP, PG TLS, worker, reopened mobile and graduation
         env: {NODE_ENV: test}
         run: node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/genesis-mobile/pg.config.mjs
+      - name: Original bridge source, continuity, STOP and request guards
+        env: {NODE_ENV: test}
+        run: |
+          cd "$SCOUT_B_BRIDGE"
+          node --test tests/scout-genesis-bridge/adapter.test.mjs tests/scout-genesis-bridge/worker.test.mjs tests/scout-genesis-bridge/request.test.mjs tests/scout-genesis-bridge/continuity.test.mjs tests/scout-genesis-bridge/scope.test.mjs
+      - name: Actual A decoder and B333 native PG bridge in current mobile
+        env: {NODE_ENV: test}
+        run: SCOUT_B_GENESIS="$SCOUT_B_BRIDGE" SCOUT_BRIDGE=true node experiments/consumer-mvp/web/node_modules/@playwright/test/cli.js test --config experiments/creator-fees/genesis-mobile/bridge-pg.config.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: genesis-mobile-local-pg-${{ github.event.pull_request.head.sha || github.sha }}
-          path: experiments/creator-fees/genesis-mobile/pg-results/
+          path: |
+            experiments/creator-fees/genesis-mobile/pg-results/
+            experiments/creator-fees/genesis-mobile/bridge-pg-results/
           retention-days: 7
   typecheck-build:
     runs-on: ubuntu-24.04

@@ -25,3 +25,12 @@ Tests cover 375/390/430 WebKit and Chromium, desktop, axe/keyboard/touch, reflow
 5. No credentials, hosted SQL, deployment, activation or merge is part of this draft.
 
 Rollback: remove this successor's frontend changes or return to af727758; no installed runtime or database has changed.
+
+## Native evidence iteration (after bc31ad6)
+Additional exact input: reviewed B bridge #333 01ac11f3b63d003df0ebe0c9082ab62f8ddc9131 pins A #331 f40ccb5cd4673841b481555b9e43eaed6982abdf. C validates optional genesis-live-bridge/1 and genesis-venue-records/1, retaining #330 clients and old normalized evidence. No A/B runtime is copied, changed or activated. The isolated phone pilot stays untouched.
+
+Essentials: identity/observed age, market cap with its prior-receipt qualifier, available liquidity, phase, receipt/source age, buying/selling when a current same-pool existing receipt supplies counts, and one assessment. The state-only bridge supplies no token name, age, USD market cap/liquidity or flow. Those remain UNKNOWN; no additional data request fills them. The published A details=true fields are intentionally not admitted by B333. A separate reviewed backend market/flow projection is required to provide them through this private route.
+
+Save acknowledgement, fresh active worker, delayed windows, missed observations, unavailable status and STOP are distinct. Offline/failed health cannot retain an active label. Technical account hashes and phase groups stay collapsed. Native pre/post groups never create a priced graduation episode; original #330 priced-graduation behavior remains tested separately.
+
+New executable tests use real A parser and B333 bridge/report, then actual B333 owner HTTP + encrypted PG18/TLS + worker + this UI, with SYNTHETIC wire only. Tests close the browser context before acquisition, reopen without storage, retain the original pre-bond entry and show post-bond at the 15s checkpoint without fabricated economics. This is not a hosted pilot or physical-device test. All operational holds above remain.

@@ -8,12 +8,14 @@ const pins={storageEnabled:true,origin,ownerSubject:'synthetic-owner',journalOwn
 const ownerIssuer={session:async req=>req.headers.get('cookie')?.includes('scout_synthetic_owner=local-only')?{ownerSubject:pins.ownerSubject,journalOwnerId:pins.journalOwnerId,issuer:pins.issuer,audience:origin,sessionId:'synthetic-session-1234',authenticatedAt:Date.now()-1000,expiresAt:Date.now()+60000}:null};
 const backend=composeBackend({installation:pins,ownerIssuer,codec,stores:f.stores});
 let work=Promise.resolve();
-const source={capture:async(ctx,read)=>{await read('state');const now=Date.now(),graduated=ctx.kind==='e0/event'||ctx.kind.startsWith('e1/');return evidence(now,{mint:ctx.mint,classification:'WATCH',...(graduated?{pool:P2,stage:'POST_BOND',graduation:{mint:ctx.mint,fromPool:P,toPool:P2,identityVerified:true,occurredAt:now,responseHash:'a'.repeat(64)}}:{})});}};
+const bridgeMode=process.env.SCOUT_BRIDGE==='true';let binding=null,wirePhase='PRE_BOND';
+if(bridgeMode){const {loadPinnedAdapter,createBridgeBinding}=await load('lib/scout-genesis/bridge/adapter.mjs'),{rpcFixture}=await load('tests/scout-genesis-bridge/fixtures.mjs');const published=await loadPinnedAdapter(process.env.SCOUT_GENESIS_A);binding=createBridgeBinding({published,enabled:true,synthetic:true,rights:'synthetic',request:async()=>Response.json(rpcFixture(published,{stage:wirePhase,slot:wirePhase==='PRE_BOND'?200:201}))});}
+const source={capture:async(ctx,read)=>{if(binding){wirePhase=ctx.kind==='e0/initial'?'PRE_BOND':'POST_BOND';return binding.source.capture(ctx,read);}await read('state');const now=Date.now(),graduated=ctx.kind==='e0/event'||ctx.kind.startsWith('e1/');return evidence(now,{mint:ctx.mint,classification:'WATCH',...(graduated?{pool:P2,stage:'POST_BOND',graduation:{mint:ctx.mint,fromPool:P,toPool:P2,identityVerified:true,occurredAt:now,responseHash:'a'.repeat(64)}}:{})});}};
 const server=createServer(async(req,res)=>{
  try{
  const path=new URL(req.url,origin).pathname;
  if(path==='/__synthetic_worker'&&req.method==='POST'&&req.headers['x-local-synthetic']==='1'){
-  work=work.then(()=>tick({enabled:true,store:f.stores.worker,codec,source,transport:{read:async()=>({synthetic:true})},synthetic:true}));const r=await work;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r));return;
+  work=work.then(()=>tick({enabled:true,store:f.stores.worker,codec,source,transport:binding?.transport||{read:async()=>({synthetic:true})},...(binding?{readTimeoutMs:binding.readTimeoutMs}:{}),synthetic:true}));const r=await work;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r));return;
  }
  if(path.startsWith('/__synthetic_graduation/')&&req.method==='POST'&&req.headers['x-local-synthetic']==='1'){
   const id=path.split('/').at(-1),r=await notifyGraduation({enabled:true,store:f.stores.worker,id,verifiedEvent:true});res.setHeader('Content-Type','application/json');res.end(JSON.stringify(r));return;
