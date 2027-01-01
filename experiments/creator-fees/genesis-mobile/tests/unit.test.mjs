@@ -23,9 +23,10 @@ test('only literal B inactive permits legacy lookup; denied/ambiguous never do',
 });
 test('bounded transport refuses HTML, redirect, oversized JSON, off-origin paths and times out; disabled makes zero reads',async()=>{
  assert.equal(createGenesisPort(),null);
- for(const response of [new Response('html',{headers:{'content-type':'text/html'}}),json({x:'x'.repeat(100)})])await assert.rejects(createGenesisPort({enabled:true,maxBytes:20,fetcher:async()=>response}).index());
+ const redirected=json({});Object.defineProperty(redirected,'redirected',{value:true});
+ for(const response of [redirected,new Response('html',{headers:{'content-type':'text/html'}}),json({x:'x'.repeat(100)})])await assert.rejects(createGenesisPort({enabled:true,maxBytes:20,fetcher:async()=>response}).index());
  await assert.rejects(createGenesisPort({enabled:true,timeoutMs:5,fetcher:()=>new Promise(()=>{})}).index());
- let count=0;await assert.rejects(createGenesisPort({enabled:true,fetcher:async()=>{count++;return json({});}}).detail({id:'../health'}));assert.equal(count,0);
+ let count=0;assert.throws(()=>createGenesisPort({enabled:true,fetcher:async()=>{count++;return json({});}}).detail({id:'../health'}));assert.equal(count,0);
 });
 test('actual B report, index, all nine checkpoints and performance are accepted without B edits',()=>{
  const v=fixture(),d=readGenesisDetail(v.report,{id:ID,mint:M});assert.equal(readGenesisIndex(v.index).rows.length,1);assert.equal(d.row.checkpoints.length,10);assert.equal(readGenesisPerformance(v.performance).genuinePrimaryCount,0);assert.equal(readGenesisHealth(v.health).status,'healthy');

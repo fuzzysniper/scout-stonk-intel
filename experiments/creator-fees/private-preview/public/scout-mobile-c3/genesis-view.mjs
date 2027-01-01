@@ -1,4 +1,4 @@
-import {esc,usd,time,ago,short} from '../scout-forensics/view.mjs';
+import {esc,usd,time,short} from '../scout-forensics/view.mjs';
 import {GENESIS_HORIZONS,genesisSummary,genesisWorkerActive,phaseLabel} from './genesis-model.mjs';
 const metric=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
 const synthetic=r=>r.initial?.synthetic===true||r.checkpoints.some(c=>c.evidence?.synthetic===true);
@@ -29,7 +29,7 @@ export function genesisCard(item,now,feeHTML){
  return '<article class="quick-result genesis-result" data-mint="'+esc(r.mint)+'">'+
  (syn?'<p class="synthetic-label">DEMO / SYNTHETIC · No live token claims</p>':'')+
  '<div class="token"><span class="logo" aria-label="Logo unavailable">'+esc((identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:'?').slice(0,1))+'</span><div><h2>'+esc(identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:short(r.mint))+'</h2><p>'+esc(identity.name&&identity.name!=='Token investigation'?identity.name:'Token identity unavailable')+'</p></div><strong>'+esc(usd(identity.marketCap))+'<small>market cap'+(identity.marketCap!=null?' · previous receipt':'')+'</small></strong></div>'+
- '<p class="bond-stage">'+esc(s.phase)+(s.e&&!s.current?' · last observed':'')+' <span>· Data age '+esc(s.e?.sourceAt?ago(s.e.sourceAt,now):'unknown')+'</span></p>'+
+ '<p class="bond-stage">'+esc(s.phase)+(s.e&&!s.current?' · last observed':'')+' <span>· Data age '+esc(s.e?.sourceAt&&s.e.sourceAt<=now?Math.floor((now-s.e.sourceAt)/1000)+'s':'unknown')+'</span></p>'+
  '<div class="verdict '+(s.label==='PASS'?'pass':s.current?'watch':'unknown')+'"><h3>'+esc(s.label)+'</h3><p class="main-reason">'+esc(s.reason)+'</p></div>'+
  '<dl class="metrics">'+metric('Liquidity',usd(s.e?.liquidityUsd))+metric('Observed age',s.e?.ageMs!=null?Math.floor(s.e.ageMs/1000)+'s':'Unknown')+'</dl>'+
  details(r,now)+'<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+ (feeHTML||'<p>Fee evidence unavailable.</p>')+'</details></article>';

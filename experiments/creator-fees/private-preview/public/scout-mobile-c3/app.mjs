@@ -41,11 +41,11 @@ function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);session
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
- const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,href:active.getAttribute('href')}:null;
+ const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,genesis:active.dataset.genesis,more:active.hasAttribute('data-more-checks'),href:active.getAttribute('href')}:null;
  const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);node.innerHTML=html;
  for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
  if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
- if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
+ if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.dataset.genesis===action.genesis&&n.hasAttribute('data-more-checks')===action.more&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
  scrollTo(0,scroll);
 }
 function newItems(){const r=state.newReports[key()];return r?r.rows.filter(x=>x.state!=='IGNORE').slice(0,5).map(d=>newPairItem(d,r)):[];}

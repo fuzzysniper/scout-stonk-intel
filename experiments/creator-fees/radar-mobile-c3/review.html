@@ -1397,7 +1397,7 @@ function createGenesisSession({port=null,changed=()=>{}}={}){
 return {createGenesisSession};
 })();
 modules["genesis-view.mjs"]=(()=>{
-const {esc,usd,time,ago,short}=modules["../scout-forensics/view.mjs"];
+const {esc,usd,time,short}=modules["../scout-forensics/view.mjs"];
 const {GENESIS_HORIZONS,genesisSummary,genesisWorkerActive,phaseLabel}=modules["genesis-model.mjs"];
 const metric=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
 const synthetic=r=>r.initial?.synthetic===true||r.checkpoints.some(c=>c.evidence?.synthetic===true);
@@ -1428,7 +1428,7 @@ function genesisCard(item,now,feeHTML){
  return '<article class="quick-result genesis-result" data-mint="'+esc(r.mint)+'">'+
  (syn?'<p class="synthetic-label">DEMO / SYNTHETIC · No live token claims</p>':'')+
  '<div class="token"><span class="logo" aria-label="Logo unavailable">'+esc((identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:'?').slice(0,1))+'</span><div><h2>'+esc(identity.symbol&&identity.symbol!=='TOKEN'?identity.symbol:short(r.mint))+'</h2><p>'+esc(identity.name&&identity.name!=='Token investigation'?identity.name:'Token identity unavailable')+'</p></div><strong>'+esc(usd(identity.marketCap))+'<small>market cap'+(identity.marketCap!=null?' · previous receipt':'')+'</small></strong></div>'+
- '<p class="bond-stage">'+esc(s.phase)+(s.e&&!s.current?' · last observed':'')+' <span>· Data age '+esc(s.e?.sourceAt?ago(s.e.sourceAt,now):'unknown')+'</span></p>'+
+ '<p class="bond-stage">'+esc(s.phase)+(s.e&&!s.current?' · last observed':'')+' <span>· Data age '+esc(s.e?.sourceAt&&s.e.sourceAt<=now?Math.floor((now-s.e.sourceAt)/1000)+'s':'unknown')+'</span></p>'+
  '<div class="verdict '+(s.label==='PASS'?'pass':s.current?'watch':'unknown')+'"><h3>'+esc(s.label)+'</h3><p class="main-reason">'+esc(s.reason)+'</p></div>'+
  '<dl class="metrics">'+metric('Liquidity',usd(s.e?.liquidityUsd))+metric('Observed age',s.e?.ageMs!=null?Math.floor(s.e.ageMs/1000)+'s':'Unknown')+'</dl>'+
  details(r,now)+'<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+ (feeHTML||'<p>Fee evidence unavailable.</p>')+'</details></article>';
@@ -1493,7 +1493,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
- '<details data-key="check-details"><summary>Details &amp; evidence</summary><details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
+ '<details data-key="check-details"><summary>Details &amp; evidence</summary>'+(current?reasons.slice(1).map(r=>'<p>'+esc(r)+'</p>').join(''):'')+'<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
  '<details data-key="narrative"><summary>Narrative &amp; verified links</summary><p>No verified narrative or endorsement supplied. The exact-mint receipt remains available below.</p></details>'+
  '<details data-key="execution"><summary>Execution &amp; conviction</summary><p>Round-trip cost: unavailable. No two-sided executable quote, size or slippage evidence.</p><p>Rapid-flip characteristics describe the sampled window only. Longer-term conviction, bonding progress and graduation evaluation are not established.</p></details>'+
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
@@ -1608,11 +1608,11 @@ function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);session
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
- const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,href:active.getAttribute('href')}:null;
+ const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,genesis:active.dataset.genesis,more:active.hasAttribute('data-more-checks'),href:active.getAttribute('href')}:null;
  const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);node.innerHTML=html;
  for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
  if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
- if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
+ if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.dataset.genesis===action.genesis&&n.hasAttribute('data-more-checks')===action.more&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
  scrollTo(0,scroll);
 }
 function newItems(){const r=state.newReports[key()];return r?r.rows.filter(x=>x.state!=='IGNORE').slice(0,5).map(d=>newPairItem(d,r)):[];}
