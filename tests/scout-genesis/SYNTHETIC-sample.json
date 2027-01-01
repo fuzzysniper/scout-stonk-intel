@@ -1,0 +1,224 @@
+{
+  "label": "SYNTHETIC OFFLINE ONLY — NOT A GENUINE OBSERVATION",
+  "genuineN": 0,
+  "sourceGo": false,
+  "protocolDigest": "b2a1822938aacd76ac1fcd29da09a33703797173e804b2ff5730035488e61e38",
+  "initial": {
+    "version": "genesis-normalized/1",
+    "synthetic": true,
+    "mint": "11111111111111111111111111111112",
+    "pool": "11111111111111111111111111111113",
+    "quoteMint": "11111111111111111111111111111114",
+    "stage": "PRE_BOND",
+    "state": "observed",
+    "receivedAt": 1800000006000,
+    "sourceAt": 1800000006000,
+    "priceUsd": 0.00001,
+    "priceVerified": true,
+    "liquidityUsd": 0,
+    "ageMs": 1000,
+    "classification": "PASS",
+    "ruleVersion": "synthetic/1",
+    "sources": [
+      {
+        "id": "synthetic",
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "receivedAt": 1800000006000,
+        "rights": "synthetic"
+      }
+    ],
+    "quotes": [
+      {
+        "side": "buy",
+        "sizeUsd": 5,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "5000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 4.9,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      },
+      {
+        "side": "sell",
+        "sizeUsd": 5,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "5000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 7.5,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      },
+      {
+        "side": "buy",
+        "sizeUsd": 25,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "25000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 24.9,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      },
+      {
+        "side": "sell",
+        "sizeUsd": 25,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "25000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 37.5,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      },
+      {
+        "side": "buy",
+        "sizeUsd": 100,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "100000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 99.9,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      },
+      {
+        "side": "sell",
+        "sizeUsd": 100,
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "100000",
+        "observedAt": 1800000006000,
+        "validUntil": 1800000007000,
+        "executable": true,
+        "depthVerified": true,
+        "conversionVerified": true,
+        "feesComplete": true,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "grossUsd": 150,
+        "feesUsd": 0.05,
+        "networkUsd": 0.05,
+        "impactBps": 12
+      }
+    ],
+    "graduation": null
+  },
+  "positions": [
+    {
+      "sizeUsd": 5,
+      "state": "paper_entered",
+      "position": {
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "5000",
+        "costUsd": 5,
+        "unspentUsd": 0,
+        "enteredAt": 1800000006000,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "sizeUsd": 25,
+      "state": "paper_entered",
+      "position": {
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "25000",
+        "costUsd": 25,
+        "unspentUsd": 0,
+        "enteredAt": 1800000006000,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "sizeUsd": 100,
+      "state": "paper_entered",
+      "position": {
+        "mint": "11111111111111111111111111111112",
+        "pool": "11111111111111111111111111111113",
+        "quoteMint": "11111111111111111111111111111114",
+        "baseRaw": "100000",
+        "costUsd": 100,
+        "unspentUsd": 0,
+        "enteredAt": 1800000006000,
+        "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ],
+  "checkpoint15s": [
+    {
+      "sizeUsd": 5,
+      "state": "paper_exit",
+      "netReturn": 0.4800000000000001,
+      "proceedsUsd": 7.4,
+      "reason": null,
+      "lossSensitivity": null,
+      "observedAt": 1800000015000,
+      "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "sizeUsd": 25,
+      "state": "paper_exit",
+      "netReturn": 0.4960000000000002,
+      "proceedsUsd": 37.400000000000006,
+      "reason": null,
+      "lossSensitivity": null,
+      "observedAt": 1800000015000,
+      "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "sizeUsd": 100,
+      "state": "paper_exit",
+      "netReturn": 0.4989999999999998,
+      "proceedsUsd": 149.89999999999998,
+      "reason": null,
+      "lossSensitivity": null,
+      "observedAt": 1800000015000,
+      "responseHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}
