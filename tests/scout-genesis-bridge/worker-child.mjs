@@ -15,7 +15,7 @@ process.once('message',async({config:x,directory,stage,fail=false})=>{
  const store=postgresStore({role:'worker',open:async()=>{const c=new StrictTrackingClient(config);await c.connect();return c;},verify:c=>attest(c,'worker','postgres')});
  const binding=createBridgeBinding({published,enabled:true,synthetic:true,rights:'synthetic',request:async(_plan,signal)=>{
   // Longer than the parent's 750ms cap; remains within the selected 4500ms profile and SQL window.
-  await wait(1000,undefined,{signal});return fail?new Response('',{status:503}):Response.json(rpcFixture(published,{stage}));
+  await wait(1000,undefined,{signal});return fail?new Response('',{status:503}):Response.json(rpcFixture(published,{stage,slot:stage==='POST_BOND'?201:200}));
  }});
  try{await runWorker({enabled:true,store,codec,...binding,synthetic:true,signal:abort.signal,maxTicks:100,onStatus:r=>process.send?.(r)});process.exitCode=0;}catch{process.exitCode=1;}finally{process.disconnect();}
 });

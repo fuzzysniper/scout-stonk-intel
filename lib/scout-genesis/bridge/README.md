@@ -34,6 +34,11 @@ the immutable admission and failed/missing job remain. These failures do not pro
 a mint disappeared or an exit failed. No sensitive exception or raw response is
 returned to the browser or status log.
 
+Per-check finalized slots cannot move backward. Equal slots must preserve exact
+account hashes and venue identity, and a verified phase cannot regress. Conflicts
+fail the new observation; they never replace the frozen entry. An unchanged slot
+is permitted only as unchanged facts, still with unknown source time and no return.
+
 **Source time remains null.** A finalized slot and server receipt do not establish
 block time or source freshness. `priceSol` is retained only as a labeled marginal
 reserve ratio. USD price, executable quotes, fees, paper fills and all price/net
