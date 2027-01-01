@@ -23,7 +23,7 @@ test('RPC unavailable is a failed observation; no historical, cached or fixture 
  const s=store();let reads=0;const r=await tick({enabled:true,store:s,codec,...binding(async()=>{reads++;return new Response('',{status:503});}),synthetic:true,clock:()=>T+6000});assert.equal(r.status,'failed');assert.equal(reads,1);assert.equal(s.calls.filter(x=>x.op==='finish').length,0);
 });
 test('bounded profile retains worker STOP/ticket/no-refund and no hidden index calls',async()=>{
- const s=store();let reads=0;const b=binding(async plan=>{reads++;assert.equal(plan.method,'getMultipleAccounts');return Response.json(rpcFixture(published));});
+ const s=store();let reads=0;const b=binding(async plan=>{reads++;assert.equal(plan.method,'getMultipleAccounts');assert(Object.isFrozen(plan.params));assert(Object.isFrozen(plan.params[0]));assert(Object.isFrozen(plan.params[1]));assert.throws(()=>{plan.params[0][0]='SYNTHETIC_WRONG';});return Response.json(rpcFixture(published));});
  const r=await tick({enabled:true,store:s,codec,...b,synthetic:true,clock:()=>T+6000});assert.equal(r.status,'committed');assert.equal(reads,1);assert.deepEqual(s.calls.map(x=>x.op),['claim','ticket','finish']);
  const finish=s.calls.at(-1),id=s.calls[0];assert.equal(finish.x.graduation,false);assert.equal(typeof id.op,'string');
  for(const limit of [0,-1,4501,Infinity,NaN,'4500'])await assert.rejects(tick({enabled:true,store:s,codec,...b,readTimeoutMs:limit,synthetic:true,clock:()=>T+6000}),/timeout_bound/);

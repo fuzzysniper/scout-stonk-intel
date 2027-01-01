@@ -22,5 +22,9 @@ export type GenesisVenueRecords={
  missingCount:number;pendingCount:number;economicContinuity:string;
 };
 export type GenesisBridgeTracking=Omit<GenesisTracking,'rows'>&{
- rows:(GenesisTracking['rows'][number]&{venueRecords?:GenesisVenueRecords})[];
+ rows:(Omit<GenesisTracking['rows'][number],'initial'|'checkpoints'>&{
+  initial:(GenesisEvidence&{adapterEvidence?:GenesisAdapterEvidence})|null;
+  checkpoints:(Omit<GenesisCheckpoint,'evidence'>&{evidence:(GenesisEvidence&{adapterEvidence?:GenesisAdapterEvidence})|null})[];
+  venueRecords?:GenesisVenueRecords;
+ })[];
 };
