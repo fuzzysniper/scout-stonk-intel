@@ -46,3 +46,7 @@ test('exact-pool prior context is labeled, mismatched flow stays unknown and zer
  const x=genesisDisplay(item,now);assert.equal(x.cap,0);assert.equal(x.liquidity,0);assert.match(x.flow.text,/0 buys · 0 sells/);assert.match(genesisCard(item,now),/prior receipt/);
  item.market.pair='11111111111111111111111111111113';assert.equal(genesisDisplay(item,now).flow.at,null);assert.equal(genesisDisplay(item,now).liquidity,null);
 });
+
+test('failed or uncertain terminal checkpoints never read as successfully completed',()=>{
+ const v=fixture();for(const state of ['failed','uncertain']){const row=structuredClone(v.report.rows[0]);row.checkpoints.forEach(c=>c.state=state);const s=genesisTrackingState({row,now:v.report.asOf});assert.equal(s.state,'unavailable');assert.match(s.label,/checkpoints unavailable/);assert(!s.label.includes('checks complete'));}
+});

@@ -71,7 +71,8 @@ export function genesisSummary(r,now){
 export function genesisTrackingState({row=null,entry=null,health=null,error=null,online=true,now=Date.now()}={}){
  const saved=!!row||entry?.status==='confirmed',missed=row?.checkpoints?.filter(c=>c.state==='missing').length||0;
  const overdue=row?.checkpoints?.filter(c=>['pending','leased'].includes(c.state)&&c.deadline<now).length||0;
- const tail=missed?' · '+missed+' missed':'';
+ const unavailable=row?.checkpoints?.filter(c=>['failed','uncertain'].includes(c.state)).length||0;
+ const tail=(missed?' · '+missed+' missed':'')+(unavailable?' · '+unavailable+' unavailable':'');
  if(!saved)return {state:entry?.status==='saving'?'saving':'unavailable',label:entry?.status==='saving'?'Saving…':'Tracking unavailable — retry',missed};
  if(!online)return {state:'unavailable',label:'Saved · offline'+tail,missed};
  const freshHealth=health&&health.asOf<=now&&now-health.asOf<=120000;
@@ -81,6 +82,7 @@ export function genesisTrackingState({row=null,entry=null,health=null,error=null
  if(error)return {state:'unavailable',label:'Saved · status unavailable'+tail,missed};
  const pending=row?.checkpoints?.some(c=>['pending','leased'].includes(c.state));
  if(genesisWorkerActive(health,now)&&pending)return {state:'active',label:'Actively tracking'+tail,missed};
+ if(unavailable)return {state:'unavailable',label:'Saved · '+unavailable+' checkpoints unavailable'+(missed?' · '+missed+' missed':''),missed};
  if(missed)return {state:'missed',label:'Saved · '+missed+' missed checks',missed};
  if(Array.isArray(row?.checkpoints)&&!pending)return {state:'saved',label:'Saved · checks complete',missed};
  return {state:'saved',label:'Saved · tracking unconfirmed',missed};
