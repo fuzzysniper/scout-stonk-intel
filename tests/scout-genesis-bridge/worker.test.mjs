@@ -26,7 +26,7 @@ test('bounded profile retains worker STOP/ticket/no-refund and no hidden index c
  const s=store();let reads=0;const b=binding(async plan=>{reads++;assert.equal(plan.method,'getMultipleAccounts');assert(Object.isFrozen(plan.params));assert(Object.isFrozen(plan.params[0]));assert(Object.isFrozen(plan.params[1]));assert.throws(()=>{plan.params[0][0]='SYNTHETIC_WRONG';});return Response.json(rpcFixture(published));});
  const r=await tick({enabled:true,store:s,codec,...b,synthetic:true,clock:()=>T+6000});assert.equal(r.status,'committed');assert.equal(reads,1);assert.deepEqual(s.calls.map(x=>x.op),['claim','ticket','finish']);
  const finish=s.calls.at(-1),id=s.calls[0];assert.equal(finish.x.graduation,false);assert.equal(typeof id.op,'string');
- for(const limit of [0,-1,4501,Infinity,NaN,'4500'])await assert.rejects(tick({enabled:true,store:s,codec,...b,readTimeoutMs:limit,synthetic:true,clock:()=>T+6000}),/timeout_bound/);
+ for(const limit of [0,-1,7001,Infinity,NaN,'7000'])await assert.rejects(tick({enabled:true,store:s,codec,...b,readTimeoutMs:limit,synthetic:true,clock:()=>T+6000}),/timeout_bound/);
 });
 test('lease expiry still dominates read profile; no reads after denied ticket or permanent STOP',async()=>{
  for(const status of ['stopped','rate_limited','fenced']){
@@ -43,5 +43,15 @@ test('reader cancelled on abort; streamed size overflow and null data never ente
  for(const type of ['hanging','oversize','empty']){
   let cancelled=false;const abort=new AbortController();const b=binding(async()=>new Response(new ReadableStream({start(c){if(type==='oversize')c.enqueue(new Uint8Array(262145));else if(type==='empty')c.close();},cancel(){cancelled=true;}})));
   const result=b.transport.read('state',{mint:M,signal:abort.signal});if(type==='hanging')setTimeout(()=>abort.abort(),10);await assert.rejects(result);if(type!=='empty')assert.equal(cancelled,true);
+ }
+});
+test('ordinary worker retains 750ms default; explicit slow profile cannot outlive SQL ticket',async()=>{
+ for(const shortTicket of [false,true]){
+  const s=store(),original=s.step;let reads=0,aborted=false;
+  if(shortTicket)s.step=async(op,x)=>op==='ticket'?{status:'ticket',expires:new Date(T+6200).toISOString()}:original(op,x);
+  const b=binding(async(_plan,signal)=>{reads++;try{await wait(850,undefined,{signal});return Response.json(rpcFixture(published));}finally{aborted=signal.aborted;}});
+  const r=await tick({enabled:true,store:s,codec,...b,...(!shortTicket?{readTimeoutMs:undefined}:{}),synthetic:true,clock:()=>T+6000});
+  assert.equal(r.status,'failed');assert.equal(r.reason,'timeout');assert.equal(reads,1);assert.equal(aborted,true);
+  assert.equal(s.calls.filter(x=>x.op==='finish').length,0);assert.equal(s.calls.filter(x=>x.op==='fail').length,1);
  }
 });

@@ -11,9 +11,9 @@ import {fixture} from '../scout-genesis/pg-fixture.mjs';
 import {M,codec,owner} from '../scout-genesis/fixtures.mjs';
 import {composeBackend} from '../../lib/scout-genesis/runtime.mjs';
 import {tracking,performance} from '../../lib/scout-genesis/report.mjs';
-test('actual A decoder: fast durable ACK, phone closed, immutable pre/post receipts across worker/PG restart, missing exit retained', {timeout:65000},async()=>{
+test('actual A decoder: fast durable ACK, phone closed, immutable pre/post receipts across worker/PG restart, missing exit retained', {timeout:100000},async()=>{
  const f=await fixture();let browser,server,child;
- const spawn=(stage='PRE_BOND',fail=false)=>{const p=fork(new URL('./worker-child.mjs',import.meta.url),{env:{PATH:process.env.PATH,NODE_ENV:'test'},stdio:['ignore','pipe','pipe','ipc']});p.on('message',r=>{if(r.status!=='idle')console.log(JSON.stringify({syntheticWorker:r.status,at:Date.now()}));});p.stderr.on('data',()=>console.log('synthetic worker stderr present; suppressed'));p.send({config:f.config('worker'),directory:process.env.SCOUT_GENESIS_A,stage,fail});return p;};
+ const spawn=(stage='PRE_BOND',fail=false,delayMs=1000)=>{const p=fork(new URL('./worker-child.mjs',import.meta.url),{env:{PATH:process.env.PATH,NODE_ENV:'test'},stdio:['ignore','pipe','pipe','ipc']});p.on('message',r=>{if(r.status!=='idle')console.log(JSON.stringify({syntheticWorker:r.status,at:Date.now()}));});p.stderr.on('data',()=>console.log('synthetic worker stderr present; suppressed'));p.send({config:f.config('worker'),directory:process.env.SCOUT_GENESIS_A,stage,fail,delayMs});return p;};
  const committed=(p,deadline,expected='committed')=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('synthetic_worker_timeout')),Math.max(1,deadline-Date.now()));const handler=r=>{if(r.status===expected){clearTimeout(timer);p.off('message',handler);resolve(r);}if(['uncertain','stopped','store_unavailable'].includes(r.status)){clearTimeout(timer);reject(Error(r.status));}};p.on('message',handler);});
  const stop=async p=>{const exit=once(p,'exit');p.kill('SIGTERM');await exit;};
  try{
@@ -38,6 +38,13 @@ test('actual A decoder: fast durable ACK, phone closed, immutable pre/post recei
   v=tracking(await f.stores.reader.step('view',{owner}),owner,codec);assert.equal(v.rows[0].checkpoints.find(j=>j.kind==='e0/15s').state,'done');assert.equal(v.rows[0].checkpoints.find(j=>j.kind==='e0/30s').state,'pending');
   child=spawn('POST_BOND',true);await committed(child,ack.acceptedAt+37000,'failed');await stop(child);child=null;
   v=tracking(await f.stores.reader.step('view',{owner}),owner,codec);assert.equal(v.rows[0].checkpoints.find(j=>j.kind==='e0/30s').state,'failed');assert.equal(v.rows[0].initial.receivedAt,r.initial.receivedAt);assert.equal(v.rows[0].checkpoints.filter(j=>j.state==='done').length,2);assert.equal(performance(v).genuinePrimaryCount,0);assert.deepEqual(v.rows[0].venueRecords.groups.map(g=>g.stage),['PRE_BOND','POST_BOND']);assert.equal(v.rows[0].episodes.length,1);assert(v.rows[0].checkpoints.every(j=>j.priceReturn===null&&j.economics.every(e=>e.netReturn===null)));assert.equal(v.rows[0].initial.sourceAt,null);assert(Object.values(performance(v).byHorizon).flat().every(x=>x.fullLossMissingScenarioMean===null));
-  console.log(JSON.stringify({demo:'SYNTHETIC_LOCAL_ONLY',browserClosedBeforeCapture:true,workerProcesses:3,postgresRestart:true,admissionMs:ack.clientElapsedMs,entryDelayMs:r.initial.receivedAt-ack.acceptedAt,missingExitRetained:true,venueGroups:v.rows[0].venueRecords.groups.map(g=>g.stage),completedKinds:v.rows[0].checkpoints.filter(j=>j.state==='done').map(j=>j.kind),genuineN:0,sourceGo:false}));
+  // A four-second cap would reject this. The unchanged 60s deadline and eight-second
+  // lease admit 5.589s only when scheduling/DB overhead still fits; no clock rewrite.
+  child=spawn('POST_BOND',false,5589);await committed(child,ack.acceptedAt+72000);await stop(child);child=null;
+  v=tracking(await f.stores.reader.step('view',{owner}),owner,codec);const slow=v.rows[0].checkpoints.find(j=>j.kind==='e0/60s');
+  assert.equal(slow.state,'done');const receiptMs=slow.evidence.adapterEvidence.receivedAt-slow.evidence.adapterEvidence.requestStartedAt;
+  assert(receiptMs>=5589);assert(slow.evidence.receivedAt<=slow.deadline);assert.equal(slow.evidence.sourceAt,null);
+  assert.equal(v.rows[0].initial.receivedAt,r.initial.receivedAt);assert.equal(v.rows[0].checkpoints.find(j=>j.kind==='e0/30s').state,'failed');assert.equal(performance(v).primaryChecks,1);assert.equal(performance(v).repeatedChecksExcluded,0);
+  console.log(JSON.stringify({demo:'SYNTHETIC_LOCAL_ONLY',browserClosedBeforeCapture:true,workerProcesses:4,slowSyntheticReceiptMs:receiptMs,postgresRestart:true,admissionMs:ack.clientElapsedMs,entryDelayMs:r.initial.receivedAt-ack.acceptedAt,missingExitRetained:true,returnsUnavailable:true,venueGroups:v.rows[0].venueRecords.groups.map(g=>g.stage),completedKinds:v.rows[0].checkpoints.filter(j=>j.state==='done').map(j=>j.kind),genuineN:0,sourceGo:false}));
  }finally{if(child){await stop(child).catch(()=>{});}if(browser)await browser.close();if(server){server.closeAllConnections();await new Promise(r=>server.close(r));}await wait(10);await f.close();}
 });

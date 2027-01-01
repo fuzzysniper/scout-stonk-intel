@@ -20,7 +20,7 @@ const capture=async(changes={},options={})=>{
  return {e,calls,raw,binding};
 };
 test('actual published adapter and transitive files pinned; source OFF, no caller pin override',async()=>{
- assert.equal(ADAPTER_PIN.commit,'f40ccb5cd4673841b481555b9e43eaed6982abdf');assert.equal(ADAPTER_PIN.sourceEnabled,false);assert.equal(READ_TIMEOUT_MS,4500);
+ assert.equal(ADAPTER_PIN.commit,'f40ccb5cd4673841b481555b9e43eaed6982abdf');assert.equal(ADAPTER_PIN.sourceEnabled,false);assert.equal(READ_TIMEOUT_MS,7000);
  const dir=mkdtempSync(join(tmpdir(),'genesis-pin-'));try{for(const f of Object.keys(ADAPTER_PIN.files))cpSync(join(directory,f),join(dir,f));writeFileSync(join(dir,'adapter.mjs'),'// synthetic tamper');await assert.rejects(loadPinnedAdapter(dir),/source_pin/);}finally{rmSync(dir,{recursive:true,force:true});}
  assert.throws(()=>createBridgeBinding({published:{...published}}),/pinned_decoder/);
 });

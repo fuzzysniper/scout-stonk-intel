@@ -20,7 +20,7 @@ fence, serial read rules, timeout and streamed 262,144-byte bound. The only requ
 plan is `getMultipleAccounts([canonical addresses], {encoding:'base64',
 commitment:'finalized'})`, JSON-RPC id 1. `publicRpcRequest({enabled:false})` supplies a default-OFF server port to the
 same fixed public host used by A. It sends only that plan, omits credentials,
-refuses redirects, uses no cache and combines the worker abort with a4500ms
+refuses redirects, uses no cache and combines the worker abort with a7000ms
 timeout. It cannot accept another URL, headers, method or authentication. It is
 not installed in any runtime; endpoint suitability/rights still require approval. No DEX/Jupiter index reads, retries,
 transaction methods, alternate RPC or paid-provider fallback are available here.
@@ -28,7 +28,10 @@ transaction methods, alternate RPC or paid-provider fallback are available here.
 Exact mint, canonical curve/PumpSwap pool, WSOL quote, stage, finalized slot,
 account-set/owner/layout hashes, response hash and original receipt clocks are
 checked. The response hash is computed over the actual RPC response bytes. Account
-hashes are A's decoded-account hashes, not transaction signatures. Malformed,
+hashes are A's decoded-account hashes, not transaction signatures. A's exact
+unextended Token-2022 layouts (82-byte mint/165-byte vault) are accepted along with
+its extended layouts; A still validates owners, types, authorities and PDA identity.
+This does not assert all Token-2022 extension economics are supported. Malformed,
 missing, denied, rate-limited, late or unverified evidence fails the observation;
 the immutable admission and failed/missing job remain. These failures do not prove
 a mint disappeared or an exit failed. No sensitive exception or raw response is
@@ -56,8 +59,11 @@ and request-body limits are unchanged. No CA query string or public log is added
 
 The original database clocks, 5–10s initial window, nine horizons and tolerances
 are unchanged: 15s,30s,60s,3m,5m,15m,1h,6h,24h. The worker receives its actual SQL
-due/deadline. Only the explicit bridge assembly chooses `readTimeoutMs:4500`;
-ordinary workers retain 750ms. Remaining lease/ticket/window time always wins.
+due/deadline. Only the explicit bridge assembly chooses `readTimeoutMs:7000`;
+ordinary workers retain 750ms. The explicit server-only profile is
+`genesis-finalized-read/2`; the fixed request port uses the same7s bound. This is
+not an extension of initial/15s/30s windows (5s capture tolerance), eight-second
+leases, evidence age, source expiry or any provider budget. Remaining lease/ticket/window time always wins.
 A's recorded cold probes take several seconds; this increase is not evidence that
 public RPC can reliably meet a five-second tolerance. Late results are not saved
 as on-time and cannot repair a failed first capture. No evidence lifetime extends.
@@ -65,6 +71,35 @@ as on-time and cannot repair a failed first capture. No evidence lifetime extend
 The database, independent worker and retention configuration are still OFF and
 uninstalled. There is no browser-owned timer, ephemeral filesystem persistence,
 new scheduler or hosted SQL in this change.
+
+## Acceptance against the actual #331 examples
+
+`published-cases.test.mjs` pins the original protocol notes, fee review, protocol
+tests and worker-smoke JSON at the exact A commit. STD (the published post-bond
+example) and the published pre-bond example use A's actual PDA derivation/decoder.
+All reconstructed account bytes are explicitly synthetic, at a synthetic slot.
+Their hashes must differ from the reported historical RPC hashes. No private
+search history or new provider observation is included.
+
+A reports two historical stage probes,4899ms PRE_BOND and4854ms POST_BOND, both
+slot488606024. Its source tree contains their hashes/notes but not the raw
+getMultipleAccounts bodies. Independent raw replay is therefore **unavailable**,
+not a successful genuine acceptance. A's worker log reports5589ms for60s and a
+15s miss5ms beyond deadline. The log has no mint; do not attribute it to STD.
+Those records establish neither reliable throughput nor prospective N.
+
+New regression tests reproduced three failures before the correction: STD
+unextended vault rejection, unextended Token-2022 mint rejection and an
+insufficient4.5s profile. A separate failed-entry test reproduced an unsupported
+zero sensitivity. Tests now preserve invalid-extension/owner checks, original
+750ms default, absolute-window rejection and all source-OFF controls.
+
+The expanded real local PG18/TLS test uses synthetic data: browser closed, four
+worker processes, database crash/restart, immutable initial PRE_BOND, later
+POST_BOND, failed30s retained, and a60s capture delayed5589ms through the actual
+fixed request port with injected offline fetch. Measured local admission159.6ms,
+entry delay6228ms, slow receipt5725ms. These are local test measurements, not
+public RPC performance or hosted acceptance. No original request is retried.
 
 ## C consumption contract
 
@@ -83,7 +118,13 @@ Rows from this bridge add:
 A new pool is a separate observation group, not an independent mint, a verified
 migration timestamp, a cost-basis reset or a priced graduation episode. Existing
 reviewed priced-graduation rules are preserved and are not satisfied by A's reserve
-marks. No synthetic results establish genuine or executable N. Current N=0/0.
+marks. No synthetic results establish genuine or executable N. Current prospective N=0; executable N=0. Failed or purged initial records
+stay in the primary denominator. If any entry lacks a verified cost basis, the
+aggregate full-loss sensitivity stays null rather than imputing a zero return.
+
+C's #332 integration uses the same unchanged #330 API contract. Optional bridge
+metadata does not require editing its UI. Assemble the API and C under the same
+protected origin; copying static UI files alone does not install this backend.
 
 ## Assembly after separate approvals (not executed)
 
@@ -121,10 +162,13 @@ are not verified. No source acquisition occurred during this work.
 Set `SCOUT_GENESIS_A` to the exact archived A `genesis-live` directory with its
 locked dependencies, then run `node tests/scout-genesis-bridge/adapter.test.mjs`
 , `node tests/scout-genesis-bridge/worker.test.mjs` and
-`node tests/scout-genesis-bridge/request.test.mjs`. The new workflow additionally
+`node tests/scout-genesis-bridge/request.test.mjs`. Also run `published-cases`,
+`denominators` and `continuity` `.test.mjs` in that directory; the workflow archives
+the pinned public evidence notes needed by the acceptance tests. The new workflow additionally
 runs all unchanged parent/security tests, disposable PG18/TLS, actual Chromium
 browser-close/restart tests, types/lint/build/archive and original mobile/benchmark.
-Only synthetic identities/responses are used. No artifacts containing CA histories,
+Only synthetic response bytes are used. Two explicitly public #331 case identities
+are also tested; they are never represented as captured bytes or prospective samples. No artifacts containing CA histories,
 raw responses, traces, screenshots or credentials are uploaded.
 
 Rollback: leave this draft unmerged/uninstalled, or return a future assembly to the

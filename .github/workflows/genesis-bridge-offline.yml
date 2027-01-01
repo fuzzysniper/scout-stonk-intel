@@ -37,7 +37,7 @@ jobs:
         run: |
           git fetch origin f40ccb5cd4673841b481555b9e43eaed6982abdf
           mkdir -p "$RUNNER_TEMP/genesis-a"
-          git archive f40ccb5cd4673841b481555b9e43eaed6982abdf genesis-live/adapter.mjs genesis-live/protocol.mjs genesis-live/trades.mjs genesis-live/schedule.mjs genesis-live/package.json genesis-live/package-lock.json genesis-live/adapter.test.mjs genesis-live/protocol.test.mjs genesis-live/trades.test.mjs genesis-live/gate.mjs | tar -x -C "$RUNNER_TEMP/genesis-a"
+          git archive f40ccb5cd4673841b481555b9e43eaed6982abdf genesis-live/adapter.mjs genesis-live/protocol.mjs genesis-live/trades.mjs genesis-live/schedule.mjs genesis-live/package.json genesis-live/package-lock.json genesis-live/adapter.test.mjs genesis-live/protocol.test.mjs genesis-live/trades.test.mjs genesis-live/gate.mjs genesis-live/protocol-pins.md genesis-live/fee-review.md genesis-live/research/worker-smoke.json | tar -x -C "$RUNNER_TEMP/genesis-a"
           npm ci --prefix "$RUNNER_TEMP/genesis-a/genesis-live" --ignore-scripts --no-audit --no-fund
           echo "SCOUT_GENESIS_A=$RUNNER_TEMP/genesis-a/genesis-live" >> "$GITHUB_ENV"
           node "$RUNNER_TEMP/genesis-a/genesis-live/protocol.test.mjs"
@@ -59,6 +59,8 @@ jobs:
           node tests/scout-genesis-bridge/worker.test.mjs
           node tests/scout-genesis-bridge/request.test.mjs
           node tests/scout-genesis-bridge/continuity.test.mjs
+          node tests/scout-genesis-bridge/published-cases.test.mjs
+          node tests/scout-genesis-bridge/denominators.test.mjs
           node tests/scout-genesis/unit.test.mjs
           node tests/scout-genesis/postgres.test.mjs
       - name: Immutable parent scope replay (original assertion unchanged)
