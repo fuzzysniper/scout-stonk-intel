@@ -7,7 +7,7 @@ async function wire(page,{graduated=false,stale=false,missing=false,delay=null}=
  const records=new Map();let saves=0;
  await page.route('**/api/scout-genesis**',async route=>{
  const req=route.request(),path=new URL(req.url()).pathname;
- if(req.method()==='POST'){saves++;const x=req.postDataJSON();if(delay)await delay(x);const id=x.mint===M?ID:ID2;records.set(id,fixture({mint:x.mint,id,graduated,stale,missing}));return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({...ack(x.mint,x.requestId),observationId:id})}).catch(()=>{});}
+ if(req.method()==='POST'){saves++;const x=req.postDataJSON();if(delay)await delay(x);const id=x.mint===M?ID:ID2;records.set(id,fixture({mint:x.mint,id,graduated,stale,missing}));return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({...ack(x.mint,x.requestId),observationId:id,acceptedAt:records.get(id).report.rows[0].acceptedAt})}).catch(()=>{});}
  const values=[...records.values()];let data;
  if(path.endsWith('/index'))data={version:'genesis-index/1',asOf:Date.now(),sourceGo:false,total:values.length,truncated:false,rows:values.flatMap(v=>v.index.rows)};
  else if(path.endsWith('/health'))data=values[0]?.health||{version:'genesis-health/1',asOf:Date.now(),sourceGo:false,status:'inactive'};
@@ -26,12 +26,12 @@ test('one paste, one result, one reason, accepted receipt; nine checkpoints on t
  await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-result.png'),fullPage:true});
  if(info.project.name==='390'){const image=await page.screenshot({fullPage:false});console.log('GENESIS_MOBILE_IMAGE='+image.toString('base64'));}
  const details=page.getByText('Details & nine checkpoints',{exact:true});if(info.project.use.hasTouch)await details.tap();else await details.click();
- await expect(page.locator('[data-checkpoints="0"]>div')).toHaveCount(9);await expect(page.locator('#check-result')).toContainText('Last observed');await expect(page.locator('#check-result')).toContainText('Next due');await expect(page.locator('#check-result')).toContainText('Missed checks');
+ await expect(page.locator('#check-result [data-checkpoints="0"]>div')).toHaveCount(9);await expect(page.locator('#check-result')).toContainText('Last observed');await expect(page.locator('#check-result')).toContainText('Next due');await expect(page.locator('#check-result')).toContainText('Missed checks');
  await checks(page,g);await page.addStyleTag({content:':root{font-size:32px}'});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 test('reopen restores server index/detail; opening a saved record never POSTs again',async({page},info)=>{
  const g=await audit(page),w=await wire(page);await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('.genesis-result')).toBeVisible();
- await page.reload();expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual([]);await page.getByRole('tab',{name:'TRACKING',exact:true}).click();await expect(page.locator('[data-record="'+ID+'"]')).toBeVisible();await expect(page.locator('.horizons>div')).toHaveCount(9);
+ await page.reload();expect(await page.evaluate(()=>Object.keys(localStorage))).toEqual([]);await page.getByRole('tab',{name:'TRACKING',exact:true}).click();await expect(page.locator('[data-record="'+ID+'"]')).toBeVisible();await expect(page.locator('#tracking-content .horizons>div')).toHaveCount(9);
  await page.getByRole('button',{name:'Details',exact:true}).click();await expect(page.locator('.genesis-result')).toHaveAttribute('data-mint',M);await page.locator('#refresh').click();await expect(page.locator('#save-status')).toContainText('restored from private history');expect(w.saves).toBe(1);await checks(page,g);await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-reopened.png'),fullPage:true});
 });
 test('duplicate paste and Enter submit one UUID; failed acceptance remains retryable same ID',async({page})=>{
@@ -45,13 +45,13 @@ test('slow earlier acceptance and detail cannot overwrite newer CA',async({page}
 });
 test('offline, expired evidence and missed windows never become a live result',async({page},info)=>{
  const g=await audit(page);await wire(page,{stale:true,missing:true});await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('.verdict h3')).toHaveText('STALE EVIDENCE');
- await page.getByText('Details & nine checkpoints',{exact:true}).click();await expect(page.locator('[data-checkpoints="0"]')).toContainText('Missed');
+ await page.getByText('Details & nine checkpoints',{exact:true}).click();await expect(page.locator('#check-result [data-checkpoints="0"]')).toContainText('Missed');
  const before=g.calls.length;await page.context().setOffline(true);await page.locator('#refresh').click();await expect(page.locator('.verdict h3')).toHaveText('STALE EVIDENCE');await expect(page.locator('#check-result')).not.toContainText('live result');await expect(page.locator('#save-status')).toContainText('server accepted');
  await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-stale-missed-offline.png'),fullPage:true});await page.context().setOffline(false);await page.waitForTimeout(200);expect(g.calls.length).toBeLessThanOrEqual(before+2);await checks(page,g);
 });
 test('graduation preserves original and separate nine-horizon episode, sources one tap away',async({page},info)=>{
  const g=await audit(page),w=await wire(page,{graduated:true});await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('.bond-stage')).toContainText('Post-bond');
- await page.getByText('Details & nine checkpoints',{exact:true}).click();await expect(page.locator('.graduation')).toContainText('separate episode');await expect(page.locator('[data-checkpoints="0"]>div')).toHaveCount(9);await expect(page.locator('[data-checkpoints="1"]>div')).toHaveCount(9);
+ await page.getByText('Details & nine checkpoints',{exact:true}).click();await expect(page.locator('.graduation')).toContainText('separate episode');await expect(page.locator('#check-result [data-checkpoints="0"]>div')).toHaveCount(9);await expect(page.locator('#check-result [data-checkpoints="1"]>div')).toHaveCount(9);
  await page.getByText('Exact CA & evidence',{exact:true}).click();await expect(page.locator('#check-result')).toContainText('a'.repeat(64));await page.getByRole('button',{name:'Copy CA',exact:true}).focus();await page.waitForTimeout(1100);await expect(page.getByRole('button',{name:'Copy CA',exact:true})).toBeFocused();expect(w.saves).toBe(1);await checks(page,g);await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-graduation.png'),fullPage:true});
 });
 test('malformed detail fails closed, no fake substitute or extra provider calls',async({page})=>{
