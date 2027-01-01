@@ -35,3 +35,6 @@ C also retains legacy consumer/API/browser suites and adds strict ack/report/clo
 Coordination: B https://github.com/fuzzysniper/scout-stonk-intel/pull/329#issuecomment-8274162685; A https://github.com/fuzzysniper/scout-stonk-intel/pull/326#issuecomment-8274323356.
 
 Rollback: restore only C frontend/build/test files to the parent head. No installed worker, source, database, old Preview or production state changed.
+
+## B329 schedule-clock compatibility
+B's SQL schedules checkpoints from the step operation clock `t`, while the decision payload uses a separate `DEFAULT clock_timestamp()`. These may differ at millisecond resolution. C preserves the returned decision and due times separately, validates a common horizon schedule anchor after admission/source receipts and no later than decision insertion, and keeps the exact original 60-second receipt grace. It does not retime records or waive return math. Receipt details disclose the separate clocks. B should reconcile its documentation/clock semantics before hosted timing acceptance; this PR does not edit B's immutable schema.

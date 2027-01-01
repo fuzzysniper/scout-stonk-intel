@@ -28,10 +28,16 @@ export function readPrivateReport(r){
   if(b.state==='observed')need(d.decisionAt!==null&&b.priceUsd>0&&b.pool===d.evidence?.pool&&b.receivedAt>=d.decisionAt&&b.receivedAt<=d.decisionAt+30000&&b.receivedAt<=r.asOf&&(b.sourceAt===null||b.sourceAt>=d.decisionAt&&b.sourceAt<=b.receivedAt));
   else need(b.priceUsd===null);
   need(d.checkpoints&&same(Object.keys(d.checkpoints).sort(),Object.keys(HORIZONS).sort()));
-  const values=[];
+  const values=[];let scheduleAnchor=null;
   for(const [h,ms] of Object.entries(HORIZONS)){
    const q=d.checkpoints[h];need(q&&['pending','observed','missing','unpriced','unavailable','uncertain'].includes(q.state)&&optionalTime(q.dueAt)&&optionalTime(q.receivedAt)&&optionalTime(q.sourceAt)&&amount(q.priceUsd)&&amount(q.liquidityUsd)&&(q.reason===null||text(q.reason))&&(q.returnPct===null||number(q.returnPct)));
-   if(q.dueAt!==null)need(d.purged&&d.decisionAt===null?q.dueAt>=d.acceptedAt:d.decisionAt!==null&&q.dueAt===d.decisionAt+ms);
+   if(q.dueAt!==null){
+    const anchor=q.dueAt-ms;need(clock(anchor)&&anchor>=d.acceptedAt&&(scheduleAnchor===null||anchor===scheduleAnchor));scheduleAnchor=anchor;
+    // B329 schedules from its SQL operation clock; payload insertion has a separate clock.
+    // Preserve both. Never shift due dates or widen the original 60-second receipt windows.
+    if(d.decisionAt!==null)need(anchor<=d.decisionAt&&anchor>=Math.max(0,...(d.evidence?.sources||[]).map(s=>s.receivedAt)));
+    else need(d.purged);
+   }
    if(q.state==='observed'){
     need(b.state==='observed'&&q.priceUsd>0&&q.dueAt!==null&&q.receivedAt>=q.dueAt&&q.receivedAt<=q.dueAt+60000&&q.receivedAt<=r.asOf&&(q.sourceAt===null||q.sourceAt>=q.dueAt&&q.sourceAt<=q.receivedAt)&&near(q.returnPct,100*(q.priceUsd/b.priceUsd-1)));values.push(q.returnPct);
    }else need(q.returnPct===null);

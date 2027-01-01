@@ -25,7 +25,7 @@ export function privateCards(s,now,filter={}){
   (d.mint?'<code>'+esc(d.mint)+'</code><button data-copy="'+esc(d.mint)+'">Copy CA</button>':'')+
   '<p>'+esc(d.primary?'First private check in primary statistics.':'Repeat check retained; excluded from primary statistics.')+'</p><p>Saved '+esc(time(d.acceptedAt))+' · decision '+esc(time(d.decisionAt))+'</p><p>Entry MC is the decision snapshot. Price baseline: '+esc(d.baseline.state)+' · '+esc(time(d.baseline.receivedAt))+'</p>'+
   points.map(([h,q])=>'<p>'+h+' · '+esc(q.state)+' · receipt '+esc(time(q.receivedAt))+' · source '+esc(time(q.sourceAt))+(q.reason?' · '+esc(q.reason):'')+'</p>').join('')+
-  '<p>Six sampled prices; not continuous highs, fills or net returns. Graduation evaluation is unavailable and is not mixed into these outcomes.</p><p>Receipt '+esc(d.observationId)+'</p></details></article>';
+  '<p>Server schedule starts '+esc(time(d.checkpoints['1m'].dueAt?d.checkpoints['1m'].dueAt-60000:null))+'. The decision-record clock is separate; due times are preserved exactly.</p><p>Six sampled prices; not continuous highs, fills or net returns. Graduation evaluation is unavailable and is not mixed into these outcomes.</p><p>Receipt '+esc(d.observationId)+'</p></details></article>';
  }).join('');
 }
 export function privatePerformance(s){

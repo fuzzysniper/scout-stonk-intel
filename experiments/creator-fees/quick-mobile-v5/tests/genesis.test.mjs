@@ -72,3 +72,11 @@ test('retention tombstones retain known schedule without fabricating erased mint
  for(const q of Object.values(d.checkpoints))Object.assign(q,{state:'missing',receivedAt:null,sourceAt:null,priceUsd:null,liquidityUsd:null,returnPct:null});
  assert.equal(readPrivateReport(r).observations[0].mint,null);
 });
+
+test('B SQL operation clock and payload insertion clock may differ; never retime horizons or widen receipt grace',()=>{
+ const r=reportFixture(),d=r.observations[0];d.decisionAt=T+2;d.baseline.receivedAt=T+3;
+ assert.equal(readPrivateReport(r).observations[0].checkpoints['1m'].dueAt,T+60000);
+ const bad=structuredClone(r);bad.observations[0].checkpoints['5m'].dueAt++;assert.throws(()=>readPrivateReport(bad));
+ const beforeSource=structuredClone(r);for(const q of Object.values(beforeSource.observations[0].checkpoints))q.dueAt-=5;assert.throws(()=>readPrivateReport(beforeSource));
+ const late=structuredClone(r);late.observations[0].checkpoints['1m'].receivedAt=T+120001;assert.throws(()=>readPrivateReport(late));
+});
