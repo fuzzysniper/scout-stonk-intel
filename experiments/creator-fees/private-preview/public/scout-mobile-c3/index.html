@@ -18,6 +18,14 @@ select{font:inherit;min-height:44px;width:100%;max-width:100%;border:1px solid #
 
 /* Genesis: one result, one evidence state; details stay secondary. */
 h1{font-size:1.25rem;margin-bottom:12px}header{margin-bottom:14px}.bond-stage{font-size:.75rem;color:var(--muted);margin:0 0 8px}.verdict h3{font-size:1.35rem;letter-spacing:-.02em}.kicker{font-size:.68rem}.token{margin-top:10px}.segments button{padding:9px 5px;font-size:.8rem}.compact .token p{font-size:.78rem}#save-status{margin-bottom:6px}.track-card h3{overflow-wrap:anywhere}.tracking-head h2{font-size:1.2rem}
+
+/* Genesis mobile: one answer, one reason, evidence by disclosure. */
+.main-reason{font-size:1rem;line-height:1.5;color:#d8e6df;max-width:38em}
+.genesis-result .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.synthetic-label{background:#dfd6a4;color:#27230d;padding:7px 10px;font-size:.75rem;font-weight:700;border-radius:6px}
+.genesis-result .horizons strong{font-size:.78rem;font-weight:500}
+.track-values dd{font-variant-numeric:tabular-nums}
+.graduation{padding:8px 0}.bond-stage span{white-space:normal}
 </style></head><body><a class="skip" href="#check-panel">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD <span>/ SCOUT</span></span><span id="mode">Private · read-only</span></header>
 <section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="save-status" role="status"></div><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
 <section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="true">Genesis</button><button data-family="graduation" aria-pressed="false">Graduation</button><button data-family="second" aria-pressed="false">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>

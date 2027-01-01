@@ -9,10 +9,11 @@ import {readPublicReport} from './quick-tracking.mjs';
 import {quickCard} from './quick-view.mjs';
 import {trackingContent} from './tracking-view.mjs';
 import {createPrivateChecks,trackingLabel,radarPreference} from './private-checks.mjs';
-import {privatePort,newPairsPort} from './private-port.mjs';
-import {createPrivateSession} from './private-session.mjs';
-import {workerActive} from './tracking-report.mjs';
-import {privateItem} from './genesis-adapter.mjs';
+import {newPairsPort} from './private-port.mjs';
+import {privatePort} from './genesis-port.mjs';
+import {createGenesisSession} from './genesis-session.mjs';
+import {genesisTracking} from './genesis-view.mjs';
+
 import {readNewPairsReport,newPairItem} from './new-pairs-adapter.mjs';
 import {demoCheck,demoReport,QUICK_DEMO_TIME} from './quick-fixtures.mjs';
 const $=s=>document.querySelector(s),offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
@@ -22,13 +23,17 @@ const state={tab:'check',family:preference.read(),item:null,radar:[],kind:'initi
 let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
 const now=()=>state.synthetic?state.demoAt:Date.now(),key=()=>state.synthetic?'synthetic':'real';
 let ready=false;
-const session=createPrivateSession({port:offline?null:privatePort,changed:()=>{if(ready){applyPrivate();render();}}});
+const session=createGenesisSession({port:offline?null:privatePort,changed:()=>{if(ready){applyPrivate();render();}}});
 const checks=createPrivateChecks({port:offline?null:privatePort,changed:()=>{if(ready)render();}});
 function applyPrivate(){
  if(state.synthetic||!state.item)return;
- const r=checks.get(state.item.checkId),id=r?.ack?.receiptId||state.item.serverObservation?.observationId;
- const d=session.state.report?.observations.find(d=>d.observationId===id&&d.mint===state.item.mint);
- if(d){const previous=state.item;state.item={...privateItem(d),checkId:previous.checkId,fees:previous.fees,errors:previous.errors};}
+ const ack=checks.get(state.item.checkId)?.ack,id=ack?.receiptId||state.item.genesis?.row.id;
+ const detail=session.state.details[id];
+ if(detail?.row.mint===state.item.mint)state.item={...state.item,genesis:detail};
+}
+async function refreshPrivate(performance=false){
+ const ack=checks.get(state.item?.checkId)?.ack;
+ await session.refresh({id:state.tab==='check'?(ack?.receiptId||state.item?.genesis?.row.id):null,mint:state.tab==='check'?state.item?.mint:null,performance});
 }
 function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
 const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
@@ -45,13 +50,13 @@ function paint(node,html){
 }
 function newItems(){const r=state.newReports[key()];return r?r.rows.filter(x=>x.state!=='IGNORE').slice(0,5).map(d=>newPairItem(d,r)):[];}
 function render(){
- $('.skip').href='#'+state.tab+'-panel';$('#demo-banner').hidden=!state.synthetic;
+ $('.skip').href='#'+state.tab+'-panel';$('#demo-banner').hidden=!(state.synthetic||Object.values(session.state.details).some(d=>d.row.initial?.synthetic||d.row.checkpoints.some(c=>c.evidence?.synthetic)));
  $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · read-only';
  for(const tab of document.querySelectorAll('[role=tab]')){const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;$('#'+tab.dataset.tab+'-panel').hidden=!selected;}
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
  $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
- paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record,workerActive(session.state.health,Date.now())))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?'Server accepted tracking · restored from private history':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
@@ -59,11 +64,11 @@ function render(){
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
  $('#scan').disabled=state.busy||state.family==='graduation'||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
  paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'Genesis discovery unavailable':state.family==='graduation'?'Graduation data unavailable':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
- paint($('#tracking-content'),trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
+ paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }
-function show(tab){cancel();state.tab=tab;render();if(tab==='tracking'&&!state.synthetic&&!offline)void session.refresh();document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
+function show(tab){cancel();state.tab=tab;render();if(tab==='tracking'&&!state.synthetic&&!offline)void refreshPrivate(state.cohort==='performance');document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
 function apply(item,route,value){
  if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
  if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
@@ -86,9 +91,14 @@ async function lookup(mint,{force=false,origin='manual'}={}){
   const saved=checks.get(item.checkId);
   if(!offline&&!saved?.serviceInactive){
    // An accepted OR ambiguous request may already own acquisition. Never double it.
-   await session.refresh();if(ticket!==epoch)return;
+   await refreshPrivate();if(ticket!==epoch)return;
+   // Finite read-only receipt follow-up; never resubmit admission or start another acquisition.
+   for(let poll=0;saved?.status==='confirmed'&&!state.item.genesis?.row.initial&&poll<4&&!document.hidden;poll++){
+    await new Promise(resolve=>{const timer=setTimeout(done,2500);function done(){clearTimeout(timer);signal.removeEventListener('abort',done);resolve();}signal.addEventListener('abort',done,{once:true});});
+    if(ticket!==epoch||signal.aborted)return;await refreshPrivate();if(ticket!==epoch)return;
+   }
    applyPrivate();
-   if(!state.item.serverObservation?.evidence)$('#check-error').textContent=saved?.status==='confirmed'?'Saved. Waiting for the worker’s first evidence.':'Save unconfirmed. Retry tracking with the same check identity.';
+   if(!state.item.genesis?.row.initial)$('#check-error').textContent=saved?.status==='confirmed'?'Saved. Waiting for the worker’s first evidence.':'Save unconfirmed. Retry tracking with the same check identity.';
    return;
   }
   await client.idle(signal);if(ticket!==epoch)return;
@@ -137,18 +147,23 @@ $('#check-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(d
 $('#paste').addEventListener('click',async()=>{const ticket=epoch;try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}});
 $('#refresh').addEventListener('click',async()=>{
  const r=checks.get(state.item?.checkId);
- if(r&&!r.serviceInactive&&!offline){if(r.status==='unavailable'){checks.retry(r.checkId);await checks.settled(r.checkId);}await session.refresh();applyPrivate();render();return;}
+ if((r&&!r.serviceInactive||state.item?.genesis)&&!offline){if(r?.status==='unavailable'){checks.retry(r.checkId);await checks.settled(r.checkId);}await refreshPrivate();applyPrivate();render();return;}
  const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});
 });
-$('#refresh-tracking').addEventListener('click',()=>{if(!state.synthetic&&!offline)void session.refresh();});
+$('#refresh-tracking').addEventListener('click',()=>{if(!state.synthetic&&!offline)void refreshPrivate(state.cohort==='performance');});
 $('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)show(b.dataset.tab);
  if(b.dataset.family){cancel();state.family=b.dataset.family;preference.write(state.family);render();}
- if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
- if(b.dataset.retry){checks.retry(b.dataset.retry);await checks.settled(b.dataset.retry);if(!offline&&!state.synthetic)await session.refresh();}
+ if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();if(state.cohort==='performance'&&!state.synthetic&&!offline)void refreshPrivate(true);}
+ if(b.dataset.retry){checks.retry(b.dataset.retry);await checks.settled(b.dataset.retry);if(!offline&&!state.synthetic)await refreshPrivate();}
  if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;if(state.synthetic){state.item=[...newItems(),...state.radar].find(i=>i.mint===b.dataset.inspect)||placeholder(b.dataset.inspect);state.tab='check';render();}else lookup(b.dataset.inspect,{origin:state.tab==='radar'?state.family:'manual'});scrollTo(0,0);}
+ if(b.dataset.genesis){
+  cancel();const id=b.dataset.genesis,row=session.state.index?.rows.find(x=>x.id===id);
+  if(row?.mint){changeMode(false);state.tab='check';state.item={...placeholder(row.mint),genesis:session.state.details[id]||null};$('#ca').value=row.mint;render();const ticket=epoch;await session.refresh({id,mint:row.mint});if(ticket===epoch){const d=session.state.details[id];if(d){state.item.genesis=d;render();}else $('#check-error').textContent='Evidence unavailable. Retry from Tracking.';}}
+ }
+ if(b.hasAttribute('data-more-checks')){session.state.limit=Math.min(500,session.state.limit+5);render();}
  if(b.dataset.demo)synthetic(b.dataset.demo);
  if(b.dataset.case)synthetic(({Afterglow:'watch',GI:'pass',FIREWORK:'momentum',zCATS:'watch',WOFL:'watch'})[b.dataset.case],b.dataset.case);
  if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
@@ -176,6 +191,6 @@ document.addEventListener('toggle',async e=>{
  try{const value=await client.get('lookup',item.mint,signal);if(ticket===epoch&&state.item?.mint===item.mint){apply(state.item,'lookup',value);render();}}
  catch{if(ticket===epoch){state.item.errors.lookup='Fee evidence unavailable. Close and reopen to retry.';render();}}
 },true);
-setInterval(()=>{if(!state.synthetic)render();},15000);
+setInterval(()=>{if(!state.synthetic)render();},1000);
 const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared))$('#ca').value=shared;
 ready=true;render();

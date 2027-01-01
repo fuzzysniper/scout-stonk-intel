@@ -3,6 +3,7 @@ import {esc,usd,time,ago} from '../scout-forensics/view.mjs';
 import {fresh} from '../scout-forensics/model.mjs';
 import {composeCheck,ageLabel} from './quick-adapter.mjs';
 import {newLabel,newPairsReason} from './new-pairs-adapter.mjs';
+import {genesisCard} from './genesis-view.mjs';
 import {genesisDecision} from './genesis-adapter.mjs';
 const metric=(name,value)=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>';
 function token(item,synthetic,now,heading='h2'){
@@ -10,16 +11,17 @@ function token(item,synthetic,now,heading='h2'){
  return '<div class="token"><span class="logo" aria-label="'+(r.logo&&!synthetic?'Token logo':'Logo unavailable')+'">'+logo+'</span><div><'+heading+'>'+esc(r.symbol||'TOKEN')+'</'+heading+'><p>'+esc(r.name||'Token investigation')+'</p></div><strong>'+esc(usd(m.marketCap))+'<small>market cap'+(!fresh(m.fetched??r.observedAt,now)&&m.marketCap!=null?' · last known':'')+'</small></strong></div>';
 }
 export function quickCard(item,now,{synthetic=false,compact=false}={}){
+ if(item.genesis&&!compact)return genesisCard(item,now,fees(item.fees,now));
  const v=composeCheck(item,now,{synthetic}),g=genesisDecision(item,now,{synthetic}),m=item.market||item.row,current=fresh(m.fetched??item.row.observedAt,now);
  if(item.newPair){v.label=newLabel(item.newPair.state);v.state=({IGNORE:'pass',WATCH:'watch','QUICK FLIP CANDIDATE':'watch'})[item.newPair.state]||'unknown';v.reasons=[newPairsReason(item.newPair)];if(!fresh(item.newPair.at,now)){v.state='unknown';v.label='Not enough evidence yet';v.reasons=['The first observation is old. Check current evidence.'];}}
  const at=m.fetched??item.row.observedAt,knownTime=Number.isSafeInteger(at)&&at>0&&at<=now+15000;
  const state=current?v.state:'unknown',label=g.stateLabel;
  const reasons=current?v.reasons:[knownTime?'Evidence expired. Refresh to reassess.':'No current source observation is available.'];
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
- (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
+ (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
- '<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
+ '<details data-key="check-details"><summary>Details &amp; evidence</summary><details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
  '<details data-key="narrative"><summary>Narrative &amp; verified links</summary><p>No verified narrative or endorsement supplied. The exact-mint receipt remains available below.</p></details>'+
  '<details data-key="execution"><summary>Execution &amp; conviction</summary><p>Round-trip cost: unavailable. No two-sided executable quote, size or slippage evidence.</p><p>Rapid-flip characteristics describe the sampled window only. Longer-term conviction, bonding progress and graduation evaluation are not established.</p></details>'+
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
@@ -29,7 +31,7 @@ export function quickCard(item,now,{synthetic=false,compact=false}={}){
  (item.serverObservation?'<p>Age basis: '+esc(item.serverObservation.evidence?.ageBasis||'Unknown')+'</p>':'')+
  (item.serverObservation?.evidence?.sources||[]).map(s=>'<div class="receipt"><strong>'+esc(s.provider)+' · reported source</strong><p>Received '+esc(time(s.receivedAt))+' · measured '+esc(time(s.sourceAt))+'</p><code>'+esc(s.responseHash)+'</code></div>').join('')+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
- '<p>Current manual endpoints do not export bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
+ '<p>Current manual endpoints do not export bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details></details>')+
  '<p class="clock">'+esc(synthetic?'Synthetic snapshot':current?'Updated':'Last known')+' · '+esc(ago(m.fetched??item.row.observedAt,now))+'</p></article>';
 }
 function walletEvidence(item,v,now,synthetic){
