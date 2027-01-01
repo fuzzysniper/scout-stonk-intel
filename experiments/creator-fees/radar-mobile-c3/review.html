@@ -18,6 +18,18 @@ select{font:inherit;min-height:44px;width:100%;max-width:100%;border:1px solid #
 
 /* Genesis: one result, one evidence state; details stay secondary. */
 h1{font-size:1.25rem;margin-bottom:12px}header{margin-bottom:14px}.bond-stage{font-size:.75rem;color:var(--muted);margin:0 0 8px}.verdict h3{font-size:1.35rem;letter-spacing:-.02em}.kicker{font-size:.68rem}.token{margin-top:10px}.segments button{padding:9px 5px;font-size:.8rem}.compact .token p{font-size:.78rem}#save-status{margin-bottom:6px}.track-card h3{overflow-wrap:anywhere}.tracking-head h2{font-size:1.2rem}
+
+/* Genesis mobile: one answer, one reason, evidence by disclosure. */
+.main-reason{font-size:1rem;line-height:1.5;color:#d8e6df;max-width:38em}
+.genesis-result .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.synthetic-label{background:#dfd6a4;color:#27230d;padding:7px 10px;font-size:.75rem;font-weight:700;border-radius:6px}
+.genesis-result .horizons strong{font-size:.78rem;font-weight:500}
+.track-values dd{font-variant-numeric:tabular-nums}
+.graduation{padding:8px 0}.bond-stage span{white-space:normal}
+
+/* GENESIS essentials stay readable before technical disclosures. */
+.genesis-result .token-age{font-size:.75rem;margin-top:3px}.genesis-facts{gap:12px}.genesis-facts>div:last-child dd{font-size:.9rem}.genesis-result .token{margin-bottom:8px}.genesis-result .main-reason{font-size:.94rem;line-height:1.4;margin-bottom:8px}.genesis-result .verdict{padding-bottom:8px}.genesis-result .verdict h3{font-size:1.2rem;margin-bottom:8px}[data-tracking-state=delayed],[data-tracking-state=missed]{color:var(--amber)}[data-tracking-state=active]{color:var(--mint)}
+.flow-summary{font-size:.82rem;color:var(--muted);margin:0 0 12px}
 </style></head><body><a class="skip" href="#check-panel">Skip to content</a><div id="demo-banner" class="demo-banner" role="region" aria-label="Synthetic review mode" hidden>DEMO / SYNTHETIC · No live token claims</div><main><header><svg viewBox="0 0 64 64" role="img" aria-label="UNFARMD sheep"><path d="M17 21C16 16 19 12 24 12C24 7 30 6 33 10C38 6 44 9 44 14C49 14 51 18 48 22L60 21C60 26 56 29 54 29L54 33L51 33L51 36L47 36L47 29L44 30L44 39C43 49 39 56 32 56C25 56 20 49 19 39L18 29C10 32 5 29 4 21L17 23Z"/></svg><span class="wordmark">UNFARMD <span>/ SCOUT</span></span><span id="mode">Private · read-only</span></header>
 <section id="check-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-check"><h1>Check</h1><form id="check-form"><label class="sr-only" for="ca">Solana contract address</label><input id="ca" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a Solana CA" aria-describedby="check-status check-error"><button type="button" id="paste">Paste</button></form><p id="check-status" class="status" role="status"></p><p id="check-error" class="error" role="alert"></p><div id="save-status" role="status"></div><div id="check-result"></div><button id="refresh" class="text-action" hidden>Refresh check</button></section>
 <section id="radar-panel" role="tabpanel" tabindex="-1" aria-labelledby="tab-radar" hidden><div class="page-title"><h1>Radar</h1><button id="scan" class="primary">Scan</button></div><div class="segments" role="group" aria-label="Discovery family"><button data-family="new" aria-pressed="true">Genesis</button><button data-family="graduation" aria-pressed="false">Graduation</button><button data-family="second" aria-pressed="false">Second Wave</button></div><p id="radar-status" class="status" role="status"></p><p id="radar-error" class="error" role="alert"></p><div id="radar-results"></div></section>
@@ -1095,7 +1107,7 @@ function createPrivateChecks({port=null,clock=Date.now,id=()=>crypto.randomUUID(
   clear(){generation++;entries.clear();changed();}
  };
 }
-function trackingLabel(entry,active=false){return entry?.status==='confirmed'?(entry.ack?.background==='blocked'?'Saved · collection blocked':active?'Tracking automatically ✓':'Saved ✓ · collection unconfirmed'):entry?.status==='saving'?'Saving…':'Tracking unavailable — retry';}
+function trackingLabel(entry,active=false){if(entry?.status==='confirmed'&&entry.ack?.contractVersion==='genesis-check/1')return 'Saved ✓ · server accepted tracking; worker unconfirmed';return entry?.status==='confirmed'?(entry.ack?.background==='blocked'?'Saved · collection blocked':active?'Tracking automatically ✓':'Saved ✓ · collection unconfirmed'):entry?.status==='saving'?'Saving…':'Tracking unavailable — retry';}
 function radarPreference(storage){
  const key='scout.radar.mode.v1';
  return {read(){try{const value=storage.getItem(key);return ['second','graduation'].includes(value)?value:'new';}catch{return 'new';}},
@@ -1228,12 +1240,361 @@ function trackingContent({privateRows=[],newReport=null,quickReport=null,cohort=
 
 return {displayRows,filterTracking,trackingContent};
 })();
-modules["quick-view.mjs"]=(()=>{
+modules["genesis-client.mjs"]=(()=>{
+// C-owned UI composes this NEW port explicitly; no mutation of legacy privatePort or local storage.
+function genesisPort({enabled=false,fetcher=globalThis.fetch}={}){
+ if(!enabled)return null;
+ const read=async(path,options={})=>{const r=await fetcher(path,{credentials:'same-origin',cache:'no-store',redirect:'error',...options});if(!r.ok)throw Error('Private GENESIS unavailable');return r.json();};
+ return Object.freeze({version:'genesis-ui/1',async save({mint,requestId,signal}){
+  const r=await read('/api/scout-genesis',{method:'POST',signal,headers:{'Content-Type':'application/json','X-Scout-Intent':'GENESIS_CHECK_AND_TRACK'},body:JSON.stringify({version:'genesis-check/1',requestId,mint})});
+  if(r.version!=='genesis-check/1'||r.status!=='accepted'||r.requestId!==requestId||r.mint!==mint||!Number.isSafeInteger(r.acceptedAt)||typeof r.observationId!=='string')throw Error('Durable GENESIS save unconfirmed');return {...r,durable:true,backgroundVerified:false};
+ },tracking:()=>read('/api/scout-genesis'),index:()=>read('/api/scout-genesis/index'),detail:({id})=>{if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id))throw Error('Invalid observation');return read('/api/scout-genesis/check/'+id);},health:()=>read('/api/scout-genesis/health'),performance:()=>read('/api/scout-genesis/performance'),stop:()=>read('/api/scout-genesis/stop',{method:'POST',headers:{'X-Scout-Intent':'STOP_GENESIS_TRACKING'}})});
+}
 
+return {genesisPort};
+})();
+modules["genesis-transport.mjs"]=(()=>{
+const {genesisPort}=modules["genesis-client.mjs"];
+const {isMint}=modules["../scout-forensics/model.mjs"];
+const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(x);
+function genesisReceipt(r,x){
+ if(r?.version!=='genesis-check/1'||r.status!=='accepted'||!uuid(x.checkId)||r.requestId!==x.checkId||r.mint!==x.mint||!isMint(r.mint)||!uuid(r.observationId)||!Number.isSafeInteger(r.acceptedAt)||r.acceptedAt<=0||r.acceptedAt>253402300799999||typeof r.primary!=='boolean'||typeof r.duplicate!=='boolean'||r.background!=='not-verified'||r.sourceGo!==false)throw Error('Server acceptance could not be verified.');
+ return {contractVersion:r.version,checkId:r.requestId,mint:r.mint,receiptId:r.observationId,savedAt:r.acceptedAt,durable:true,primary:r.primary,duplicate:r.duplicate,background:r.background,backgroundVerified:false};
+}
+function createGenesisPort({enabled=false,fetcher=globalThis.fetch,timeoutMs=10000,maxBytes=2000000}={}){
+ if(!enabled)return null;
+ let active=0,total=0;
+ async function request(path,o,signal,capture=()=>{}){
+  if(globalThis.navigator?.onLine===false)throw Error('Offline. Previous receipts are last known.');
+  if(!/^\/api\/scout-genesis(?:\/(?:index|health|performance)|\/check\/[a-f0-9-]{36})?$/.test(path)||o.credentials!=='same-origin'||o.redirect!=='error'||(o.method==='POST'&&path!=='/api/scout-genesis'))throw Error('Unsupported private request.');
+  if(active>=2||total>=160)throw Error('Private request limit reached.');
+  active++;total++;const controller=new AbortController(),abort=()=>controller.abort();
+  signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
+  let reader,timer;
+  try{
+   return await Promise.race([(async()=>{
+    const r=await fetcher(path,{...o,signal:controller.signal});
+    if(r.redirected||!r.headers.get('content-type')?.toLowerCase().startsWith('application/json'))throw Error('Private response unavailable.');
+    if(Number(r.headers.get('content-length'))>maxBytes)throw Error('Private response too large.');
+    reader=r.body?.getReader();if(!reader)throw Error('Private response missing.');
+    let size=0;const chunks=[];
+    for(;;){const v=await reader.read();if(v.done)break;size+=v.value.byteLength;if(size>maxBytes)throw Error('Private response too large.');chunks.push(v.value);}
+    const bytes=new Uint8Array(size);let n=0;for(const c of chunks){bytes.set(c,n);n+=c.length;}
+    const value=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));if(controller.signal.aborted)throw Error('Cancelled.');
+    capture(value,r.status);return {ok:r.ok,status:r.status,json:async()=>value};
+   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{abort();reject(Error('Private request timed out.'));},timeoutMs);})]);
+  }finally{active--;clearTimeout(timer);signal?.removeEventListener('abort',abort);abort();void reader?.cancel().catch(()=>{});}
+ }
+ const client=(signal,capture)=>genesisPort({enabled:true,fetcher:(path,o)=>request(path,o,signal,capture)});
+ return Object.freeze({uiVersion:'scout-private-ui/1',contractVersion:'genesis-check/1',
+  async save(x){let wire,status;try{await client(x.signal,(v,s)=>{wire=v;status=s;}).save({mint:x.mint,requestId:x.checkId,signal:x.signal});}
+   catch{const error=Error('Tracking unavailable — retry');error.serviceInactive=status===503&&wire?.version==='genesis-tracking/1'&&wire.status==='inactive'&&wire.sourceGo===false&&wire.activation===false;throw error;}
+   if(status!==202)throw Error('Server acceptance could not be verified.');return genesisReceipt(wire,x);
+  },
+  index:({signal}={})=>client(signal).index(),
+  detail:({id,signal}={})=>client(signal).detail({id}),
+  health:({signal}={})=>client(signal).health(),
+  performance:({signal}={})=>client(signal).performance()
+ });
+}
+
+return {uuid,genesisReceipt,createGenesisPort};
+})();
+modules["genesis-bridge.mjs"]=(()=>{
+// Small dependency-free validator so the original normalized port can retain sanitized A facts.
+const {isMint}=modules["../scout-forensics/model.mjs"];
+const mint=isMint;
+const need=(ok,reason)=>{if(!ok)throw Error(reason);};
+const exact=(o,ks)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join()===ks.slice().sort().join();
+const integer=n=>Number.isSafeInteger(n)&&n>=0;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+function validateBridgeEvidence(x){
+ need(exact(x,['version','adapterCommit','mint','stage','pool','quoteMint','curve','slot','finality','sourceAt','requestStartedAt','receivedAt','finalizedReceivedAt','responseHash','accounts','reserveMarkSol','markKind','economics','reason']),'genesis_bridge_metadata');
+ need(x.version==='genesis-live-bridge/1'&&x.adapterCommit==='f40ccb5cd4673841b481555b9e43eaed6982abdf'&&mint(x.mint),'genesis_bridge_metadata_identity');
+ need(['PRE_BOND','MIGRATING','POST_BOND','UNKNOWN'].includes(x.stage)&&[x.pool,x.quoteMint,x.curve].every(v=>v===null||mint(v)),'genesis_bridge_metadata_venue');
+ need(x.sourceAt===null&&[x.requestStartedAt,x.receivedAt,x.finalizedReceivedAt].every(integer)&&x.requestStartedAt<=x.finalizedReceivedAt&&x.finalizedReceivedAt<=x.receivedAt,'genesis_bridge_metadata_clock');
+ need((x.slot===null||integer(x.slot)&&x.slot>0)&&['finalized','unavailable'].includes(x.finality)&&(x.responseHash===null||hash(x.responseHash)),'genesis_bridge_metadata_source');
+ need(Array.isArray(x.accounts)&&x.accounts.length<=6,'genesis_bridge_accounts');
+ const seen=new Set();for(const a of x.accounts){need(exact(a,['address','owner','size','sha256'])&&mint(a.address)&&mint(a.owner)&&integer(a.size)&&a.size>0&&a.size<=49152&&hash(a.sha256)&&!seen.has(a.address),'genesis_bridge_account');seen.add(a.address);}
+ need(x.reserveMarkSol===null||typeof x.reserveMarkSol==='number'&&Number.isFinite(x.reserveMarkSol)&&x.reserveMarkSol>=0,'genesis_bridge_mark');
+ need(x.markKind==='marginal-reserve-ratio-not-executable'&&x.economics==='unavailable'&&[null,'unverified_or_unavailable'].includes(x.reason),'genesis_bridge_limits');
+ return x;
+}
+
+/** Observation grouping, NOT a verified migration time or a new priced paper position.
+ * Missing/failed windows are kept separately, never assigned a retrospectively guessed stage. */
+function venueRecords(row){
+ const groups=[],unobserved=[];let last=null;
+ for(const j of [...row.checkpoints].sort((a,b)=>a.dueAt-b.dueAt||a.kind.localeCompare(b.kind))){
+  const e=j.evidence,info=e?.adapterEvidence;
+  if(!info){unobserved.push({kind:j.kind,state:j.state,reason:j.reason??'no_bridge_evidence'});continue;}
+  validateBridgeEvidence(info);
+  const identity=JSON.stringify([e.stage,e.pool,e.quoteMint]);
+  if(identity!==last){groups.push({stage:e.stage,pool:e.pool,quoteMint:e.quoteMint,firstObservedAt:e.receivedAt,verifiedTransitionAt:null,pricedBaseline:null,records:[]});last=identity;}
+  groups.at(-1).records.push({kind:j.kind,dueAt:j.dueAt,receivedAt:e.receivedAt,sourceAt:e.sourceAt,slot:info.slot,responseHash:info.responseHash});
+ }
+ return {version:'genesis-venue-records/1',groups,unobserved,missingCount:unobserved.filter(x=>['missing','failed','uncertain'].includes(x.state)).length,pendingCount:unobserved.filter(x=>['pending','leased'].includes(x.state)).length,independentSamples:false,economicContinuity:'unverified; no cost-basis reset or compounded returns'};
+}
+
+// C display boundary: retain B's exact /1 semantics, never promote marks or receipt clocks.
+function validateAdapterEvidence(e){
+ const x=e.adapterEvidence;if(x===undefined)return;
+ validateBridgeEvidence(x);
+ need(x.mint===e.mint&&x.stage===e.stage&&x.pool===e.pool&&x.quoteMint===e.quoteMint&&x.receivedAt===e.receivedAt,'Bridge identity conflict');
+ need(e.sourceAt===null&&e.priceUsd===null&&e.priceVerified===false&&e.liquidityUsd===null&&e.ageMs===null&&e.quotes.length===0&&e.graduation===null&&e.classification==='INSUFFICIENT EVIDENCE','Bridge economics conflict');
+ need(e.sources.length===1&&e.sources[0].id==='solana-finalized'&&e.sources[0].responseHash===x.responseHash&&e.sources[0].receivedAt===x.finalizedReceivedAt,'Bridge source conflict');
+ const known=e.stage!=='UNKNOWN';
+ need(known?x.finality==='finalized'&&integer(x.slot)&&x.slot>0&&x.reason===null&&x.quoteMint==='So11111111111111111111111111111111111111112'&&mint(x.curve)&&x.accounts.length===(e.stage==='POST_BOND'?6:3):x.finality==='unavailable'&&x.slot===null&&x.accounts.length===0,'Bridge finality conflict');
+ need(e.stage==='PRE_BOND'?x.pool===x.curve:e.stage==='POST_BOND'?mint(x.pool):x.pool===null,'Bridge venue conflict');
+}
+function validateVenueRecords(r){
+ const has=r.checkpoints.some(c=>c.evidence?.adapterEvidence);
+ need(has?r.venueRecords!==undefined:r.venueRecords===undefined,'Bridge grouping unavailable');
+ if(has)need(JSON.stringify(r.venueRecords)===JSON.stringify(venueRecords(r)),'Bridge grouping conflicts with receipts');
+}
+
+return {validateBridgeEvidence,venueRecords,validateAdapterEvidence,validateVenueRecords};
+})();
+modules["genesis-model.mjs"]=(()=>{
+const {validateAdapterEvidence,validateVenueRecords}=modules["genesis-bridge.mjs"];
+const {isMint}=modules["../scout-forensics/model.mjs"];
+const {uuid}=modules["genesis-transport.mjs"];
+const GENESIS_HORIZONS=Object.freeze({'15s':15000,'30s':30000,'60s':60000,'3m':180000,'5m':300000,'15m':900000,'1h':3600000,'6h':21600000,'24h':86400000});
+const GENESIS_DIGEST='b2a1822938aacd76ac1fcd29da09a33703797173e804b2ff5730035488e61e38';
+const states=['pending','leased','done','failed','missing','uncertain'],phases=['PRE_BOND','MIGRATING','POST_BOND','UNKNOWN'];
+const n=x=>Number.isSafeInteger(x)&&x>=0&&x<=253402300799999;
+const finite=x=>typeof x==='number'&&Number.isFinite(x);
+const text=x=>typeof x==='string'&&x.length<=200;
+const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+function need(x){if(!x)throw Error('Incompatible GENESIS evidence.');}
+function envelope(x,version){need(x?.version===version&&n(x.asOf)&&x.sourceGo===false);}
+function identity(r){need(uuid(r.id)&&(r.mint===null||isMint(r.mint))&&n(r.acceptedAt)&&typeof r.primary==='boolean'&&typeof r.purged==='boolean'&&(r.mint!==null||r.purged));}
+function readGenesisIndex(x){
+ envelope(x,'genesis-index/1');need(n(x.total)&&typeof x.truncated==='boolean'&&Array.isArray(x.rows)&&x.rows.length<=500&&x.total>=x.rows.length&&x.truncated===(x.total>x.rows.length));
+ const ids=new Set();for(const r of x.rows){identity(r);need(!ids.has(r.id)&&r.acceptedAt<=x.asOf);ids.add(r.id);need(r.states&&typeof r.states==='object'&&!Array.isArray(r.states));let count=0;for(const [k,v] of Object.entries(r.states)){need(states.includes(k)&&n(v)&&v<=20);count+=v;}need(count<=20);}
+ return x;
+}
+function evidence(e,mint,asOf){
+ if(e===null)return;
+ need(e?.version==='genesis-normalized/1'&&e.mint===mint&&typeof e.synthetic==='boolean'&&phases.includes(e.stage)&&['observed','failed_launch','disappeared','unavailable','unsupported'].includes(e.state));
+ need(n(e.receivedAt)&&e.receivedAt<=asOf&&(e.sourceAt===null||(n(e.sourceAt)&&e.sourceAt<=e.receivedAt)));
+ for(const k of ['priceUsd','liquidityUsd'])need(e[k]===null||(finite(e[k])&&e[k]>=0));
+ need(e.ageMs===null||n(e.ageMs));need(typeof e.priceVerified==='boolean'&&(e.pool===null||isMint(e.pool))&&(e.quoteMint===null||isMint(e.quoteMint)));
+ need(['PASS','WATCH','MOMENTUM','INSUFFICIENT EVIDENCE'].includes(e.classification)&&text(e.ruleVersion)&&Array.isArray(e.sources)&&e.sources.length>0&&e.sources.length<=8&&Array.isArray(e.quotes)&&e.quotes.length<=6);
+ for(const s of e.sources)need(/^[a-z0-9_-]{1,40}$/.test(s.id)&&hash(s.responseHash)&&n(s.receivedAt)&&s.receivedAt<=e.receivedAt&&s.rights===(e.synthetic?'synthetic':'private-research-approved'));
+ validateAdapterEvidence(e);
+ if(e.graduation!==null){const g=e.graduation;need(g&&e.stage==='POST_BOND'&&g.mint===mint&&isMint(g.fromPool)&&g.fromPool!==g.toPool&&g.toPool===e.pool&&g.identityVerified===true&&n(g.occurredAt)&&g.occurredAt<=e.receivedAt&&hash(g.responseHash)&&e.sources.some(s=>s.responseHash===g.responseHash));}
+}
+function readGenesisDetail(x,{id,mint=null}={}){
+ envelope(x,'genesis-tracking/1');need(x.protocolDigest===GENESIS_DIGEST&&x.retentionDays===7&&Array.isArray(x.rows)&&x.rows.length===1&&n(x.total)&&typeof x.truncated==='boolean');
+ const r=x.rows[0];identity(r);need(r.id===id&&(mint===null||r.mint===mint||r.purged)&&r.acceptedAt<=x.asOf);evidence(r.initial,r.mint,x.asOf);
+ need(Array.isArray(r.episodes)&&r.episodes.length>=1&&r.episodes.length<=2&&Array.isArray(r.checkpoints)&&r.checkpoints.length>=10&&r.checkpoints.length<=20);
+ const eps=new Set();for(const ep of r.episodes){need([0,1].includes(ep.episode)&&!eps.has(ep.episode)&&n(ep.observedAt)&&ep.observedAt>=r.acceptedAt&&ep.observedAt<=x.asOf&&phases.includes(ep.stage)&&['priced','unavailable'].includes(ep.baselineState)&&ep.independentMint===false);eps.add(ep.episode);evidence(ep.baseline,r.mint,x.asOf);if(ep.baseline)need(ep.stage===ep.baseline.stage);}
+ need(eps.has(0));
+ const kinds=new Set();for(const c of r.checkpoints){
+  need(/^e[01]\/(initial|event|15s|30s|60s|3m|5m|15m|1h|6h|24h)$/.test(c.kind)&&!kinds.has(c.kind)&&states.includes(c.state)&&n(c.dueAt)&&n(c.deadline)&&c.dueAt>=r.acceptedAt&&c.deadline>=c.dueAt&&c.deadline-c.dueAt<=60000&&(c.reason===null||text(c.reason)));kinds.add(c.kind);
+  need(['fresh-at-receipt','stale-at-receipt','unknown','unavailable'].includes(c.freshness));evidence(c.evidence,r.mint,x.asOf);
+  if(c.evidence)need(c.state==='done'&&c.evidence.receivedAt>=c.dueAt&&c.evidence.receivedAt<=c.deadline);
+  need(Array.isArray(c.economics)&&c.economics.length===3);const sizes=new Set();for(const e of c.economics){need([5,25,100].includes(e.sizeUsd)&&!sizes.has(e.sizeUsd)&&['paper_exit','observed_exit_failure','unavailable'].includes(e.state)&&(e.netReturn===null||finite(e.netReturn)));sizes.add(e.sizeUsd);need(e.state==='paper_exit'?finite(e.netReturn):e.netReturn===null);}
+ }
+ need(kinds.has('e0/initial'));for(const ep of eps)for(const h of Object.keys(GENESIS_HORIZONS))need(kinds.has('e'+ep+'/'+h));
+ validateVenueRecords(r);
+ return {row:r,asOf:x.asOf};
+}
+function readGenesisHealth(x){
+ envelope(x,'genesis-health/1');need(['inactive','stopped','blocked','delayed','healthy','unavailable'].includes(x.status));
+ for(const k of ['lastTick','lastSource','nextDue'])need(x[k]===undefined||x[k]===null||(typeof x[k]==='string'&&x[k].length<=40&&Number.isFinite(Date.parse(x[k]))));
+ for(const k of ['overdue','missing','uncertain','reservedCalls','dailyLimit','reservedToday'])need(x[k]===undefined||n(x[k]));
+ return x;
+}
+function genesisWorkerActive(x,now){
+ const t=Date.parse(x?.lastTick);return x?.status==='healthy'&&(x.uncertain??0)===0&&n(now)&&now>=x.asOf&&now-x.asOf<=120000&&Number.isFinite(t)&&t<=now&&now-t<=120000;
+}
+function readGenesisPerformance(x){
+ envelope(x,'genesis-performance/1');need(x.result==='INSUFFICIENT EVIDENCE'&&n(x.primaryChecks)&&n(x.repeatedChecksExcluded)&&n(x.genuinePrimaryCount)&&x.genuinePrimaryCount<=x.primaryChecks&&typeof x.truncated==='boolean');
+ for(const h of Object.keys(GENESIS_HORIZONS)){const a=x.byHorizon?.[h];need(Array.isArray(a)&&a.length===3);for(const [i,r] of a.entries()){need(r.sizeUsd===[5,25,100][i]&&r.denominator===x.primaryChecks);for(const k of ['executable','observedExitFailures','unavailable'])need(n(r[k]));need(r.executable+r.observedExitFailures+r.unavailable===r.denominator);for(const k of ['medianNetReturn','meanNetReturn','coverage','fullLossMissingScenarioMean'])need(r[k]===null||finite(r[k]));}}
+ need(x.graduation?.probability===null);for(const k of ['preBond','verifiedGraduations','complete24h'])need(n(x.graduation[k]));return x;
+}
+function latestGenesis(r){return [r.initial,...r.checkpoints.map(c=>c.evidence)].filter(Boolean).sort((a,b)=>b.receivedAt-a.receivedAt)[0]||null;}
+function phaseLabel(stage){return ({PRE_BOND:'Pre-bond',MIGRATING:'Migrating',POST_BOND:'Post-bond',UNKNOWN:'Phase unknown'})[stage]||'Phase unknown';}
+function genesisSummary(r,now){
+ const e=latestGenesis(r),current=e&&e.sourceAt!==null&&e.sourceAt<=now&&now-e.sourceAt<=3000;
+ const unknownClock=e&&(e.sourceAt===null||e.sourceAt>now);
+ const label=!e?'WAITING FOR EVIDENCE':unknownClock?'INSUFFICIENT DATA':!current?'STALE EVIDENCE':e.state!=='observed'?'INSUFFICIENT DATA':e.classification==='INSUFFICIENT EVIDENCE'?'INSUFFICIENT DATA':e.classification;
+ const reason=!e?'The server accepted this check; the first observation is not available.':unknownClock?'The source clock is unavailable or ahead of this device; freshness is unknown.':!current?'This is the last observed evidence. Refresh before reassessing.':e.state==='failed_launch'?'The source reports a failed launch.':e.state==='disappeared'?'The token disappeared from the returned source; the cause is unknown.':e.state!=='observed'?'The source could not establish current token evidence.':e.classification==='PASS'?'The server’s evidence supports caution; inspect the source receipts.':e.classification==='MOMENTUM'?'The server reports momentum in this observation, not a prediction.':e.classification==='WATCH'?'The available evidence warrants a closer look.':'There is not enough evidence to assess this token.';
+ const pending=r.checkpoints.filter(c=>['pending','leased'].includes(c.state)),future=pending.filter(c=>c.deadline>=now).sort((a,b)=>a.dueAt-b.dueAt);
+ return {e,current,label,reason,phase:phaseLabel(e?.stage),lastObserved:e?.receivedAt??null,nextDue:future[0]?.dueAt??null,missed:r.checkpoints.filter(c=>c.state==='missing').length,overdue:pending.filter(c=>c.deadline<now).length};
+}
+
+function genesisTrackingState({row=null,entry=null,health=null,error=null,online=true,now=Date.now()}={}){
+ const saved=!!row||entry?.status==='confirmed',missed=row?.checkpoints?.filter(c=>c.state==='missing').length||0;
+ const overdue=row?.checkpoints?.filter(c=>['pending','leased'].includes(c.state)&&c.deadline<now).length||0;
+ const unavailable=row?.checkpoints?.filter(c=>['failed','uncertain'].includes(c.state)).length||0;
+ const tail=(missed?' · '+missed+' missed':'')+(unavailable?' · '+unavailable+' unavailable':'');
+ if(!saved)return {state:entry?.status==='saving'?'saving':'unavailable',label:entry?.status==='saving'?'Saving…':'Tracking unavailable — retry',missed};
+ if(!online)return {state:'unavailable',label:'Saved · offline'+tail,missed};
+ const freshHealth=health&&health.asOf<=now&&now-health.asOf<=120000;
+ if(freshHealth&&health.status==='stopped')return {state:'stopped',label:'Saved · collection stopped'+tail,missed};
+ if(freshHealth&&health.status==='blocked')return {state:'unavailable',label:'Saved · collection blocked'+tail,missed};
+ if(overdue||freshHealth&&health.status==='delayed')return {state:'delayed',label:'Delayed'+(overdue?' · '+overdue+' overdue':'')+tail,missed};
+ if(error)return {state:'unavailable',label:'Saved · status unavailable'+tail,missed};
+ const pending=row?.checkpoints?.some(c=>['pending','leased'].includes(c.state));
+ if(genesisWorkerActive(health,now)&&pending)return {state:'active',label:'Actively tracking'+tail,missed};
+ if(unavailable)return {state:'unavailable',label:'Saved · '+unavailable+' checkpoints unavailable'+(missed?' · '+missed+' missed':''),missed};
+ if(missed)return {state:'missed',label:'Saved · '+missed+' missed checks',missed};
+ if(Array.isArray(row?.checkpoints)&&!pending)return {state:'saved',label:'Saved · checks complete',missed};
+ return {state:'saved',label:'Saved · tracking unconfirmed',missed};
+}
+
+return {GENESIS_HORIZONS,GENESIS_DIGEST,readGenesisIndex,readGenesisDetail,readGenesisHealth,genesisWorkerActive,readGenesisPerformance,latestGenesis,phaseLabel,genesisSummary,genesisTrackingState};
+})();
+modules["genesis-session.mjs"]=(()=>{
+const {readGenesisIndex,readGenesisDetail,readGenesisHealth,readGenesisPerformance}=modules["genesis-model.mjs"];
+function createGenesisSession({port=null,changed=()=>{}}={}){
+ let epoch=0,controller,settling=Promise.resolve();const state={version:'genesis-ui/1',index:null,details:{},health:null,performance:null,loading:false,error:null,limit:5,selected:null};
+ async function refresh({id=null,mint=null,performance=false}={}){
+  const ticket=++epoch;controller?.abort();controller=new AbortController();const signal=controller.signal;
+  const previous=settling;let release;settling=new Promise(resolve=>{release=resolve;});
+  state.loading=true;state.error=null;state.health=null;if(id)state.selected=id;changed();
+  if(!port){state.loading=false;state.error='Private history unavailable.';changed();release();return;}
+  try{
+   // Abort drains before replacement reads, preserving the transport's two-request bound.
+   await previous;if(ticket!==epoch)return;
+   const values=await Promise.allSettled([port.index({signal}),port.health({signal})]);if(ticket!==epoch)return;
+   try{if(values[1].status==='fulfilled')state.health=readGenesisHealth(values[1].value);}catch{/* health never inferred */}
+   const index=readGenesisIndex(values[0].status==='fulfilled'?values[0].value:null);
+   if(state.index&&index.asOf<state.index.asOf)throw Error('Older index refused.');
+   state.index=index;
+   // Purged or omitted rows cannot retain old payloads in memory.
+   for(const key of Object.keys(state.details))if(!index.rows.some(r=>r.id===key&&!r.purged))delete state.details[key];
+   const ids=id?[id]:[...index.rows].sort((a,b)=>b.acceptedAt-a.acceptedAt).slice(0,state.limit).filter(r=>!r.purged).map(r=>r.id);
+   for(const key of ids){
+    const row=index.rows.find(r=>r.id===key);if(!row||row.purged)continue;
+    try{const detail=readGenesisDetail(await port.detail({id:key,signal}),{id:key,mint:mint||row.mint});if(ticket!==epoch)return;
+     if(detail.row.acceptedAt!==row.acceptedAt||detail.row.primary!==row.primary||detail.row.purged!==row.purged)throw Error('Index/detail identity mismatch.');
+     if(state.details[key]&&detail.asOf<state.details[key].asOf)throw Error('Older detail refused.');state.details[key]=detail;
+    }catch{if(ticket!==epoch)return;state.error='Some evidence could not be refreshed. Previous receipts are last known.';}
+   }
+   if(performance){try{const v=readGenesisPerformance(await port.performance({signal}));if(ticket!==epoch)return;if(state.performance&&v.asOf<state.performance.asOf)throw Error();state.performance=v;}catch{if(ticket===epoch){state.performance=null;state.error='Performance unavailable.';}}}
+  }catch{if(ticket===epoch){state.error='Private history unavailable. Previous receipts are last known.';state.health=null;}}
+  finally{release();if(ticket===epoch){state.loading=false;changed();}}
+ }
+ return {state,refresh,cancel(){epoch++;controller?.abort();state.loading=false;},clear(){epoch++;controller?.abort();Object.assign(state,{index:null,details:{},health:null,performance:null,loading:false,error:null,limit:5,selected:null});changed();}};
+}
+
+return {createGenesisSession};
+})();
+modules["genesis-display.mjs"]=(()=>{
+
+const {fresh,clean,isMint,finite}=modules["../scout-forensics/model.mjs"];
+const {pressure}=modules["adapter.mjs"];
+const {ageLabel}=modules["quick-adapter.mjs"];
+const {genesisSummary}=modules["genesis-model.mjs"];
+function genesisDisplay(item,now){
+ const r=item.genesis.row,s=genesisSummary(r,now),e=s.e;
+ const identity=item.row?.mint===r.mint?item.row:{},market=item.market?.mint===r.mint?item.market:null;
+ const samePool=market&&(!e?.pool||market.pair===e.pool),flow=samePool?pressure(market,r.mint,now):{text:'Buying / selling unknown',at:null,scope:'No current same-pool activity receipt.'};
+ const age=item.profile?.mint===r.mint&&fresh(item.profile.fetched,now)?ageLabel(item.profile.createdAt,now):e?.ageMs!=null?(e.ageMs<60000?Math.floor(e.ageMs/1000)+'s':Math.floor(e.ageMs/60000)+'m')+' observed':identity.ageMs!=null&&finite(identity.ageMs)&&identity.ageMs>=0?Math.floor(identity.ageMs/60000)+'m observed':'Unknown';
+ const cap=finite(identity.marketCap)&&identity.marketCap>=0?identity.marketCap:null;
+ const liquidity=e?.liquidityUsd??(samePool&&fresh(market.fetched,now)&&finite(market.liquidity)&&market.liquidity>=0?market.liquidity:null);
+ let reason=s.reason;
+ if(e?.adapterEvidence?.finality==='finalized'&&e.sourceAt===null)reason=flow.at?'The phase is verified; buying and selling counts are provider-reported.':({PRE_BOND:'A pre-bond curve was verified. Buying and selling remain unmeasured.',MIGRATING:'The curve has completed. A usable post-bond pool is not established.',POST_BOND:'A post-bond pool was verified. Buying and selling remain unmeasured.'})[e.stage]||s.reason;
+ const sourceAge=e?.sourceAt!=null&&e.sourceAt<=now?Math.floor((now-e.sourceAt)/1000)+'s':'unknown';
+ return {...s,reason,symbol:clean(identity.symbol,24),name:clean(identity.name,80),age,cap,capAt:identity.observedAt??null,liquidity,flow,sourceAge,receiptAge:e&&e.receivedAt<=now?Math.floor((now-e.receivedAt)/1000)+'s':null,hasMint:isMint(r.mint)};
+}
+
+return {genesisDisplay};
+})();
+modules["genesis-view.mjs"]=(()=>{
+const {genesisDisplay}=modules["genesis-display.mjs"];
+const {esc,usd,time,short}=modules["../scout-forensics/view.mjs"];
+const {GENESIS_HORIZONS,genesisSummary,genesisWorkerActive,phaseLabel,genesisTrackingState}=modules["genesis-model.mjs"];
+const metric=(label,v)=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(v)+'</dd></div>';
+const synthetic=r=>r.initial?.synthetic===true||r.checkpoints.some(c=>c.evidence?.synthetic===true);
+const pct=n=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'Unknown';
+function evidenceReceipts(r){
+ const all=[r.initial,...r.checkpoints.map(c=>c.evidence)].filter(Boolean),seen=new Set();
+ return all.filter(e=>{const k=e.receivedAt+':'+e.sources.map(s=>s.responseHash).join();if(seen.has(k))return false;seen.add(k);return true;}).map(e=>'<div class="receipt"><strong>'+esc(phaseLabel(e.stage))+'</strong><p>Observed '+esc(time(e.receivedAt))+' · source '+esc(time(e.sourceAt))+'</p>'+e.sources.map(s=>'<p>'+esc(s.id)+' · '+esc(s.rights)+'</p><code>'+esc(s.responseHash)+'</code>').join('')+'</div>').join('')||'<p>No source receipt yet.</p>';
+}
+function checkpoints(r,now,episode=0){
+ return '<div class="horizons" data-checkpoints="'+episode+'">'+Object.keys(GENESIS_HORIZONS).map(h=>{
+ const c=r.checkpoints.find(c=>c.kind==='e'+episode+'/'+h);
+ const label=!c?'Unknown':c.state==='done'?'Observed':c.state==='missing'?'Missed':c.state==='failed'?'Failed':c.state==='uncertain'?'Uncertain':c.deadline<now?'Overdue':c.state==='leased'?'In progress':'Pending';
+ return '<div><span>'+h+'</span><strong>'+label+'</strong></div>';
+ }).join('')+'</div>';
+}
+function clockSummary(r,now){
+ const s=genesisSummary(r,now);
+ return '<dl class="track-values">'+metric('Last observed',time(s.lastObserved))+metric('Next due',s.nextDue?time(s.nextDue):'None pending')+metric('Missed checks',s.missed)+'</dl>'+(s.overdue?'<p>'+s.overdue+' overdue · worker has not resolved these checks.</p>':'');
+}
+function details(r,now){
+ return '<details data-key="genesis-details-'+r.id+'"><summary>Details &amp; nine checkpoints</summary>'+clockSummary(r,now)+checkpoints(r,now)+
+ r.episodes.filter(e=>e.episode===1).map(e=>'<section class="graduation"><h4>Graduation · separate episode</h4><p>Observed '+esc(time(e.observedAt))+' · '+esc(phaseLabel(e.stage))+'</p><p>Original entry stays unchanged. This is not another independent token.</p>'+checkpoints(r,now,1)+'</section>').join('')+
+ venueDetails(r)+
+ '<details data-key="economics-'+r.id+'"><summary>Observed paper outcomes</summary><p>Exact-size server estimates, not trades. Missing exits are not zero returns.</p>'+r.checkpoints.filter(c=>!c.kind.endsWith('initial')&&!c.kind.endsWith('event')).map(c=>'<div class="receipt"><strong>'+esc(c.kind.replace('e0/','Initial · ').replace('e1/','Graduation · '))+'</strong><p>'+esc(time(c.dueAt))+'</p>'+c.economics.map(e=>'<p>$'+e.sizeUsd+': '+esc(e.state==='paper_exit'?pct(e.netReturn):e.state==='observed_exit_failure'?'Observed exit failure':'Unavailable')+'</p>').join('')+'</div>').join('')+'</details>'+
+ '<details data-key="genesis-receipts-'+r.id+'"><summary>Exact CA &amp; evidence</summary><code>'+esc(r.mint||'Deleted under retention policy')+'</code>'+(r.mint?'<button data-copy="'+esc(r.mint)+'">Copy CA</button><a href="https://explorer.solana.com/address/'+esc(r.mint)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Mint account</a>':'')+'<p>Server accepted '+esc(time(r.acceptedAt))+'</p>'+evidenceReceipts(r)+'<p>No on-chain receipt establishes profitability, endorsement or safety.</p></details></details>';
+}
+function genesisCard(item,now,feeHTML){
+ const r=item.genesis.row,s=genesisDisplay(item,now),syn=synthetic(r);
+ return '<article class="quick-result genesis-result" data-mint="'+esc(r.mint)+'">'+
+ (syn?'<p class="synthetic-label">DEMO / SYNTHETIC · No live token claims</p>':'')+
+ '<div class="token"><span class="logo" aria-label="Logo unavailable">'+esc((s.symbol&&s.symbol!=='TOKEN'?s.symbol:'?').slice(0,1))+'</span><div><h2>'+esc(s.symbol&&s.symbol!=='TOKEN'?s.symbol:short(r.mint))+'</h2><p>'+esc(s.name&&s.name!=='Token investigation'?s.name:'Token identity unavailable')+'</p><p class="token-age">Age · '+esc(s.age)+'</p></div><strong>'+esc(usd(s.cap))+'<small>market cap'+(s.cap!==null?' · prior receipt':'')+'</small></strong></div>'+
+ '<p class="bond-stage">'+esc(s.phase)+' <span>· Data age '+esc(s.sourceAge)+(s.receiptAge!==null?' · received '+esc(s.receiptAge)+' ago':'')+'</span></p>'+
+ '<dl class="metrics genesis-facts">'+metric('Liquidity',usd(s.liquidity))+metric('Buying / selling · 5m',s.flow.at?s.flow.text:'Unknown')+'</dl>'+
+ '<div class="verdict '+(s.label==='PASS'?'pass':s.current?'watch':'unknown')+'"><h3>'+esc(s.label)+'</h3><p class="main-reason">'+esc(s.reason)+'</p></div>'+
+ details(r,now)+'<details data-key="market-context"><summary>Market &amp; activity evidence</summary><p>Market cap receipt: '+esc(time(s.capAt))+'</p><p>'+esc(s.flow.scope)+'</p><p>Activity receipt: '+esc(time(s.flow.at))+'</p><p>These observations do not establish independent buyers or executable liquidity.</p></details>'+
+ '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+ (feeHTML||'<p>Fee evidence unavailable.</p>')+'</details></article>';
+}
+function genesisTracking(session,attempts,now,{performance=false,filter={},online=true}={}){
+ const index=session.index,h=session.health,active=online&&!session.error&&genesisWorkerActive(h,now);
+ let html='<h2 class="sr-only">Your GENESIS checks</h2><div class="health"><strong>'+esc(active?'Background collection active':h?.status==='stopped'?'Collection stopped':h?.status==='inactive'?'Collection inactive':h?.status==='blocked'?'Collection blocked':h?.status==='delayed'?'Collection delayed':!online?'Offline · last known records':'Background collection unconfirmed')+'</strong><p>Last worker observation '+esc(time(h?.lastSource?Date.parse(h.lastSource):null))+'</p></div>';
+ if(session.loading)html+='<p role="status">Updating private records…</p>';
+ if(session.error)html+='<p class="error">'+esc(session.error)+'</p>';
+ if(performance){
+  const p=session.performance;if(!p)return html+'<p>Performance unavailable. Refresh to read the server summary.</p>';
+  html+='<p>'+p.genuinePrimaryCount+' genuine primary checks · '+p.repeatedChecksExcluded+' repeats excluded'+(p.truncated?' · partial retained cohort':'')+'</p><p>Results are insufficient to establish an edge.</p>';
+  return html+'<details data-key="genesis-performance"><summary>Nine-horizon coverage &amp; paper outcomes</summary>'+Object.keys(GENESIS_HORIZONS).map(h=>'<h4>'+h+'</h4>'+p.byHorizon[h].map(s=>'<p>$'+s.sizeUsd+' · median '+esc(pct(s.medianNetReturn))+' · '+s.executable+'/'+s.denominator+' executable · '+s.unavailable+' unavailable · '+s.observedExitFailures+' exit failures</p>').join('')).join('')+'<p>Graduation: '+p.graduation.verifiedGraduations+'/'+p.graduation.preBond+' observed · '+p.graduation.complete24h+' complete 24h. No probability established.</p></details>';
+ }
+ if(index&&now-index.asOf>120000)html+='<p class="muted">Older server report · refresh to update.</p>';
+ const ids=new Set(index?.rows.map(x=>x.id)||[]);
+ for(const a of attempts.filter(a=>!ids.has(a.ack?.receiptId)))html+='<article class="track-card"><h3>'+esc(short(a.mint))+'</h3><p>'+esc(a.status==='confirmed'?'Server accepted tracking · report pending':a.status==='saving'?'Saving…':'Tracking unavailable — retry')+'</p>'+(a.status==='unavailable'?'<button data-retry="'+a.checkId+'">Retry tracking</button>':'')+'</article>';
+ if(!index)return html+'<div class="empty"><h3>No checks to show</h3><p>Private history is unavailable until the owner service responds.</p></div>';
+ let rows=index.rows.filter(r=>(!filter.age||now-r.acceptedAt<=Number(filter.age)*3600000)&&(!filter.classification||session.details[r.id]?.row.initial?.classification===filter.classification));
+ rows.sort((a,b)=>filter.sort==='oldest'?a.acceptedAt-b.acceptedAt:b.acceptedAt-a.acceptedAt);
+ html+='<p class="muted">'+index.rows.length+' of '+index.total+' retained checks'+(index.truncated?' · partial index':'')+'</p>';
+ html+=rows.slice(0,session.limit).map(r=>{
+  const d=session.details[r.id],s=d?genesisSummary(d.row,now):null,syn=d&&synthetic(d.row),status=genesisTrackingState({row:d?.row||r,health:h,error:session.error,online,now});
+  return '<article class="track-card" data-record="'+r.id+'">'+(syn?'<p class="synthetic-label">DEMO / SYNTHETIC</p>':'')+'<div class="track-top"><h3>'+esc(r.mint?short(r.mint):'Expired private record')+'</h3>'+(!r.purged?'<button data-genesis="'+r.id+'">Details</button>':'')+'</div><p>Server accepted tracking · '+esc(time(r.acceptedAt))+'</p>'+
+  (s?'<p data-tracking-state="'+status.state+'">'+esc(status.label)+'</p><p>'+esc(s.phase)+' · '+esc(s.label)+'</p>'+clockSummary(d.row,now)+checkpoints(d.row,now):'<p>'+esc(r.purged?'Payload deleted; historical counters retained.':'Open details for phase, clocks and nine checkpoints.')+'</p>')+'</article>';
+ }).join('');
+ if(!rows.length)html+='<p>No checks match this view.</p>';
+ if(rows.length>session.limit)html+='<button data-more-checks>Show more checks</button>';
+ return html;
+}
+
+function venueDetails(r){
+ if(!r.venueRecords)return '';
+ return '<details data-key="venues-'+r.id+'"><summary>Phase observations &amp; account evidence</summary><p>Observed phases, not a verified graduation time or a new priced entry. Source time, execution and returns remain unknown.</p>'+
+ r.venueRecords.groups.map(g=>'<div class="receipt"><strong>'+esc(phaseLabel(g.stage))+'</strong><p>First observed '+esc(time(g.firstObservedAt))+'</p><code>'+esc(g.pool||'Pool unavailable')+'</code>'+g.records.map(x=>'<p>'+esc(x.kind)+' · slot '+esc(x.slot??'Unknown')+' · '+esc(time(x.receivedAt))+'</p><code>'+esc(x.responseHash)+'</code>').join('')+'</div>').join('')+
+ r.checkpoints.filter(c=>c.evidence?.adapterEvidence).map(c=>{const a=c.evidence.adapterEvidence;return '<details data-key="accounts-'+r.id+'-'+c.kind.replace('/','-')+'"><summary>'+esc(c.kind)+' · accounts</summary><p>Finalized receipt '+esc(time(a.finalizedReceivedAt))+'. Source time unknown.</p>'+a.accounts.map(x=>'<code>'+esc(x.address)+'</code><a href="https://explorer.solana.com/address/'+esc(x.address)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Account evidence</a><code>'+esc(x.sha256)+'</code>').join('')+'</details>';}).join('')+'</details>';
+}
+
+return {genesisCard,genesisTracking};
+})();
+modules["genesis-port.mjs"]=(()=>{
+const {createGenesisPort}=modules["genesis-transport.mjs"];
+// Same-origin owner API only. This does not configure or activate the backend.
+const privatePort=createGenesisPort({enabled:globalThis.SCOUT_OFFLINE!==true&&typeof location!=='undefined'&&location.protocol!=='file:'});
+
+return {privatePort};
+})();
+modules["quick-view.mjs"]=(()=>{
+const {pressure}=modules["adapter.mjs"];
 const {esc,usd,time,ago}=modules["../scout-forensics/view.mjs"];
 const {fresh}=modules["../scout-forensics/model.mjs"];
 const {composeCheck,ageLabel}=modules["quick-adapter.mjs"];
 const {newLabel,newPairsReason}=modules["new-pairs-adapter.mjs"];
+const {genesisCard}=modules["genesis-view.mjs"];
 const {genesisDecision}=modules["genesis-adapter.mjs"];
 const metric=(name,value)=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>';
 function token(item,synthetic,now,heading='h2'){
@@ -1241,16 +1602,18 @@ function token(item,synthetic,now,heading='h2'){
  return '<div class="token"><span class="logo" aria-label="'+(r.logo&&!synthetic?'Token logo':'Logo unavailable')+'">'+logo+'</span><div><'+heading+'>'+esc(r.symbol||'TOKEN')+'</'+heading+'><p>'+esc(r.name||'Token investigation')+'</p></div><strong>'+esc(usd(m.marketCap))+'<small>market cap'+(!fresh(m.fetched??r.observedAt,now)&&m.marketCap!=null?' · last known':'')+'</small></strong></div>';
 }
 function quickCard(item,now,{synthetic=false,compact=false}={}){
+ if(item.genesis&&!compact)return genesisCard(item,now,fees(item.fees,now));
  const v=composeCheck(item,now,{synthetic}),g=genesisDecision(item,now,{synthetic}),m=item.market||item.row,current=fresh(m.fetched??item.row.observedAt,now);
  if(item.newPair){v.label=newLabel(item.newPair.state);v.state=({IGNORE:'pass',WATCH:'watch','QUICK FLIP CANDIDATE':'watch'})[item.newPair.state]||'unknown';v.reasons=[newPairsReason(item.newPair)];if(!fresh(item.newPair.at,now)){v.state='unknown';v.label='Not enough evidence yet';v.reasons=['The first observation is old. Check current evidence.'];}}
  const at=m.fetched??item.row.observedAt,knownTime=Number.isSafeInteger(at)&&at>0&&at<=now+15000;
  const state=current?v.state:'unknown',label=g.stateLabel;
  const reasons=current?v.reasons:[knownTime?'Evidence expired. Refresh to reassess.':'No current source observation is available.'];
  return '<article class="quick-result '+(compact?'compact':'')+'" data-mint="'+esc(item.mint)+'">'+token(item,synthetic,now)+
- (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,compact?1:3).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
+ (compact?'':'<p class="bond-stage">'+esc(g.stage)+'</p>')+'<div class="verdict '+esc(state)+'"><p class="kicker">'+esc(synthetic?'SYNTHETIC':state==='unknown'?'Evidence incomplete':'Preliminary')+'</p><h3>'+esc(label)+'</h3><ul>'+reasons.slice(0,1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ul></div>'+
  '<dl class="metrics '+(compact?'':'check-metrics')+'">'+metric('Liquidity',usd(m.liquidity))+metric('Age',ageLabel(item.profile?.createdAt,now))+(compact?'':metric('Holders',item.profile?.mint===item.mint&&fresh(item.profile.fetched,now)&&Number.isSafeInteger(item.profile.holders)?item.profile.holders:item.intel?.mint===item.mint&&fresh(item.intel.fetched,now)&&Number.isSafeInteger(item.intel.holders)?item.intel.holders:'Unknown'))+(compact?'':metric('5m volume',usd(m.volume5m)))+'</dl>'+
+ (!compact?'<p class="flow-summary">'+esc(pressure(item.market,item.mint,now).text)+'</p>':'')+
  (compact?'<button class="text-action" data-inspect="'+esc(item.mint)+'">Check token</button>':
- '<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
+ '<details data-key="check-details"><summary>Details &amp; evidence</summary>'+(current?reasons.slice(1).map(r=>'<p>'+esc(r)+'</p>').join(''):'')+'<details data-key="supply"><summary>Supply &amp; developer inventory</summary><dl class="supply-strip">'+metric('Creator exit',current?v.creator:'Unknown')+metric('Bot supply',current?v.bot:'Unknown')+metric('Bundle inventory',current?v.bundle:'Unknown')+'</dl><p>Remaining developer inventory and launch allocation are unknown. Address relationships do not prove common control.</p></details>'+walletEvidence(item,v,now,synthetic)+shortFlow(item,now)+
  '<details data-key="narrative"><summary>Narrative &amp; verified links</summary><p>No verified narrative or endorsement supplied. The exact-mint receipt remains available below.</p></details>'+
  '<details data-key="execution"><summary>Execution &amp; conviction</summary><p>Round-trip cost: unavailable. No two-sided executable quote, size or slippage evidence.</p><p>Rapid-flip characteristics describe the sampled window only. Longer-term conviction, bonding progress and graduation evaluation are not established.</p></details>'+
  '<details data-key="fees"><summary>Creator fees &amp; beneficiaries</summary>'+fees(item.fees,now)+'</details>'+
@@ -1260,7 +1623,7 @@ function quickCard(item,now,{synthetic=false,compact=false}={}){
  (item.serverObservation?'<p>Age basis: '+esc(item.serverObservation.evidence?.ageBasis||'Unknown')+'</p>':'')+
  (item.serverObservation?.evidence?.sources||[]).map(s=>'<div class="receipt"><strong>'+esc(s.provider)+' · reported source</strong><p>Received '+esc(time(s.receivedAt))+' · measured '+esc(time(s.sourceAt))+'</p><code>'+esc(s.responseHash)+'</code></div>').join('')+
  Object.entries(item.errors||{}).map(([key,e])=>'<p>'+esc(key)+': '+esc(e)+'</p>').join('')+
- '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details>')+
+ '<p>Current manual endpoints do not bot-held supply, bundle inventory, authority flags or complete launch-minute creator swaps. Unknown does not mean safe, fraudulent or inactive.</p></details></details>')+
  '<p class="clock">'+esc(synthetic?'Synthetic snapshot':current?'Updated':'Last known')+' · '+esc(ago(m.fetched??item.row.observedAt,now))+'</p></article>';
 }
 function walletEvidence(item,v,now,synthetic){
@@ -1323,7 +1686,7 @@ function demoReport(){
 return {QUICK_DEMO_TIME,DEMO_MINT,DEMO_PAIR,demoCheck,demoReport};
 })();
 modules["app.mjs"]=(()=>{
-
+const {genesisTrackingState}=modules["genesis-model.mjs"];
 const {createClient}=modules["../scout-forensics/client.mjs"];
 const {parseMintInput,isMint,normalizeScan}=modules["../scout-forensics/model.mjs"];
 const {esc}=modules["../scout-forensics/view.mjs"];
@@ -1334,10 +1697,10 @@ const {readPublicReport}=modules["quick-tracking.mjs"];
 const {quickCard}=modules["quick-view.mjs"];
 const {trackingContent}=modules["tracking-view.mjs"];
 const {createPrivateChecks,trackingLabel,radarPreference}=modules["private-checks.mjs"];
-const {privatePort,newPairsPort}=modules["private-port.mjs"];
-const {createPrivateSession}=modules["private-session.mjs"];
-const {workerActive}=modules["tracking-report.mjs"];
-const {privateItem}=modules["genesis-adapter.mjs"];
+const {newPairsPort}=modules["private-port.mjs"];
+const {privatePort}=modules["genesis-port.mjs"];
+const {createGenesisSession}=modules["genesis-session.mjs"];
+const {genesisTracking}=modules["genesis-view.mjs"];
 const {readNewPairsReport,newPairItem}=modules["new-pairs-adapter.mjs"];
 const {demoCheck,demoReport,QUICK_DEMO_TIME}=modules["quick-fixtures.mjs"];
 const $=s=>document.querySelector(s),offline=globalThis.SCOUT_OFFLINE===true||location.protocol==='file:';
@@ -1347,13 +1710,17 @@ const state={tab:'check',family:preference.read(),item:null,radar:[],kind:'initi
 let epoch=0,ctrl=null,debounce=null,composing=false,lastMint=null,lastAttempt=0,toastTimer;
 const now=()=>state.synthetic?state.demoAt:Date.now(),key=()=>state.synthetic?'synthetic':'real';
 let ready=false;
-const session=createPrivateSession({port:offline?null:privatePort,changed:()=>{if(ready){applyPrivate();render();}}});
+const session=createGenesisSession({port:offline?null:privatePort,changed:()=>{if(ready){applyPrivate();render();}}});
 const checks=createPrivateChecks({port:offline?null:privatePort,changed:()=>{if(ready)render();}});
 function applyPrivate(){
  if(state.synthetic||!state.item)return;
- const r=checks.get(state.item.checkId),id=r?.ack?.receiptId||state.item.serverObservation?.observationId;
- const d=session.state.report?.observations.find(d=>d.observationId===id&&d.mint===state.item.mint);
- if(d){const previous=state.item;state.item={...privateItem(d),checkId:previous.checkId,fees:previous.fees,errors:previous.errors};}
+ const ack=checks.get(state.item.checkId)?.ack,id=ack?.receiptId||state.item.genesis?.row.id;
+ const detail=session.state.details[id];
+ if(detail?.row.mint===state.item.mint)state.item={...state.item,genesis:detail};
+}
+async function refreshPrivate(performance=false){
+ const ack=checks.get(state.item?.checkId)?.ack;
+ await session.refresh({id:state.tab==='check'?(ack?.receiptId||state.item?.genesis?.row.id):null,mint:state.tab==='check'?state.item?.mint:null,performance});
 }
 function changeMode(synthetic){if(state.synthetic!==synthetic){state.item=null;state.radar=[];}state.synthetic=synthetic;}
 const placeholder=mint=>({mint,row:{mint,name:'Token investigation',symbol:'TOKEN',marketCap:null,liquidity:null,observedAt:null},errors:{}});
@@ -1361,22 +1728,23 @@ function cancel(){epoch++;ctrl?.abort();ctrl=null;clearTimeout(debounce);session
 function toast(text){$('#toast').textContent=text;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',4000);}
 function paint(node,html){
  const scroll=scrollY,active=document.activeElement,focus=active?.closest('summary')?.parentElement.dataset.key;
- const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,href:active.getAttribute('href')}:null;
+ const action=node.contains(active)&&active?.matches('button,a')?{tag:active.tagName,copy:active.dataset.copy,inspect:active.dataset.inspect,retry:active.dataset.retry,genesis:active.dataset.genesis,more:active.hasAttribute('data-more-checks'),href:active.getAttribute('href')}:null;
  const open=[...node.querySelectorAll('details[open]')].map(d=>d.dataset.key);node.innerHTML=html;
  for(const d of node.querySelectorAll('details'))if(open.includes(d.dataset.key)&&d.dataset.key)d.open=true;
  if(focus)node.querySelector('[data-key="'+focus+'"]>summary')?.focus({preventScroll:true});
- if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
+ if(action)[...node.querySelectorAll('button,a')].find(n=>n.tagName===action.tag&&n.dataset.copy===action.copy&&n.dataset.inspect===action.inspect&&n.dataset.retry===action.retry&&n.dataset.genesis===action.genesis&&n.hasAttribute('data-more-checks')===action.more&&n.getAttribute('href')===action.href)?.focus({preventScroll:true});
  scrollTo(0,scroll);
 }
 function newItems(){const r=state.newReports[key()];return r?r.rows.filter(x=>x.state!=='IGNORE').slice(0,5).map(d=>newPairItem(d,r)):[];}
 function render(){
- $('.skip').href='#'+state.tab+'-panel';$('#demo-banner').hidden=!state.synthetic;
+ $('.skip').href='#'+state.tab+'-panel';$('#demo-banner').hidden=!(state.synthetic||Object.values(session.state.details).some(d=>d.row.initial?.synthetic||d.row.checkpoints.some(c=>c.evidence?.synthetic)));
  $('#mode').textContent=state.synthetic?'Offline fixture':offline?'Offline review':'Private · read-only';
  for(const tab of document.querySelectorAll('[role=tab]')){const selected=tab.dataset.tab===state.tab;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;$('#'+tab.dataset.tab+'-panel').hidden=!selected;}
  $('#check-panel').setAttribute('aria-busy',String(state.busy&&state.tab==='check'));
  $('#check-status').textContent=state.busy&&state.tab==='check'?'Checking…':state.synthetic?'SYNTHETIC · no live claims':state.item?'Snapshot · evidence may be incomplete':'Paste a CA. We’ll check it.';
  const record=state.item?.checkId?checks.get(state.item.checkId):null;
- paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record,workerActive(session.state.health,Date.now())))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(trackingLabel(record))+'</span>'):state.synthetic?'Synthetic example · not saved':'');
+ const tracking=genesisTrackingState({row:state.item?.genesis?.row,entry:record,health:session.state.health,error:session.state.error,online:navigator.onLine!==false,now:Date.now()});
+ paint($('#save-status'),record?(record.status==='unavailable'?'<button data-retry="'+esc(record.checkId)+'">'+esc(trackingLabel(record))+'</button>':'<span class="'+(record.status==='confirmed'?'saved':'')+'">'+esc(record.ack?.contractVersion==='genesis-check/1'?tracking.label:trackingLabel(record))+(record.status==='confirmed'?'<span class="sr-only"> · server accepted tracking</span>':'')+'</span>'):state.synthetic?'Synthetic example · not saved':state.item?.genesis?esc(tracking.label)+'<span class="sr-only"> · server accepted tracking · restored from private history</span>':'');
  paint($('#check-result'),state.item?quickCard(state.item,now(),{synthetic:state.synthetic}):'<div class="empty"><h2>What’s worth your attention?</h2><p>Start with a Solana token address.</p></div>');
  $('#refresh').hidden=!state.item;$('#refresh').textContent=record?.status==='confirmed'?'Refresh saved record':'Refresh check';
  const nr=state.newReports[key()],rows=state.family==='new'?newItems():state.family==='graduation'?[]:state.radar;
@@ -1384,11 +1752,11 @@ function render(){
  for(const b of document.querySelectorAll('[data-family]'))b.setAttribute('aria-pressed',String(b.dataset.family===state.family));
  $('#scan').disabled=state.busy||state.family==='graduation'||(state.family==='new'&&(!newPairsPort||offline||state.synthetic));
  paint($('#radar-results'),rows.length?rows.slice(0,5).map(i=>quickCard(i,now(),{synthetic:state.synthetic,compact:true})).join(''):'<div class="empty"><h2>'+(state.family==='new'?nr?'No candidates in this report':'Genesis discovery unavailable':state.family==='graduation'?'Graduation data unavailable':state.kind==='quiet'?'No candidates in this scan':state.kind==='unavailable'?'Discovery unavailable':'Look for the second wave')+'</h2><p>Manual CA checks remain available.</p></div>');
- paint($('#tracking-content'),trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
+ paint($('#tracking-content'),!state.synthetic&&['private','performance'].includes(state.cohort)?genesisTracking(session.state,checks.rows(),Date.now(),{performance:state.cohort==='performance',filter:state.filter,online:navigator.onLine!==false}):trackingContent({privateRows:state.synthetic?[]:checks.rows(),newReport:nr,quickReport:state.reports[key()],cohort:state.cohort,filter:state.filter,now:now(),synthetic:state.synthetic,privateSession:state.synthetic?null:session.state}));
  for(const b of document.querySelectorAll('[data-cohort]'))b.setAttribute('aria-pressed',String(b.dataset.cohort===state.cohort));
  $('#legacy').hidden=offline;
 }
-function show(tab){cancel();state.tab=tab;render();if(tab==='tracking'&&!state.synthetic&&!offline)void session.refresh();document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
+function show(tab){cancel();state.tab=tab;render();if(tab==='tracking'&&!state.synthetic&&!offline)void refreshPrivate(state.cohort==='performance');document.querySelector('[data-tab="'+tab+'"]').focus({preventScroll:true});scrollTo(0,0);}
 function apply(item,route,value){
  if(route==='market'){item.market=value;item.row={...item.row,...marketRow(value,item.mint)};}
  if(route==='intel'){item.intel=value;item.wallet=walletView(value,item.mint,null,now());}
@@ -1411,9 +1779,14 @@ async function lookup(mint,{force=false,origin='manual'}={}){
   const saved=checks.get(item.checkId);
   if(!offline&&!saved?.serviceInactive){
    // An accepted OR ambiguous request may already own acquisition. Never double it.
-   await session.refresh();if(ticket!==epoch)return;
+   await refreshPrivate();if(ticket!==epoch)return;
+   // Finite read-only receipt follow-up; never resubmit admission or start another acquisition.
+   for(let poll=0;saved?.status==='confirmed'&&!state.item.genesis?.row.initial&&poll<4&&!document.hidden;poll++){
+    await new Promise(resolve=>{const timer=setTimeout(done,2500);function done(){clearTimeout(timer);signal.removeEventListener('abort',done);resolve();}signal.addEventListener('abort',done,{once:true});});
+    if(ticket!==epoch||signal.aborted)return;await refreshPrivate();if(ticket!==epoch)return;
+   }
    applyPrivate();
-   if(!state.item.serverObservation?.evidence)$('#check-error').textContent=saved?.status==='confirmed'?'Saved. Waiting for the worker’s first evidence.':'Save unconfirmed. Retry tracking with the same check identity.';
+   if(!state.item.genesis?.row.initial)$('#check-error').textContent=saved?.status==='confirmed'?'Saved. Waiting for the worker’s first evidence.':'Save unconfirmed. Retry tracking with the same check identity.';
    return;
   }
   await client.idle(signal);if(ticket!==epoch)return;
@@ -1462,18 +1835,23 @@ $('#check-form').addEventListener('submit',e=>{e.preventDefault();clearTimeout(d
 $('#paste').addEventListener('click',async()=>{const ticket=epoch;try{const value=await navigator.clipboard.readText();if(ticket!==epoch)return;$('#ca').value=value;$('#ca').focus();schedule();}catch{toast('Use your keyboard’s Paste action in the CA field.');$('#ca').focus();}});
 $('#refresh').addEventListener('click',async()=>{
  const r=checks.get(state.item?.checkId);
- if(r&&!r.serviceInactive&&!offline){if(r.status==='unavailable'){checks.retry(r.checkId);await checks.settled(r.checkId);}await session.refresh();applyPrivate();render();return;}
+ if((r&&!r.serviceInactive||state.item?.genesis)&&!offline){if(r?.status==='unavailable'){checks.retry(r.checkId);await checks.settled(r.checkId);}await refreshPrivate();applyPrivate();render();return;}
  const mint=parseMintInput($('#ca').value)||state.item?.mint;if(mint)lookup(mint,{force:true});
 });
-$('#refresh-tracking').addEventListener('click',()=>{if(!state.synthetic&&!offline)void session.refresh();});
+$('#refresh-tracking').addEventListener('click',()=>{if(!state.synthetic&&!offline)void refreshPrivate(state.cohort==='performance');});
 $('#scan').addEventListener('click',scan);
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.tab)show(b.dataset.tab);
  if(b.dataset.family){cancel();state.family=b.dataset.family;preference.write(state.family);render();}
- if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();}
- if(b.dataset.retry){checks.retry(b.dataset.retry);await checks.settled(b.dataset.retry);if(!offline&&!state.synthetic)await session.refresh();}
+ if(b.dataset.cohort){state.cohort=b.dataset.cohort;render();if(state.cohort==='performance'&&!state.synthetic&&!offline)void refreshPrivate(true);}
+ if(b.dataset.retry){checks.retry(b.dataset.retry);await checks.settled(b.dataset.retry);if(!offline&&!state.synthetic)await refreshPrivate();}
  if(b.dataset.inspect){$('#ca').value=b.dataset.inspect;if(state.synthetic){state.item=[...newItems(),...state.radar].find(i=>i.mint===b.dataset.inspect)||placeholder(b.dataset.inspect);state.tab='check';render();}else lookup(b.dataset.inspect,{origin:state.tab==='radar'?state.family:'manual'});scrollTo(0,0);}
+ if(b.dataset.genesis){
+  cancel();const id=b.dataset.genesis,row=session.state.index?.rows.find(x=>x.id===id);
+  if(row?.mint){changeMode(false);state.tab='check';state.item={...placeholder(row.mint),genesis:session.state.details[id]||null};$('#ca').value=row.mint;render();const ticket=epoch;await session.refresh({id,mint:row.mint});if(ticket===epoch){const d=session.state.details[id];if(d){state.item.genesis=d;render();}else $('#check-error').textContent='Evidence unavailable. Retry from Tracking.';}}
+ }
+ if(b.hasAttribute('data-more-checks')){session.state.limit=Math.min(500,session.state.limit+5);render();}
  if(b.dataset.demo)synthetic(b.dataset.demo);
  if(b.dataset.case)synthetic(({Afterglow:'watch',GI:'pass',FIREWORK:'momentum',zCATS:'watch',WOFL:'watch'})[b.dataset.case],b.dataset.case);
  if(b.hasAttribute('data-demo-report')){cancel();changeMode(true);state.demoAt=QUICK_DEMO_TIME+480000;state.reports.synthetic=readPublicReport(demoReport(),state.demoAt);state.cohort='public';state.tab='tracking';$('#review-tools').open=false;render();scrollTo(0,0);}
@@ -1501,7 +1879,7 @@ document.addEventListener('toggle',async e=>{
  try{const value=await client.get('lookup',item.mint,signal);if(ticket===epoch&&state.item?.mint===item.mint){apply(state.item,'lookup',value);render();}}
  catch{if(ticket===epoch){state.item.errors.lookup='Fee evidence unavailable. Close and reopen to retry.';render();}}
 },true);
-setInterval(()=>{if(!state.synthetic)render();},15000);
+setInterval(()=>{if(!state.synthetic)render();},1000);
 const shared=new URL(location.href).searchParams.get('mint');if(isMint(shared))$('#ca').value=shared;
 ready=true;render();
 

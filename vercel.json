@@ -35,7 +35,8 @@
       "research/scout-radar-forensics-c": false,
       "research/scout-mobile-c3": false,
       "research/radar-v4-live-pool": false,
-      "research/scout-v5-quick-mobile": false
+      "research/scout-v5-quick-mobile": false,
+      "research/scout-genesis-mobile-v1": false
     }
   }
 }

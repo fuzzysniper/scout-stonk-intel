@@ -32,7 +32,7 @@ export function createPrivateChecks({port=null,clock=Date.now,id=()=>crypto.rand
   clear(){generation++;entries.clear();changed();}
  };
 }
-export function trackingLabel(entry,active=false){return entry?.status==='confirmed'?(entry.ack?.background==='blocked'?'Saved · collection blocked':active?'Tracking automatically ✓':'Saved ✓ · collection unconfirmed'):entry?.status==='saving'?'Saving…':'Tracking unavailable — retry';}
+export function trackingLabel(entry,active=false){if(entry?.status==='confirmed'&&entry.ack?.contractVersion==='genesis-check/1')return 'Saved ✓ · server accepted tracking; worker unconfirmed';return entry?.status==='confirmed'?(entry.ack?.background==='blocked'?'Saved · collection blocked':active?'Tracking automatically ✓':'Saved ✓ · collection unconfirmed'):entry?.status==='saving'?'Saving…':'Tracking unavailable — retry';}
 export function radarPreference(storage){
  const key='scout.radar.mode.v1';
  return {read(){try{const value=storage.getItem(key);return ['second','graduation'].includes(value)?value:'new';}catch{return 'new';}},
