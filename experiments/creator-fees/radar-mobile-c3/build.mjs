@@ -16,9 +16,9 @@ export function bundle(files){
 }
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const files=Object.fromEntries(list.map(p=>[p,read(p)]));
-const template=read('index.template.html').replace('__STYLE__',read('style.css'));
+const template=read('index.template.html').replace('__STYLE__',()=>read('style.css'));
 const live=template.replace('__CSP__','').replace('__SCRIPT__','<script type="module" src="./app.mjs"></script>');
 const csp="<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'\">";
-const offline=template.replace('__CSP__',csp).replace('__SCRIPT__','<script>'+bundle(files).replaceAll('</script','<\\/script')+'</script>');
+const offline=template.replace('__CSP__',csp).replace('__SCRIPT__',()=>'<script>'+bundle(files).replaceAll('</script','<\\/script')+'</script>');
 writeFileSync(new URL('index.html',root),live);
 writeFileSync(new URL('review.html',import.meta.url),offline);

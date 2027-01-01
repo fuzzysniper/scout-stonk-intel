@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {resolve} from 'node:path';
+import test from 'node:test';import {Script} from 'node:vm';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {execFileSync} from 'node:child_process';import {resolve} from 'node:path';
 import {createGenesisPort,genesisReceipt} from '../../private-preview/public/scout-mobile-c3/genesis-transport.mjs';
 import {readGenesisIndex,readGenesisDetail,readGenesisHealth,readGenesisPerformance,genesisSummary,genesisWorkerActive,GENESIS_HORIZONS} from '../../private-preview/public/scout-mobile-c3/genesis-model.mjs';
 import {createGenesisSession} from '../../private-preview/public/scout-mobile-c3/genesis-session.mjs';
@@ -72,4 +72,8 @@ test('index/detail immutable admission metadata must agree before showing the re
 
 test('missing source clock is unknown, not proof of stale evidence',()=>{
  const v=fixture();v.report.rows[0].initial.sourceAt=null;v.report.rows[0].checkpoints[0].evidence.sourceAt=null;const d=readGenesisDetail(v.report,{id:ID,mint:M});const s=genesisSummary(d.row,v.report.asOf);assert.equal(s.label,'INSUFFICIENT DATA');assert.match(s.reason,/freshness is unknown/);
+});
+
+test('standalone HTML contains executable JavaScript; currency literals survive template assembly',()=>{
+ const html=readFileSync('experiments/creator-fees/radar-mobile-c3/review.html','utf8'),start=html.indexOf('<script>'),end=html.lastIndexOf('</script>');assert(start>=0&&end>start);const script=html.slice(start+8,end);assert.doesNotThrow(()=>new Script(script));assert(!script.includes('</body></html>'));
 });
