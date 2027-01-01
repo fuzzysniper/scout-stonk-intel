@@ -47,7 +47,7 @@ test('offline, expired evidence and missed windows never become a live result',a
  const g=await audit(page);await wire(page,{stale:true,missing:true});await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('.verdict h3')).toHaveText('STALE EVIDENCE');
  await page.getByText('Details & nine checkpoints',{exact:true}).click();await expect(page.locator('#check-result [data-checkpoints="0"]')).toContainText('Missed');
  const before=g.calls.length;await page.context().setOffline(true);await page.locator('#refresh').click();await expect(page.locator('.verdict h3')).toHaveText('STALE EVIDENCE');await expect(page.locator('#check-result')).not.toContainText('live result');await expect(page.locator('#save-status')).toContainText('server accepted');
- await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-stale-missed-offline.png'),fullPage:true});await page.context().setOffline(false);await page.waitForTimeout(200);expect(g.calls.length).toBeLessThanOrEqual(before+2);await checks(page,g);
+ await page.screenshot({path:info.outputPath('GENESIS-SYNTHETIC-stale-missed-offline.png'),fullPage:true});await page.context().setOffline(false);await page.waitForTimeout(200);expect(g.calls.length).toBe(before);await checks(page,g);
 });
 test('graduation preserves original and separate nine-horizon episode, sources one tap away',async({page},info)=>{
  const g=await audit(page),w=await wire(page,{graduated:true});await page.goto('/scout-mobile-c3/');await paste(page,M);await expect(page.locator('.bond-stage')).toContainText('Post-bond');

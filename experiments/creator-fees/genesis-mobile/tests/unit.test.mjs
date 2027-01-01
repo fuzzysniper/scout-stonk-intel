@@ -77,3 +77,9 @@ test('missing source clock is unknown, not proof of stale evidence',()=>{
 test('standalone HTML contains executable JavaScript; currency literals survive template assembly',()=>{
  const html=readFileSync('experiments/creator-fees/radar-mobile-c3/review.html','utf8'),start=html.indexOf('<script>'),end=html.lastIndexOf('</script>');assert(start>=0&&end>start);const script=html.slice(start+8,end);assert.doesNotThrow(()=>new Script(script));assert(!script.includes('</body></html>'));
 });
+
+test('offline browser refuses transport before any private request',async()=>{
+ const previous=Object.getOwnPropertyDescriptor(globalThis.navigator,'onLine');let calls=0;
+ try{Object.defineProperty(globalThis.navigator,'onLine',{value:false,configurable:true});await assert.rejects(createGenesisPort({enabled:true,fetcher:async()=>{calls++;return json({});}}).index(),/Offline/);assert.equal(calls,0);}
+ finally{if(previous)Object.defineProperty(globalThis.navigator,'onLine',previous);else delete globalThis.navigator.onLine;}
+});

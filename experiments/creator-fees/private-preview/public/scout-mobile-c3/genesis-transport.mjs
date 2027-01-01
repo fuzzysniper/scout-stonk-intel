@@ -9,6 +9,7 @@ export function createGenesisPort({enabled=false,fetcher=globalThis.fetch,timeou
  if(!enabled)return null;
  let active=0,total=0;
  async function request(path,o,signal,capture=()=>{}){
+  if(globalThis.navigator?.onLine===false)throw Error('Offline. Previous receipts are last known.');
   if(!/^\/api\/scout-genesis(?:\/(?:index|health|performance)|\/check\/[a-f0-9-]{36})?$/.test(path)||o.credentials!=='same-origin'||o.redirect!=='error'||(o.method==='POST'&&path!=='/api/scout-genesis'))throw Error('Unsupported private request.');
   if(active>=2||total>=160)throw Error('Private request limit reached.');
   active++;total++;const controller=new AbortController(),abort=()=>controller.abort();
