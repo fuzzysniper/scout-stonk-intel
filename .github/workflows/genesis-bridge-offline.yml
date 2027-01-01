@@ -57,6 +57,7 @@ jobs:
           node tests/scout-genesis-bridge/scope.test.mjs
           node tests/scout-genesis-bridge/adapter.test.mjs
           node tests/scout-genesis-bridge/worker.test.mjs
+          node tests/scout-genesis-bridge/request.test.mjs
           node tests/scout-genesis/unit.test.mjs
           node tests/scout-genesis/postgres.test.mjs
       - name: Immutable parent scope replay (original assertion unchanged)

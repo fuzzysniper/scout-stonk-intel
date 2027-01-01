@@ -18,9 +18,11 @@ The B transport reuses A's pure decoder rather than calling its opaque live fetc
 this lets each request remain behind B's existing atomic reservation/ticket, STOP,
 fence, serial read rules, timeout and streamed 262,144-byte bound. The only request
 plan is `getMultipleAccounts([canonical addresses], {encoding:'base64',
-commitment:'finalized'})`, JSON-RPC id 1. A future **reviewed fixed-provider server
-port** supplies `request(plan,signal)` and a rights decision. No HTTP transport or
-provider credential is installed by this PR. No DEX/Jupiter index reads, retries,
+commitment:'finalized'})`, JSON-RPC id 1. `publicRpcRequest({enabled:false})` supplies a default-OFF server port to the
+same fixed public host used by A. It sends only that plan, omits credentials,
+refuses redirects, uses no cache and combines the worker abort with a4500ms
+timeout. It cannot accept another URL, headers, method or authentication. It is
+not installed in any runtime; endpoint suitability/rights still require approval. No DEX/Jupiter index reads, retries,
 transaction methods, alternate RPC or paid-provider fallback are available here.
 
 Exact mint, canonical curve/PumpSwap pool, WSOL quote, stage, finalized slot,
@@ -86,11 +88,12 @@ marks. No synthetic results establish genuine or executable N. Current N=0/0.
    migration is byte-identical; this change needs no new migration.
 2. Archive the exact A commit and run its locked `npm ci --ignore-scripts`. Verify
    `pins.json`; do not copy the founder's mutable pilot or import its UI/server.
-3. Review a fixed allowed RPC endpoint and read-only request port, quota/rights,
-   private request logging and cancellation. A function dependency is not an
-   endpoint or rights approval. Never put credentials in C's adapter.
+3. Review the supplied fixed `https://api.mainnet-beta.solana.com` public port's
+   quota/rights, private request logging and latency/cancellation. Its existence
+   is not an endpoint or rights approval. No paid-provider/alternate-host support
+   or credential is added. Never put credentials in C's adapter.
 4. Construct `createBridgeBinding({published, enabled:<separate source GO>,
-   request:<reviewed server port>, rights:'private-research-approved'})` and pass
+   request:publicRpcRequest({enabled:<separate source GO>}), rights:'private-research-approved'})` and pass
    its `source`, `transport`, `readTimeoutMs` to the existing independently hosted
    `runWorker`. Never call it in the HTTP admission handler. Existing SQL source
    authorization and runtime installation remain independently mandatory.
@@ -112,7 +115,8 @@ are not verified. No source acquisition occurred during this work.
 
 Set `SCOUT_GENESIS_A` to the exact archived A `genesis-live` directory with its
 locked dependencies, then run `node tests/scout-genesis-bridge/adapter.test.mjs`
-and `node tests/scout-genesis-bridge/worker.test.mjs`. The new workflow additionally
+, `node tests/scout-genesis-bridge/worker.test.mjs` and
+`node tests/scout-genesis-bridge/request.test.mjs`. The new workflow additionally
 runs all unchanged parent/security tests, disposable PG18/TLS, actual Chromium
 browser-close/restart tests, types/lint/build/archive and original mobile/benchmark.
 Only synthetic identities/responses are used. No artifacts containing CA histories,
