@@ -1,11 +1,51 @@
 {
   "version": 1,
-  "checkedAt": "2027-01-01T16:05:24+00:00",
+  "checkedAt": "2027-01-02T14:49:50+00:00",
   "state": "checked",
   "reason": null,
   "workflowState": "active",
-  "scheduledRunCount": 285,
+  "scheduledRunCount": 289,
   "runs": [
+    {
+      "id": 53311338466,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2027-01-02T14:34:31Z",
+      "updatedAt": "2027-01-02T14:34:51Z",
+      "collectionStep": "success",
+      "commitStep": "success"
+    },
+    {
+      "id": 53260476767,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2027-01-02T06:30:51Z",
+      "updatedAt": "2027-01-02T06:31:11Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
+    {
+      "id": 53218146649,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2027-01-01T23:44:36Z",
+      "updatedAt": "2027-01-01T23:44:53Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
+    {
+      "id": 53173426719,
+      "event": "schedule",
+      "status": "completed",
+      "conclusion": "failure",
+      "createdAt": "2027-01-01T17:29:22Z",
+      "updatedAt": "2027-01-01T17:29:41Z",
+      "collectionStep": null,
+      "commitStep": null
+    },
     {
       "id": 53112972115,
       "event": "schedule",
@@ -13,8 +53,8 @@
       "conclusion": "failure",
       "createdAt": "2027-01-01T08:26:35Z",
       "updatedAt": "2027-01-01T08:26:48Z",
-      "collectionStep": "success",
-      "commitStep": "success"
+      "collectionStep": null,
+      "commitStep": null
     },
     {
       "id": 53064031108,
@@ -85,46 +125,6 @@
       "updatedAt": "2026-12-30T07:58:00Z",
       "collectionStep": null,
       "commitStep": null
-    },
-    {
-      "id": 52648287052,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-30T00:43:40Z",
-      "updatedAt": "2026-12-30T00:44:03Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 52590292313,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-29T18:52:47Z",
-      "updatedAt": "2026-12-29T18:53:06Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 52507448359,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-29T11:07:26Z",
-      "updatedAt": "2026-12-29T11:07:47Z",
-      "collectionStep": null,
-      "commitStep": null
-    },
-    {
-      "id": 52433464288,
-      "event": "schedule",
-      "status": "completed",
-      "conclusion": "failure",
-      "createdAt": "2026-12-29T02:29:37Z",
-      "updatedAt": "2026-12-29T02:29:59Z",
-      "collectionStep": null,
-      "commitStep": null
     }
   ],
   "latestDatasetCommit": {
@@ -134,26 +134,30 @@
   },
   "cadence": {
     "state": "checked",
-    "windowStart": "2026-12-31T16:05:24+00:00",
-    "windowEnd": "2027-01-01T16:05:24+00:00",
+    "windowStart": "2027-01-01T14:49:50+00:00",
+    "windowEnd": "2027-01-02T14:49:50+00:00",
     "nominalSlots": 24,
     "matureSlots": 24,
     "graceSeconds": 900,
-    "listedScheduledRuns": 3,
+    "listedScheduledRuns": 4,
     "listedManualRuns": 0,
-    "matureSlotsWithoutRunCreation": 21,
+    "matureSlotsWithoutRunCreation": 20,
     "creationOffsets": [
       {
-        "id": 53112972115,
-        "secondsAfterPriorSlot": 575
+        "id": 53311338466,
+        "secondsAfterPriorSlot": 1051
       },
       {
-        "id": 53064031108,
-        "secondsAfterPriorSlot": 1571
+        "id": 53260476767,
+        "secondsAfterPriorSlot": 831
       },
       {
-        "id": 53020069119,
-        "secondsAfterPriorSlot": 1966
+        "id": 53218146649,
+        "secondsAfterPriorSlot": 1656
+      },
+      {
+        "id": 53173426719,
+        "secondsAfterPriorSlot": 742
       }
     ],
     "intendedSlotsKnown": false
