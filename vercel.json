@@ -1,3 +1,8 @@
 {
-  "ignoreCommand": "git log -1 --format=%s | grep -Fq '[scout-collector-323]' && git diff --quiet HEAD^ HEAD -- . ':(exclude)vercel.json' ':(exclude)radar-ops/**' ':(exclude).github/workflows/radar-continuous.yml'"
+  "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" = 'research/genesis-live-a1' ] || (git log -1 --format=%s | grep -Fq '[scout-collector-323]' && git diff --quiet HEAD^ HEAD -- . ':(exclude)vercel.json' ':(exclude)radar-ops/**' ':(exclude).github/workflows/radar-continuous.yml')",
+  "git": {
+    "deploymentEnabled": {
+      "research/genesis-live-a1": false
+    }
+  }
 }

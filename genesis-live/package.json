@@ -1,0 +1,1 @@
+{"name":"unfarmd-genesis-lab","private":true,"type":"module","scripts":{"build":"next build --webpack","dev":"next dev --webpack","test":"node --test *.test.mjs"},"dependencies":{"@solana/web3.js":"1.98.4","workflow":"5.13.3","next":"16.5.3","react":"19.2.4","react-dom":"19.2.4"}}
